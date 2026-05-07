@@ -131,6 +131,41 @@ describe("{{TARGET_ID}}", () => {
           }
         }
 
+        /* Enriched assertion list: one rubric-backed judge covers every analyser
+         * requirement (avoids loose short `contains` needles on assertion text). */
+        if (c.assertions.length > 0) {
+          const rubric = [
+            "You grade an AI agent's final natural-language reply.",
+            "Score how well the RESPONSE semantically satisfies EVERY requirement below; paraphrases count.",
+            "Return score 1.0 only when all requirements are clearly satisfied; lower scores when any important requirement is missing or contradicted.",
+            "",
+            "REQUIREMENTS:",
+            ...c.assertions.map((a, i) => `${i + 1}. ${a}`),
+          ].join("\n");
+          reports.push(
+            await llmJudge(
+              {
+                type: "llm-judge",
+                rubric,
+                passThreshold: 0.72,
+              },
+              text,
+              {
+                judge: async ({ prompt }) => {
+                  const judgeAgent = await createAgent({ modelId: JUDGE_MODEL, cwd: sandbox.rootDir });
+                  try {
+                    const jr = await sendPrompt(judgeAgent, prompt);
+                    const ja = await awaitRun(jr);
+                    return parseJudgeScore(ja.text);
+                  } finally {
+                    closeAgent(judgeAgent);
+                  }
+                },
+              },
+            ),
+          );
+        }
+
         for (const pattern of c.assertion_patterns ?? []) {
           expect(text).toMatch(new RegExp(pattern));
         }
