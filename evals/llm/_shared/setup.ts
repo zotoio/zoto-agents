@@ -1,17 +1,17 @@
 // _meta.generated: true
 /**
- * Test-framework-agnostic setup for the `code`-strategy LLM evals.
+ * Test-framework-agnostic setup for the code-strategy LLM evals.
  *
- * Stamped into `evals/llm/_shared/setup.ts`. Both vitest and jest
- * invoke this file via their respective `setupFiles` configs so
+ * Stamped into evals/llm/_shared/setup.ts. Both vitest and jest
+ * invoke this file via their respective setupFiles configs so
  * there is exactly one copy of the gating logic.
  *
  * Responsibilities:
- *   1. Load `.env` at the host repo root so `CURSOR_API_KEY` is
- *      populated before the stamped test files read `process.env`.
+ *   1. Load .env at the host repo root so CURSOR_API_KEY is
+ *      populated before the stamped test files read process.env.
  *   2. Print a single terse stderr line noting whether the LLM path
- *      will run or skip. This matches `evals/_llm/runner.ts`'s
- *      `--full` gate UX.
+ *      will run or skip. This matches evals/_llm/runner.ts's
+ *      --full gate UX.
  *   3. Pre-stamp the repo-wide baseline so the first sandbox copy
  *      doesn't race across workers.
  */

@@ -4,39 +4,39 @@
  *
  * ## Why this file exists
  *
- * Commands such as `/z-eval-configure` and `/z-eval-create` use Cursor's
- * `AskQuestion` tool. The eval harness must supply scripted user answers
- * without a human in the loop. `@cursor/sdk` 1.0.12 exposes **observe-only**
- * tool streaming (`run.stream()`, `SendOptions.onDelta`) but **no** API to
+ * Commands such as /z-eval-configure and /z-eval-create use Cursor's
+ * AskQuestion tool. The eval harness must supply scripted user answers
+ * without a human in the loop. @cursor/sdk 1.0.12 exposes **observe-only**
+ * tool streaming (run.stream(), SendOptions.onDelta) but **no** API to
  * intercept or inject AskQuestion replies mid-run.
  *
  * This bridge therefore implements the **synthetic fallback**: after the
  * initial prompt completes, each scripted answer is sent as an ordinary
- * `agent.send(answer)` follow-up. Every turn and aggregate result is tagged
- * `interaction_style: "synthetic"` so `report.yml` can surface the degraded
+ * agent.send(answer) follow-up. Every turn and aggregate result is tagged
+ * interaction_style: "synthetic" so report.yml can surface the degraded
  * mode honestly.
  *
  *   Consumers (direct):
- *     - `evals/llm/_shared/run-llm-suite.ts` — `resolveInteractionPlanFromCase`,
- *       `runCaseWithScriptedAnswers`
- *     - Stamped `<kind>/evals/<name>.test.ts` (via `#eval-engine/askquestion-bridge.js`)
- *       — case authors declare `interactions.answers`
+ *     - evals/llm/_shared/run-llm-suite.ts — resolveInteractionPlanFromCase,
+ *       runCaseWithScriptedAnswers
+ *     - Stamped <kind>/evals/<name>.test.ts (via #eval-engine/askquestion-bridge.js)
+ *       — case authors declare interactions.answers
  *
- *   Dependencies (must not import `@cursor/sdk` directly):
- *     - `evals/llm/_shared/sdk-bridge.ts` — `createAgent`, `sendPrompt`,
- *       `awaitRun`, `resolveTokens`, `PINNED_SDK_VERSION`
+ *   Dependencies (must not import @cursor/sdk directly):
+ *     - evals/llm/_shared/sdk-bridge.ts — createAgent, sendPrompt,
+ *       awaitRun, resolveTokens, PINNED_SDK_VERSION
  *
  * ## Answer precedence
  *
- *   1. `interactions.answers` (when non-empty)
- *   2. `follow_ups[]` (legacy migration fallback)
+ *   1. interactions.answers (when non-empty)
+ *   2. follow_ups[] (legacy migration fallback)
  *   3. none — single-prompt case
  *
  * ## SDK version pin
  *
- * Verified against `@cursor/sdk` **1.0.12** (see `sdk-bridge.ts#PINNED_SDK_VERSION`).
+ * Verified against @cursor/sdk **1.0.12** (see sdk-bridge.ts#PINNED_SDK_VERSION).
  * A future SDK release with native AskQuestion interception may add
- * `interaction_style: "native"` internally without changing case JSON or
+ * interaction_style: "native" internally without changing case JSON or
  * exported function names.
  */
 import type { Run, RunResult, SDKAgent } from "@cursor/sdk";
@@ -50,7 +50,7 @@ import {
   TOKEN_RESULT_FIELD,
   type CreateAgentOptions,
   type AwaitedRun,
-} from "./sdk-bridge.js";
+} from "#eval-engine/sdk-bridge.js";
 
 export type { CaseInteractions };
 

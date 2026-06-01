@@ -1,49 +1,49 @@
 /**
  * runner-params — typed contract for the JSON-first eval system's
- * `runner` escape hatch.
+ * runner escape hatch.
  *
  * ## Purpose
  *
  * The unified JSON-first eval format (spec
- * `20260527-evals-json-first-migration`) collapses every non-skill
- * primitive eval into a single `<name>.json` shape. A JSON case may
- * opt out of declarative grading by carrying a `runner` field — a
- * relative path to a `.test.ts` file whose default export implements
- * the `RunnerFn` signature exported below.
+ * 20260527-evals-json-first-migration) collapses every non-skill
+ * primitive eval into a single <name>.json shape. A JSON case may
+ * opt out of declarative grading by carrying a runner field — a
+ * relative path to a .test.ts file whose default export implements
+ * the RunnerFn signature exported below.
  *
  * The harness (subtask 03) resolves the runner path relative to the
- * JSON file's directory (`new URL(runner, jsonFileUrl)`), dynamically
- * imports the module, asserts a `default` export of type `RunnerFn`,
- * and awaits it with a fully-populated `RunnerParams`. The runner's
- * `RunnerResult` is recorded through the existing `reportCase` API.
+ * JSON file's directory (new URL(runner, jsonFileUrl)), dynamically
+ * imports the module, asserts a default export of type RunnerFn,
+ * and awaits it with a fully-populated RunnerParams. The runner's
+ * RunnerResult is recorded through the existing reportCase API.
  *
- * ## Why named interfaces (and not `typeof import("./sdk-bridge")`)
+ * ## Why named interfaces (and not typeof import("./sdk-bridge"))
  *
  * Runner authors should not need to know the location of the SDK
- * bridge module to consume its public surface. `SdkBridge` mirrors
- * that surface as a named interface so runner files can `import type
- * { RunnerParams, RunnerFn, RunnerResult }` from this single contract
+ * bridge module to consume its public surface. SdkBridge mirrors
+ * that surface as a named interface so runner files can import type
+ * { RunnerParams, RunnerFn, RunnerResult } from this single contract
  * module and never reach into harness internals directly.
  *
  * ## Backwards compatibility
  *
  * Adding this file is non-breaking. Subtask 01 only ships the contract;
- * subtask 03 wires the dispatcher and subtask 07 begins emitting `runner`
- * cases. The existing co-located `.test.ts` LLM evals keep compiling
+ * subtask 03 wires the dispatcher and subtask 07 begins emitting runner
+ * cases. The existing co-located .test.ts LLM evals keep compiling
  * unchanged.
  *
  * ## Consumers
  *
- *   - `evals/llm/_shared/run-llm-suite.ts` (subtask 03) — passes
- *     `RunnerContext` to each runner via `RunnerParams`.
- *   - `evals/llm/_shared/vitest-json-loader.ts` (subtask 02) — sets
+ *   - evals/llm/_shared/run-llm-suite.ts (subtask 03) — passes
+ *     RunnerContext to each runner via RunnerParams.
+ *   - evals/llm/_shared/vitest-json-loader.ts (subtask 02) — sets
  *     the JSON file's source path on the synthesised suite via
- *     `DefineLlmEvalOptions.__sourcePath` (see `llm-case.ts`).
- *   - User-authored `<runner-name>.test.ts` files — `default export`
- *     implements `RunnerFn`.
+ *     DefineLlmEvalOptions.__sourcePath (see llm-case.ts).
+ *   - User-authored <runner-name>.test.ts files — default export
+ *     implements RunnerFn.
  *
  * The JSON-Schema mirror lives at
- * `plugins/zoto-eval-system/templates/schema/runner-params.schema.json`.
+ * plugins/zoto-eval-system/templates/schema/runner-params.schema.json.
  */
 import type {
   Run,
@@ -54,7 +54,7 @@ import type {
 import type {
   AwaitedRun,
   CreateAgentOptions,
-} from "./sdk-bridge.js";
+} from "#eval-engine/sdk-bridge.js";
 import type { BuildSandboxOptions } from "./sandbox-helpers.js";
 import type { SandboxHandle, RepoSnapshot, SnapshotDiff } from "./sandbox-helpers.js";
 
@@ -196,7 +196,7 @@ export interface RunnerContext {
   sandbox: SandboxHelper;
   /** Concrete model id resolved by the harness (e.g. `composer-2.5`). */
   modelId: string;
-  /** LLM judge model id resolved by the harness (e.g. `opus-4.6`). */
+  /** LLM judge model id resolved by the harness (e.g. `claude-opus-4-8[]`). */
   judgeModel: string;
   /** Reporter hook — records a custom case row in the suite report. */
   report: ReportCaseFn;

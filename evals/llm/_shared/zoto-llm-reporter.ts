@@ -1,27 +1,27 @@
 // _meta.generated: true
 /**
- * Framework-agnostic reporter for the LLM `code`-strategy evals.
+ * Framework-agnostic reporter for the LLM code-strategy evals.
  *
- * Stamped into `evals/llm/_shared/zoto-llm-reporter.ts`. Both the vitest
- * and jest backends invoke this module from every stamped `*.test.ts`
- * file via `reportCase(...)` and `reportSuite(...)`. The reporter
+ * Stamped into evals/llm/_shared/zoto-llm-reporter.ts. Both the vitest
+ * and jest backends invoke this module from every stamped *.test.ts
+ * file via reportCase(...) and reportSuite(...). The reporter
  * accumulates cases in a process-global buffer and writes:
  *
- *   - `evals/_runs/<ts>/llm.yml`          — schema-valid suite report
- *   - `evals/_runs/<ts>/logs/<case>.log`  — per-case verbose log
+ *   - evals/_runs/<ts>/llm.yml          — schema-valid suite report
+ *   - evals/_runs/<ts>/logs/<case>.log  — per-case verbose log
  *
  * The emitted YAML validates against
- * `plugins/zoto-eval-system/templates/schema/result.schema.json` with
- * `backend: "llm"`. The schema is read lazily from the host repo at
+ * plugins/zoto-eval-system/templates/schema/result.schema.json with
+ * backend: "llm". The schema is read lazily from the host repo at
  * stamp time (fallback order):
  *
- *   1. `plugins/zoto-eval-system/templates/schema/result.schema.json`
- *   2. `.zoto/eval-system/schema/result.schema.json` (dogfood copy)
+ *   1. plugins/zoto-eval-system/templates/schema/result.schema.json
+ *   2. .zoto/eval-system/schema/result.schema.json (dogfood copy)
  *
  * The reporter never throws on schema-validation failure — it writes
  * the YAML regardless and logs a stderr warning. This keeps the test
  * runner's exit code dominated by real test failures, not reporter
- * drift. Subtask 11 re-runs schema validation in `--check` mode.
+ * drift. Subtask 11 re-runs schema validation in --check mode.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -262,8 +262,8 @@ function validateAgainstSchema(doc: Record<string, unknown>): void {
   );
 }
 
-function sanitize(id: string): string {
-  return id.replace(/[^a-zA-Z0-9_.-]/g, "_");
+function sanitize(id: string | number): string {
+  return String(id).replace(/[^a-zA-Z0-9_.-]/g, "_");
 }
 
 function sum<T>(xs: T[], f: (x: T) => number): number {

@@ -3,7 +3,7 @@
  *
  * ## Import Graph
  *
- *   plugins/zoto-eval-system/engine/case.ts     ← canonical `EvalCase`
+ *   plugins/zoto-eval-system/engine/case.ts     ← canonical EvalCase
  *       ↑
  *   plugins/zoto-eval-system/engine/_user-case-guards.ts
  *       ↑ (re-exported by this module's siblings)
@@ -11,27 +11,27 @@
  *       ↑
  *   <kind>/evals/<name>.test.ts                 ← stamped per-primitive tests
  *
- * The `LlmCaseDefinition` type below is the canonical shape that the
+ * The LlmCaseDefinition type below is the canonical shape that the
  * per-primitive test template stamps into every co-located test file's
- * `CASES` array. There is now a single LLM emitter; the historical
+ * CASES array. There is now a single LLM emitter; the historical
  * "code strategy" naming has been retired (KD-3 of
  * spec-eval-single-backend-colocated-restructure-20260526).
  *
- * ## Relationship to `EvalCase` (legacy declarative JSON shape)
+ * ## Relationship to EvalCase (legacy declarative JSON shape)
  *
  * The runtime case shape is intentionally a *narrower* variant of what
- * `EvalCase` expresses (still defined in the engine package for the
+ * EvalCase expresses (still defined in the engine package for the
  * historical declarative JSON loader the runner consumes):
  *
- *   - `id` is always `string` (Vitest uses string IDs; the JSON loader
- *     accepts `number | string` and stringifies on its side).
- *   - `graders` uses `Array<Record<string, unknown>>` — the test runner
- *     dispatches dynamically by `(g as {type?: string}).type`, so this
+ *   - id is always string (Vitest uses string IDs; the JSON loader
+ *     accepts number | string and stringifies on its side).
+ *   - graders uses Array<Record<string, unknown>> — the test runner
+ *     dispatches dynamically by (g as {type?: string}).type, so this
  *     remains a loose record from the case-data perspective. The harness
  *     applies type-narrowing when actually invoking each grader.
- *   - `fixtures` / `expected_filesystem` mirror `CaseFixtures` /
- *     `CaseExpectedFilesystem` from the engine `case.ts` structurally.
- *   - `_meta` is absent at the JSON-in-TypeScript boundary (stamped case
+ *   - fixtures / expected_filesystem mirror CaseFixtures /
+ *     CaseExpectedFilesystem from the engine case.ts structurally.
+ *   - _meta is absent at the JSON-in-TypeScript boundary (stamped case
  *     data doesn't embed meta); the runner adds it post-load via the
  *     analyser cache.
  */

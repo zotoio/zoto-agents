@@ -1,7 +1,11 @@
+// _meta.generated: true
 /**
- * Thin re-export shim. Canonical implementation lives at
- * `plugins/zoto-eval-system/engine/sandbox.ts`. Kept here so legacy
- * import paths in templates and selftests resolve without the Vitest
- * alias (which is unavailable in plain `tsx` invocations).
+ * Lean-host shim for the canonical sandbox implementation in the plugin engine.
+ *
+ * Stamped at `<host-repo>/evals/_llm/sandbox.ts` by
+ * `plugins/zoto-eval-system/scripts/stamp-unified-llm-harness.ts`.
+ *
+ * Vitest resolves `#eval-engine` via `evals/vitest.config.ts`; this file
+ * re-exports the engine module so legacy relative imports keep working.
  */
-export * from "../../plugins/zoto-eval-system/engine/sandbox.js";
+export * from "#eval-engine/sandbox.js";

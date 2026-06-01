@@ -2,15 +2,15 @@
 /**
  * Sandbox helpers for the unified LLM eval harness.
  *
- * Stamped into `evals/llm/_shared/sandbox-helpers.ts` by
- * `scripts/eval-stamp.ts#stampLlmTarget`.
+ * Stamped into evals/llm/_shared/sandbox-helpers.ts by
+ * scripts/eval-stamp.ts#stampLlmTarget.
  *
- * This module is a thin wrapper around `evals/_llm/sandbox.ts`. The
+ * This module is a thin wrapper around evals/_llm/sandbox.ts. The
  * heavy lifting (baseline copy, overlay application, stable
  * sha256-based snapshots, snapshot diffs) stays in the live module so
- * every LLM backend shares the same contract. The `preSnapshot` /
- * `postSnapshot` names are the ones called from the stamped
- * `*.test.ts` files — keep them stable so any future template refactor
+ * every LLM backend shares the same contract. The preSnapshot /
+ * postSnapshot names are the ones called from the stamped
+ * *.test.ts files — keep them stable so any future template refactor
  * only touches this one file.
  */
 import {

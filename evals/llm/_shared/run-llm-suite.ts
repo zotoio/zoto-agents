@@ -3,45 +3,32 @@
  * spec-eval-single-backend-colocated-restructure-20260526).
  *
  * Eliminates the ~180-line boilerplate loop duplicated across every
- * stamped `<kind>/evals/<name>.test.ts` file. A thin test file imports
- * this module, defines its `CASES` array and env constants, then calls
- * `defineLlmEval(config)` to wire up the full `describe` block.
+ * stamped <kind>/evals/<name>.test.ts file. A thin test file imports
+ * this module, defines its CASES array and env constants, then calls
+ * defineLlmEval(config) to wire up the full describe block.
  *
  * ## Suite-load guard (interactions ↔ requiresInteraction)
  *
- * Cases that declare `interactions` (non-empty `answers` or `questions`)
- * on a **stamped** row (`_meta.generated === true`) MUST also carry
- * `_meta.primitive_analysis.requiresInteraction === true`. Mismatches
- * throw at suite-load time inside `defineLlmEval`. Hand-written
- * fixture cases without `_meta` (or with `_meta.generated !== true`) are
+ * Cases that declare interactions (non-empty answers or questions)
+ * on a **stamped** row (_meta.generated === true) MUST also carry
+ * _meta.primitive_analysis.requiresInteraction === true. Mismatches
+ * throw at suite-load time inside defineLlmEval. Hand-written
+ * fixture cases without _meta (or with _meta.generated !== true) are
  * exempt — they are treated as unstamped/manual tests.
  *
  * ## Usage (thin test file pattern)
  *
- * ```ts
- * import { describe, it, afterAll, expect } from "vitest";
- * import type { LlmCaseDefinition } from "<relpath>/llm-case.js";
- * import { defineLlmEval } from "<relpath>/run-llm-suite.js";
- *
- * const CASES: LlmCaseDefinition[] = [ ... ];
- *
- * defineLlmEval({
- *   targetId: "agent:zoto-eval-comparer",
- *   cases: CASES,
- *   describe, it, afterAll, expect,
- * });
- * ```
  *
  * ## Design decisions
  *
- * - Vitest globals (`describe`, `it`, `afterAll`, `expect`) are passed in
+ * - Vitest globals (describe, it, afterAll, expect) are passed in
  *   by the caller so the harness remains framework-agnostic (vitest or
- *   jest) and doesn't force `globals: true` in the vitest config.
- * - Token accounting (`resolveTokens`) and `afterAll`→`reportSuite`
+ *   jest) and doesn't force globals: true in the vitest config.
+ * - Token accounting (resolveTokens) and afterAll→reportSuite
  *   semantics are preserved exactly.
- * - The `CURSOR_API_KEY` skip pattern matches the existing per-test
- *   `it.skip` behavior verbatim.
- * - Grader dispatch, `parseJudgeScore`, and the assertion rubric are
+ * - The CURSOR_API_KEY skip pattern matches the existing per-test
+ *   it.skip behavior verbatim.
+ * - Grader dispatch, parseJudgeScore, and the assertion rubric are
  *   shared (no forked logic).
  */
 import { pathToFileURL } from "node:url";
@@ -233,7 +220,7 @@ export interface LlmEvalConfig {
   __sourcePath?: string;
   /** Model to use for the agent under test. Defaults to `ZOTO_EVAL_MODEL` or `"composer-2.5"`. */
   modelId?: string;
-  /** Model to use for the LLM judge. Defaults to `ZOTO_EVAL_JUDGE_MODEL` or `"opus-4.6"`. */
+  /** Model to use for the LLM judge. Defaults to `ZOTO_EVAL_JUDGE_MODEL` or `"claude-opus-4-8[]"`. */
   judgeModel?: string;
   /**
    * Per-case Vitest timeout in milliseconds for **light** cases. Heavy
@@ -294,7 +281,7 @@ export function defineLlmEval(config: LlmEvalConfig): void {
   } = config;
 
   const MODEL_ID = config.modelId ?? process.env.ZOTO_EVAL_MODEL ?? "composer-2.5";
-  const JUDGE_MODEL = config.judgeModel ?? process.env.ZOTO_EVAL_JUDGE_MODEL ?? "opus-4.6";
+  const JUDGE_MODEL = config.judgeModel ?? process.env.ZOTO_EVAL_JUDGE_MODEL ?? "claude-opus-4-8[]";
   const CASE_TIMEOUT = config.caseTimeoutMs ?? 300_000;
   const HEAVY_THRESHOLD =
     config.heavyAssertionThreshold ??

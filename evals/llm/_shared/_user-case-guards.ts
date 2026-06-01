@@ -2,30 +2,30 @@
  * User-case guards — the single source of truth for detecting "generated
  * by the eval system" vs "user-authored" artefacts.
  *
- * Subtask 09 (LLM `code` strategy) owns the final form of this module.
+ * Subtask 09 (LLM code strategy) owns the final form of this module.
  * It replaces the subtask 03 stub while preserving every previously
- * exported symbol (`classifyGeneratedFilePath`, `isGeneratedFile`,
- * `GeneratedFileLanguage`) and adds the case-level helper needed by the
- * new backends (`isGeneratedCase`).
+ * exported symbol (classifyGeneratedFilePath, isGeneratedFile,
+ * GeneratedFileLanguage) and adds the case-level helper needed by the
+ * new backends (isGeneratedCase).
  *
  * ## Consumers (documented)
  *
- *   - **Subtask 03** (`scripts/eval-cleanup-stale.ts`): calls
- *     `isGeneratedFile(path)` to gate deletion candidates. A file that
- *     returns `false` is user-authored and MUST NOT be deleted.
- *   - **Subtask 10** (`evals/_llm/runner.ts`, `update.ts`): calls
- *     `isGeneratedCase(c)` to skip any `evals.json` row a user authored
- *     (no `_meta`, or `_meta.generated === false`).
+ *   - **Subtask 03** (scripts/eval-cleanup-stale.ts): calls
+ *     isGeneratedFile(path) to gate deletion candidates. A file that
+ *     returns false is user-authored and MUST NOT be deleted.
+ *   - **Subtask 10** (evals/_llm/runner.ts, update.ts): calls
+ *     isGeneratedCase(c) to skip any evals.json row a user authored
+ *     (no _meta, or _meta.generated === false).
  *   - **Subtask 11** (updater): calls both helpers. File-level gate for
- *     `*.test.ts` overwrites in the `code` strategy; case-level gate for
- *     `evals.json` row replacement in either strategy.
+ *     *.test.ts overwrites in the code strategy; case-level gate for
+ *     evals.json row replacement in either strategy.
  *
  * ## File-level contract
  *
  * The literal first line of every emitted test file carries the marker:
  *
- *   *.test.ts / *.test.tsx     → `// _meta.generated: true`
- *   *.test.py / test_*.py      → `# _meta.generated: True`
+ *   *.test.ts / *.test.tsx     → // _meta.generated: true
+ *   *.test.py / test_*.py      → # _meta.generated: True
  *
  * For backwards compatibility with the subtask 03 stub, the marker is
  * accepted anywhere within the first 20 lines of the file (so templates
@@ -36,8 +36,8 @@
  * ## Case-level contract
  *
  * A case is "generated" (and therefore safe for the updater to replace)
- * iff `_meta.generated === true`. Any other shape — missing `_meta`,
- * `_meta.generated === false`, `_meta.generated === undefined` — is
+ * iff _meta.generated === true. Any other shape — missing _meta,
+ * _meta.generated === false, _meta.generated === undefined — is
  * treated as user-authored and MUST be preserved verbatim by any stamper
  * or updater.
  *

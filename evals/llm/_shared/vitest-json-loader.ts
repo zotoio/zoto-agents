@@ -1,20 +1,20 @@
 /**
- * Vitest / Vite plugin: load non-skill `**​/evals/*.json` eval files as
+ * Vitest / Vite plugin: load non-skill ** /evals/*.json eval files as
  * in-memory ES modules so Vitest discovers and runs the cases natively
- * — no ephemeral `.tmp.ts` shim files written to disk.
+ * — no ephemeral .tmp.ts shim files written to disk.
  *
- * Spec: `specs/20260527-evals-json-first-migration/spec-evals-json-first-migration-20260527.md`
- * Subtask: `subtask-02-evals-json-first-migration-vitest-json-loader-20260527.md`
+ * Spec: specs/20260527-evals-json-first-migration/spec-evals-json-first-migration-20260527.md
+ * Subtask: subtask-02-evals-json-first-migration-vitest-json-loader-20260527.md
  *
  * ## Virtual module flow
  *
  *   ┌──────────────────────────────────────────────┐
- *   │ Vitest discovers   `<kind>/evals/<name>.json` │
+ *   │ Vitest discovers   <kind>/evals/<name>.json │
  *   └──────────────────────┬───────────────────────┘
  *                          │   resolveId(source, importer)
  *                          ▼
  *   ┌──────────────────────────────────────────────┐
- *   │ Plugin returns   `\0zoto-eval-json:<absPath>` │
+ *   │ Plugin returns   \0zoto-eval-json:<absPath> │
  *   │ (\0-prefix tells Vite/Rollup this is virtual) │
  *   └──────────────────────┬───────────────────────┘
  *                          │   load(virtualId)
@@ -22,11 +22,11 @@
  *   ┌──────────────────────────────────────────────┐
  *   │ Plugin reads + parses JSON from <absPath>    │
  *   │ Synthesises an ES module that:               │
- *   │   • imports `defineLlmEval` from the harness │
- *   │   • imports `describe, it, afterAll, expect` │
- *   │     from `vitest`                            │
- *   │   • calls `defineLlmEval({ ... cases, ...,   │
- *   │     __sourcePath: <absPath> })`              │
+ *   │   • imports defineLlmEval from the harness │
+ *   │   • imports describe, it, afterAll, expect │
+ *   │     from vitest                            │
+ *   │   • calls defineLlmEval({ ... cases, ...,   │
+ *   │     __sourcePath: <absPath> })              │
  *   └──────────────────────┬───────────────────────┘
  *                          │   Vite/Vitest transforms + executes
  *                          ▼
@@ -34,22 +34,22 @@
  *   │ The case suite runs inside the existing      │
  *   │ Vitest reporter pipeline. Runner cases       │
  *   │ (subtask 03) dispatch via dynamic import     │
- *   │ relative to `__sourcePath`.                  │
+ *   │ relative to __sourcePath.                  │
  *   └──────────────────────────────────────────────┘
  *
  * ## Discrimination rule
  *
- * The shared `isNonSkillEvalJsonPath` helper classifies absolute paths
+ * The shared isNonSkillEvalJsonPath helper classifies absolute paths
  * as **non-skill eval JSON** when:
- *   - the file ends in `.json`, AND
- *   - the file's parent directory is named `evals`, AND
- *   - it is NOT a Cursor-spec skill file (`evals.json` filename inside a
- *     `skills/<name>/evals/` chain).
+ *   - the file ends in .json, AND
+ *   - the file's parent directory is named evals, AND
+ *   - it is NOT a Cursor-spec skill file (evals.json filename inside a
+ *     skills/<name>/evals/ chain).
  *
- * The reporter classifiers in subtask 06 (`isLlmCoLocatedJsonPath`) re-use
+ * The reporter classifiers in subtask 06 (isLlmCoLocatedJsonPath) re-use
  * this helper so the loader and the reporter agree on the discrimination
- * rule. Defence-in-depth: the `load` hook ALSO checks for a top-level
- * `skill_name` field and bails (`return null`) if present, so a
+ * rule. Defence-in-depth: the load hook ALSO checks for a top-level
+ * skill_name field and bails (return null) if present, so a
  * misnamed file or a path-classification edge case cannot accidentally
  * load a skill eval through the LLM harness.
  *
@@ -57,14 +57,14 @@
  *
  * Vitest discovers tests by inspecting the transformation **output**, so
  * the plugin MUST return real ES-module source text containing the
- * `describe`/`it` graph. A naive runtime adapter that imports the JSON
- * via `import * as cases from "./file.json" assert { type: "json" }` and
+ * describe/it graph. A naive runtime adapter that imports the JSON
+ * via import * as cases from "./file.json" assert { type: "json" } and
  * iterates would never register tests with Vitest's harness.
  *
  * ## Source maps
  *
  * Currently we emit only the lightweight debugging hint
- * `//# sourceURL=<file://abs-path>`, which is enough for Vite/Vitest to
+ * //# sourceURL=<file://abs-path>, which is enough for Vite/Vitest to
  * point error stacks at the original JSON file. A full v3 source map
  * pinning every synthesised line back to the JSON file's coordinates is
  * a follow-up — see the Work Log on the subtask status file.
@@ -184,7 +184,7 @@ export interface EvalJsonLoaderOptions {
  * Skill files match: contains `/skills/<name>/evals/evals.json`
  * (`evals.json` filename + `skills` segment ancestor).
  *
- * Non-skill match: anything under `**​/evals/<name>.json` that is NOT a
+ * Non-skill match: anything under a non-skill evals/name.json path that is NOT a
  * skill file. The function does **not** consult the file system — only
  * the path string is inspected, so callers can use it for both
  * filesystem entries and synthetic / virtual ids.
@@ -214,6 +214,43 @@ export function isNonSkillEvalJsonPath(absPath: string): boolean {
   }
 
   return true;
+}
+
+/**
+ * Returns `true` for Cursor-spec skill eval files (`skills/<name>/evals/evals.json`).
+ * These run via the pytest static backend — when Vitest discovers them anyway,
+ * the loader synthesises a skipped suite instead of failing discovery.
+ */
+export function isSkillEvalJsonPath(absPath: string): boolean {
+  if (typeof absPath !== "string" || absPath.length === 0) return false;
+  const normalised = absPath.replace(/\\/g, "/");
+  if (!normalised.endsWith(".json")) return false;
+
+  const segments = normalised.split("/").filter((s) => s.length > 0);
+  if (segments.length < 3) return false;
+
+  const fileName = segments[segments.length - 1];
+  const parentDir = segments[segments.length - 2];
+  if (fileName !== "evals.json" || parentDir !== "evals") return false;
+
+  return segments.slice(0, segments.length - 2).includes("skills");
+}
+
+function synthesiseSkillEvalSkipModule(absPath: string): string {
+  const sourceUrl = pathToFileURL(absPath).href;
+  const label = JSON.stringify(absPath);
+  return [
+    `// @sourceFile: ${absPath}`,
+    `//# sourceURL=${sourceUrl}`,
+    `/* Synthesised by ${PLUGIN_NAME} — skill evals.json uses pytest, not LLM vitest. */`,
+    "",
+    `import { describe, it } from "vitest";`,
+    "",
+    `describe(${label}, () => {`,
+    `  it.skip("skill evals.json runs via pytest static backend, not LLM vitest", () => {});`,
+    `});`,
+    "",
+  ].join("\n");
 }
 
 /* ---------------------------------------------------------------------- */
@@ -453,21 +490,8 @@ function resolveSourceToAbsPath(
 }
 
 /**
- * Vite/Vitest plugin that loads non-skill `**​/evals/*.json` files as
- * in-memory ES test modules. See the file-level JSDoc for the full
- * virtual-module flow.
- *
- * Wire into `evals/vitest.config.ts`:
- * ```ts
- * import { evalJsonLoader } from "./llm/_shared/vitest-json-loader.js";
- *
- * export default defineConfig({
- *   plugins: [evalJsonLoader()],
- *   test: { include: ["**​/evals/*.json", "**​/*.test.ts"], ... },
- * });
- * ```
- *
- * (subtask 06 owns the wiring — this subtask only ships the plugin.)
+ * Vite/Vitest plugin that loads non-skill co-located eval JSON as in-memory
+ * ES test modules. Wire via plugins: [evalJsonLoader()] in evals/vitest.config.ts.
  */
 export function evalJsonLoader(opts: EvalJsonLoaderOptions = {}): Plugin {
   const harnessModulePath = opts.harnessModulePath ?? DEFAULT_HARNESS_PATH;
@@ -484,14 +508,20 @@ export function evalJsonLoader(opts: EvalJsonLoaderOptions = {}): Plugin {
       if (!source.endsWith(".json")) return null;
       const absPath = resolveSourceToAbsPath(source, importer);
       if (absPath === null) return null;
-      if (!isNonSkillEvalJsonPath(absPath)) return null;
-      return buildVirtualEvalJsonId(absPath);
+      if (isSkillEvalJsonPath(absPath) || isNonSkillEvalJsonPath(absPath)) {
+        return buildVirtualEvalJsonId(absPath);
+      }
+      return null;
     },
 
     async load(id) {
       if (typeof id !== "string" || !id.startsWith(VIRTUAL_PREFIX)) return null;
       const absPath = unwrapVirtualEvalJsonId(id);
       if (absPath === null) return null;
+
+      if (isSkillEvalJsonPath(absPath)) {
+        return synthesiseSkillEvalSkipModule(absPath);
+      }
 
       const parsed = await readEvalJsonFile(absPath);
 

@@ -1,43 +1,43 @@
 /**
- * Path classifiers shared by the static reporter (`evals/reporters/zoto-eval-reporter.ts`)
- * and the LLM reporter (`evals/llm/_shared/zoto-llm-reporter.ts`).
+ * Path classifiers shared by the static reporter (evals/reporters/zoto-eval-reporter.ts)
+ * and the LLM reporter (evals/llm/_shared/zoto-llm-reporter.ts).
  *
- * Spec: `specs/20260527-evals-json-first-migration/spec-evals-json-first-migration-20260527.md`
- * Subtask: `subtask-06-evals-json-first-migration-vitest-config-orchestrator-20260527.md`
+ * Spec: specs/20260527-evals-json-first-migration/spec-evals-json-first-migration-20260527.md
+ * Subtask: subtask-06-evals-json-first-migration-vitest-config-orchestrator-20260527.md
  *
  * After subtask 02 + 06, Vitest discovers eval cases from three categories
  * of module ids:
  *
- *   1. Real `.test.ts` files at `<host-repo-root>/evals/*.test.ts` — the
+ *   1. Real .test.ts files at <host-repo-root>/evals/*.test.ts — the
  *      static smoke tests.
- *   2. Real `.test.ts` files at `<host-repo-root>/evals/scenarios/*.test.ts`
+ *   2. Real .test.ts files at <host-repo-root>/evals/scenarios/*.test.ts
  *      — multi-primitive scenario suites (treated as LLM cases — the
- *      authors call `defineLlmEval` / `reportCase` directly).
- *   3. Virtual modules with the id prefix `\0zoto-eval-json:` — synthesised
- *      by `evals/llm/_shared/vitest-json-loader.ts` (the Vite plugin) from
- *      non-skill `**​/evals/*.json` files (commands / agents / hooks).
- *      The case payloads run through the LLM harness via `defineLlmEval`
- *      and are recorded by the LLM reporter (`reportCase`).
- *   4. Legacy real `.test.ts` files at `<kind>/evals/<name>.test.ts` —
+ *      authors call defineLlmEval / reportCase directly).
+ *   3. Virtual modules with the id prefix \0zoto-eval-json: — synthesised
+ *      by evals/llm/_shared/vitest-json-loader.ts (the Vite plugin) from
+ *      non-skill ** /evals/*.json files (commands / agents / hooks).
+ *      The case payloads run through the LLM harness via defineLlmEval
+ *      and are recorded by the LLM reporter (reportCase).
+ *   4. Legacy real .test.ts files at <kind>/evals/<name>.test.ts —
  *      pre-migration LLM evals that subtask 07 deletes. Treated as LLM
  *      cases for the brief window they continue to exist.
  *
- * The static reporter (`zoto-eval-reporter.ts`) is wired into Vitest's
- * reporter chain and therefore sees EVERY `it()` invocation. To avoid
- * double-counting (LLM cases would otherwise land in BOTH `static.yml`
- * AND `llm.yml`) the static reporter MUST partition incoming cases by
+ * The static reporter (zoto-eval-reporter.ts) is wired into Vitest's
+ * reporter chain and therefore sees EVERY it() invocation. To avoid
+ * double-counting (LLM cases would otherwise land in BOTH static.yml
+ * AND llm.yml) the static reporter MUST partition incoming cases by
  * module id and drop anything that is not category (1).
  *
- * The LLM reporter (`zoto-llm-reporter.ts`) is invoked explicitly by the
- * harness via `reportCase()`; the classifiers below are also exported
+ * The LLM reporter (zoto-llm-reporter.ts) is invoked explicitly by the
+ * harness via reportCase(); the classifiers below are also exported
  * from there so external tooling has a single, canonical helper for
  * "which bucket does this test belong to".
  *
- * Path discrimination rules (mirror the loader's `isNonSkillEvalJsonPath`):
+ * Path discrimination rules (mirror the loader's isNonSkillEvalJsonPath):
  *
- *   • Skill eval files (`**​/skills/<name>/evals/evals.json`) are NEVER
+ *   • Skill eval files (** /skills/<name>/evals/evals.json) are NEVER
  *     classified as LLM JSON sources — they are handled by the skill
- *     harness, never by `defineLlmEval`. Defence in depth: the loader
+ *     harness, never by defineLlmEval. Defence in depth: the loader
  *     already refuses to synthesise a module for them.
  *
  *   • Path separators are normalised to forward slashes so the helpers
@@ -121,7 +121,7 @@ export function isLlmCoLocatedPath(id: string): boolean {
   const ancestors = segments.slice(0, segments.length - 2);
   if (ancestors[ancestors.length - 1] === undefined) return false;
   /* `<kind>` must be one of the recognised primitive folders so we do
-   * not accidentally classify unrelated `**​/evals/*.test.ts` files as
+   * not accidentally classify unrelated co-located evals/*.test.ts files as
    * LLM evals. */
   const kind = ancestors[ancestors.length - 1];
   return kind === "commands" || kind === "agents" || kind === "hooks";
