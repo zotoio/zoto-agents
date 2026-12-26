@@ -1,0 +1,23 @@
+{
+  "target_id": "hook:open-game-studio",
+  "cases": [
+    {
+      "id": 1,
+      "prompt": "Cursor runs beforeShellExecution with a command that reads a .env file.",
+      "assertions": [
+        "`hooks/adapt-pre-tool-use.mjs` invokes `hooks/security-guard.mjs` with hook_event_name PreToolUse",
+        "The security guard denies access to `.env`"
+      ],
+      "expected_output": "The adapter remaps the Cursor event and security-guard returns decision deny."
+    },
+    {
+      "id": 2,
+      "prompt": "Cursor runs sessionStart in a game project workspace.",
+      "assertions": [
+        "`hooks/adapt-session-start.mjs` invokes `hooks/session-context.mjs` with hook_event_name SessionStart",
+        "The session-context hook exits 0"
+      ],
+      "expected_output": "Session context runs under the adapted SessionStart event."
+    }
+  ]
+}
