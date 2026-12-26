@@ -1,0 +1,23 @@
+{
+  "target_id": "command:z-game-ai-yuka",
+  "cases": [
+    {
+      "id": 1,
+      "prompt": "/z-game-ai-yuka",
+      "assertions": [
+        "The assistant follows the `game-ai-yuka` skill's instructions for the request",
+        "The assistant does not invent steps the skill does not describe"
+      ],
+      "expected_output": "The command hands the request to the `game-ai-yuka` skill, which runs as if invoked directly."
+    },
+    {
+      "id": 2,
+      "prompt": "/z-game-ai-yuka with a concrete follow-up request",
+      "assertions": [
+        "The assistant passes the text after `/z-game-ai-yuka` to the `game-ai-yuka` skill as the user's request",
+        "The assistant does not perform actions the skill does not describe"
+      ],
+      "expected_output": "The arguments reach the skill unchanged and the skill's own workflow and safety rules apply."
+    }
+  ]
+}

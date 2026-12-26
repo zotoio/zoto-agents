@@ -5,7 +5,7 @@
     "email": "plugins@zotoio.com"
   },
   "metadata": {
-    "description": "Peer Cursor plugins for structured engineering: plan and verify your specs, generate and update your evals, monitor every agent on your machine, and test MCP servers.",
+    "description": "Peer Cursor plugins for structured engineering: plan and verify your specs, generate and update your evals, monitor every agent on your machine, test MCP servers, and ship games with Open Game Studio (D20).",
     "version": "0.9.1",
     "pluginRoot": "plugins"
   },
@@ -39,6 +39,11 @@
       "name": "zoto-botz-skills",
       "source": "plugins/zoto-botz-skills",
       "description": "Consume governed Agent Skills and subagents from the hosted botz.ai MCP server (https://mcp.botz.ai/mcp, OAuth sign-in) with zero-drift guid+version pinning and CRUX-compressed downloads."
+    },
+    {
+      "name": "open-game-studio",
+      "source": "plugins/open-game-studio",
+      "description": "Vendor-neutral Open Game Studio (D20) Agent Plugin: idea-to-ship game workflows across 16 skills and 44 security-reviewed open-source repositories, with grey-box-first fun checks and shipping hooks."
     }
   ]
 }

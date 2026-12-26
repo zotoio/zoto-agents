@@ -1,0 +1,23 @@
+{
+  "target_id": "command:z-multiplayer-colyseus",
+  "cases": [
+    {
+      "id": 1,
+      "prompt": "/z-multiplayer-colyseus",
+      "assertions": [
+        "The assistant follows the `multiplayer-colyseus` skill's instructions for the request",
+        "The assistant does not invent steps the skill does not describe"
+      ],
+      "expected_output": "The command hands the request to the `multiplayer-colyseus` skill, which runs as if invoked directly."
+    },
+    {
+      "id": 2,
+      "prompt": "/z-multiplayer-colyseus with a concrete follow-up request",
+      "assertions": [
+        "The assistant passes the text after `/z-multiplayer-colyseus` to the `multiplayer-colyseus` skill as the user's request",
+        "The assistant does not perform actions the skill does not describe"
+      ],
+      "expected_output": "The arguments reach the skill unchanged and the skill's own workflow and safety rules apply."
+    }
+  ]
+}

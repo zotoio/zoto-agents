@@ -4,7 +4,7 @@
     "name": "zotoio",
     "email": "plugins@zotoio.com"
   },
-  "description": "zotoio agent plugins: specs, evals, agent monitoring, and MCP testing.",
+  "description": "zotoio agent plugins: specs, evals, agent monitoring, MCP testing, and Open Game Studio (D20).",
   "plugins": [
     {
       "name": "zoto-spec-system",
@@ -40,6 +40,12 @@
       "name": "zoto-botz-skills",
       "source": "./plugins/zoto-botz-skills",
       "description": "Consume governed Agent Skills and subagents from the hosted botz.ai MCP server (https://mcp.botz.ai/mcp, OAuth sign-in) with zero-drift guid+version pinning and CRUX-compressed downloads.",
+      "category": "developer-tools"
+    },
+    {
+      "name": "open-game-studio",
+      "source": "./plugins/open-game-studio",
+      "description": "Vendor-neutral Open Game Studio (D20) Agent Plugin: idea-to-ship game workflows across 16 skills and 44 security-reviewed open-source repositories, with grey-box-first fun checks and shipping hooks.",
       "category": "developer-tools"
     }
   ]
