@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -74,6 +82,71 @@ test("skill evals directories are preserved across a local resync", () => {
   assert.ok(existsSync(marker));
   const after = createHash("sha256").update(readFileSync(marker)).digest("hex");
   assert.equal(after, before);
+});
+
+function writeFixtureCheckout(root, { envLeak = false } = {}) {
+  mkdirSync(join(root, "hooks"), { recursive: true });
+  mkdirSync(join(root, "skills", "demo"), { recursive: true });
+  mkdirSync(join(root, "scripts"), { recursive: true });
+  mkdirSync(join(root, "assets"), { recursive: true });
+  writeFileSync(join(root, "plugin.json"), '{"name":"open-game-studio"}\n');
+  writeFileSync(join(root, "hooks.json"), "{}\n");
+  writeFileSync(join(root, "LICENSE"), "MIT\n");
+  writeFileSync(join(root, "README.md"), "fixture\n");
+  writeFileSync(join(root, "AGENTS.md"), "fixture\n");
+  writeFileSync(join(root, "SECURITY-REVIEW.md"), "fixture\n");
+  writeFileSync(join(root, "THIRD_PARTY_NOTICES.md"), "fixture\n");
+  writeFileSync(join(root, "package.json"), '{"name":"open-game-studio-plugin"}\n');
+  writeFileSync(join(root, "hooks", "security-guard.mjs"), "export {}\n");
+  writeFileSync(join(root, "skills", "demo", "SKILL.md"), "---\nname: demo\ndescription: fixture skill for sync tests\n---\n");
+  writeFileSync(join(root, "scripts", "validate-plugin.mjs"), "export {}\n");
+  writeFileSync(join(root, "assets", "icon.svg"), "<svg></svg>\n");
+  if (envLeak) {
+    writeFileSync(join(root, "skills", "demo", ".env.production"), "SECRET=should-not-copy\n");
+    writeFileSync(join(root, "skills", "demo", ".env"), "SECRET=should-not-copy\n");
+  }
+}
+
+function git(cwd, args) {
+  const r = spawnSync("git", args, { cwd, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr || r.stdout);
+  return (r.stdout || "").trim();
+}
+
+test("sync refuses dotenv files and mismatched --dir revisions", () => {
+  const fixture = mkdtempSync(join(tmpdir(), "ogs-sync-fixture-"));
+  const dest = mkdtempSync(join(tmpdir(), "ogs-sync-dest-"));
+  try {
+    writeFixtureCheckout(fixture, { envLeak: true });
+    git(fixture, ["init"]);
+    git(fixture, ["config", "user.email", "sync-test@example.com"]);
+    git(fixture, ["config", "user.name", "sync-test"]);
+    git(fixture, ["add", "-f", "."]);
+    git(fixture, ["commit", "-m", "fixture"]);
+    const sha = git(fixture, ["rev-parse", "HEAD"]);
+
+    const mismatch = runSync(["--dir", fixture, "--ref", map.defaultRef, "--dest", dest]);
+    assert.notEqual(mismatch.status, 0, "expected SHA mismatch to fail");
+
+    const synced = runSync(["--dir", fixture, "--ref", sha, "--dest", dest]);
+    assert.equal(synced.status, 0, synced.stderr || synced.stdout);
+    assert.equal(
+      existsSync(join(dest, "skills/demo/.env.production")),
+      false,
+      ".env.production must not be copied into the marketplace plugin",
+    );
+    assert.equal(existsSync(join(dest, "skills/demo/.env")), false);
+    assert.equal(existsSync(join(dest, "skills/demo/SKILL.md")), true);
+    const record = JSON.parse(readFileSync(join(dest, "upstream.json"), "utf8"));
+    assert.equal(record.commit, sha);
+
+    writeFileSync(join(fixture, "README.md"), "dirty\n");
+    const dirty = runSync(["--dir", fixture, "--ref", sha, "--dest", dest]);
+    assert.notEqual(dirty.status, 0, "dirty checkout must be refused");
+  } finally {
+    rmSync(fixture, { recursive: true, force: true });
+    rmSync(dest, { recursive: true, force: true });
+  }
 });
 
 test("--check fails when a mapped file is tampered", () => {
