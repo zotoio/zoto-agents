@@ -1,0 +1,29 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json",
+  "hooks": {
+    "SessionStart": [
+      {
+        "command": "node",
+        "args": [
+          "${PLUGIN_ROOT}/hooks/session-context.mjs"
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "command": "node",
+        "args": [
+          "${PLUGIN_ROOT}/hooks/security-guard.mjs"
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "command": "node",
+        "args": [
+          "${PLUGIN_ROOT}/hooks/post-edit-check.mjs"
+        ]
+      }
+    ]
+  }
+}

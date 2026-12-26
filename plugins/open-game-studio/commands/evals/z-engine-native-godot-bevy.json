@@ -1,0 +1,23 @@
+{
+  "target_id": "command:z-engine-native-godot-bevy",
+  "cases": [
+    {
+      "id": 1,
+      "prompt": "/z-engine-native-godot-bevy",
+      "assertions": [
+        "The assistant follows the `engine-native-godot-bevy` skill's instructions for the request",
+        "The assistant does not invent steps the skill does not describe"
+      ],
+      "expected_output": "The command hands the request to the `engine-native-godot-bevy` skill, which runs as if invoked directly."
+    },
+    {
+      "id": 2,
+      "prompt": "/z-engine-native-godot-bevy with a concrete follow-up request",
+      "assertions": [
+        "The assistant passes the text after `/z-engine-native-godot-bevy` to the `engine-native-godot-bevy` skill as the user's request",
+        "The assistant does not perform actions the skill does not describe"
+      ],
+      "expected_output": "The arguments reach the skill unchanged and the skill's own workflow and safety rules apply."
+    }
+  ]
+}

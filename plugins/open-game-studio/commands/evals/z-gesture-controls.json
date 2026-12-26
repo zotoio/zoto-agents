@@ -1,0 +1,23 @@
+{
+  "target_id": "command:z-gesture-controls",
+  "cases": [
+    {
+      "id": 1,
+      "prompt": "/z-gesture-controls",
+      "assertions": [
+        "The assistant follows the `gesture-controls` skill's instructions for the request",
+        "The assistant does not invent steps the skill does not describe"
+      ],
+      "expected_output": "The command hands the request to the `gesture-controls` skill, which runs as if invoked directly."
+    },
+    {
+      "id": 2,
+      "prompt": "/z-gesture-controls with a concrete follow-up request",
+      "assertions": [
+        "The assistant passes the text after `/z-gesture-controls` to the `gesture-controls` skill as the user's request",
+        "The assistant does not perform actions the skill does not describe"
+      ],
+      "expected_output": "The arguments reach the skill unchanged and the skill's own workflow and safety rules apply."
+    }
+  ]
+}

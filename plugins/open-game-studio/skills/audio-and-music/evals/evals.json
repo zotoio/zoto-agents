@@ -1,0 +1,23 @@
+{
+  "skill_name": "audio-and-music",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Use the audio-and-music skill to help with a typical request for this specialty.",
+      "expected_output": "The assistant loads skills/audio-and-music/SKILL.md and follows its workflow.",
+      "assertions": [
+        "The assistant follows the `audio-and-music` skill instructions",
+        "The assistant respects security and vendor-neutral guidance from the skill"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "What does the audio-and-music skill cover, and when should I use it?",
+      "expected_output": "The assistant summarises the skill description and primary use cases from SKILL.md.",
+      "assertions": [
+        "The answer reflects the `audio-and-music` skill description",
+        "The assistant does not invent libraries outside the skill or catalog guidance"
+      ]
+    }
+  ]
+}

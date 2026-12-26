@@ -1,0 +1,49 @@
+# Asset Providers & Headless Blender Reference
+
+## Provider Matrix (Confirm Spend Before First Paid Call)
+
+| Asset Type | Local / Free Option | Paid API Option | Env Var |
+| --- | --- | --- | --- |
+| **2D Sprites, Concept Art, UI, Textures** | Pixelorama, procedural Canvas/SVG, local `qwen-image` | OpenAI GPT-Image (Batch API = 50% off) or Gemini Image (`gemini-nano-banana-3`) | `OPENAI_API_KEY` or `GEMINI_API_KEY` |
+| **3D Models & Auto-Rigging** | Blender headless `bpy`, Mesh2Motion (CC0 rigs/anims), local `gen3d` | Tripo OpenAPI v3 (`https://openapi.tripo3d.ai/v3`) | `TRIPO_API_KEY` |
+| **Voice & SFX** | `Tone.js` procedural SFX, local `qwen-tts` / `stable-audio` | Gemini TTS or ElevenLabs | `GEMINI_API_KEY` or `ELEVENLABS_API_KEY` |
+| **Music** | `Tone.js`, local **ACE-Step 1.5** | ACE-Step API or Lyria | `ACESTEP_API_KEY` or `GEMINI_API_KEY` |
+
+Always generate one **style-anchor hero image** first, approve it visually, and pass it as a reference image for the rest of the family so palette and line weight stay consistent.
+
+## Headless Blender GLB Builder Template (`make_asset.py`)
+
+Run with: `blender -b --factory-startup -P make_asset.py -- public/assets/models/crate.glb`
+
+```python
+import sys
+from pathlib import Path
+import bpy
+
+argv = sys.argv
+out_path = Path(argv[argv.index("--") + 1]).resolve()
+out_path.parent.mkdir(parents=True, exist_ok=True)
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+
+# Build geometry centered on X/Z with base resting at Y/Z = 0 (glTF exports Y-up)
+bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.0, 0.5))
+obj = bpy.context.active_object
+obj.name = "SupplyCrate"
+
+mat = bpy.data.materials.new("CrateMat")
+mat.use_nodes = True
+bsdf = mat.node_tree.nodes.get("Principled BSDF")
+bsdf.inputs["Base Color"].default_value = (0.36, 0.24, 0.14, 1.0)
+bsdf.inputs["Roughness"].default_value = 0.78
+obj.data.materials.append(mat)
+
+bpy.ops.export_scene.gltf(
+    filepath=str(out_path),
+    export_format="GLB",
+    export_apply=True,
+    export_yup=True,
+)
+```
+
+Note `--factory-startup`: avoids loading arbitrary user Blender addons during automated builds.
