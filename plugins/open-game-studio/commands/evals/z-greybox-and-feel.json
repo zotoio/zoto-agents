@@ -1,0 +1,23 @@
+{
+  "target_id": "command:z-greybox-and-feel",
+  "cases": [
+    {
+      "id": 1,
+      "prompt": "/z-greybox-and-feel",
+      "assertions": [
+        "The assistant follows the `greybox-and-feel` skill's instructions for the request",
+        "The assistant does not invent steps the skill does not describe"
+      ],
+      "expected_output": "The command hands the request to the `greybox-and-feel` skill, which runs as if invoked directly."
+    },
+    {
+      "id": 2,
+      "prompt": "/z-greybox-and-feel with a concrete follow-up request",
+      "assertions": [
+        "The assistant passes the text after `/z-greybox-and-feel` to the `greybox-and-feel` skill as the user's request",
+        "The assistant does not perform actions the skill does not describe"
+      ],
+      "expected_output": "The arguments reach the skill unchanged and the skill's own workflow and safety rules apply."
+    }
+  ]
+}

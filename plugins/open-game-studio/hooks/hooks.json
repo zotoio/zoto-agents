@@ -1,0 +1,25 @@
+{
+  "$schema": "https://cursor.sh/hooks-schema.json",
+  "version": 1,
+  "description": "Open Game Studio — session context, security guard, and post-edit checks (adapted from Agent Plugins 1.1.0 hooks)",
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "node \"${CURSOR_PLUGIN_ROOT:-.}\"/hooks/adapt-session-start.mjs",
+        "description": "Open Game Studio: inject session context and hardware notes"
+      }
+    ],
+    "beforeShellExecution": [
+      {
+        "command": "node \"${CURSOR_PLUGIN_ROOT:-.}\"/hooks/adapt-pre-tool-use.mjs",
+        "description": "Open Game Studio: block secret-file and dangerous shell patterns"
+      }
+    ],
+    "afterFileEdit": [
+      {
+        "command": "node \"${CURSOR_PLUGIN_ROOT:-.}\"/hooks/adapt-post-tool-use.mjs",
+        "description": "Open Game Studio: post-edit hygiene checks"
+      }
+    ]
+  }
+}

@@ -31,6 +31,9 @@ ignore:
   - ".cursor/agents/crux/**"
   - ".cursor/rules/crux/**"
   - ".cursor/hooks/crux-*"
+  # Open Game Studio ships skill/command eval JSON for marketplace validation;
+  # keep it out of this host repo's eval discovery until a dedicated suite is stamped.
+  - "plugins/open-game-studio/**"
 
 
 # ──────────────────────────────  backends  ───────────────────────────────────
