@@ -1,0 +1,19 @@
+{
+  "name": "@zoto-agents/open-game-studio",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Open Game Studio Agent Plugin packaged for the zoto-agents marketplace (synced from zotoio/D20).",
+  "scripts": {
+    "validate": "node scripts/validate-plugin.mjs",
+    "test:hooks": "node --test scripts/test-hooks.mjs",
+    "test:scripts": "python3 -m unittest discover -s scripts/tests -p 'test_*.py' && node --test scripts/test-tools.mjs",
+    "test:sync": "node --test tests/*.test.mjs",
+    "test": "pnpm run validate && pnpm run test:hooks && pnpm run test:scripts && pnpm run test:sync",
+    "sync-upstream": "node scripts/sync-upstream.mjs",
+    "check-upstream": "node scripts/sync-upstream.mjs --check"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

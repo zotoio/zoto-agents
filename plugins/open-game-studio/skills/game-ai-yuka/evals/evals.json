@@ -1,0 +1,23 @@
+{
+  "skill_name": "game-ai-yuka",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Use the game-ai-yuka skill to help with a typical request for this specialty.",
+      "expected_output": "The assistant loads skills/game-ai-yuka/SKILL.md and follows its workflow.",
+      "assertions": [
+        "The assistant follows the `game-ai-yuka` skill instructions",
+        "The assistant respects security and vendor-neutral guidance from the skill"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "What does the game-ai-yuka skill cover, and when should I use it?",
+      "expected_output": "The assistant summarises the skill description and primary use cases from SKILL.md.",
+      "assertions": [
+        "The answer reflects the `game-ai-yuka` skill description",
+        "The assistant does not invent libraries outside the skill or catalog guidance"
+      ]
+    }
+  ]
+}

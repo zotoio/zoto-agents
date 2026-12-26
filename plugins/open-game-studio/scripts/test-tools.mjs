@@ -1,0 +1,291 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import test from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { validateSchema } from "./lib/mini-schema.mjs";
+import { checkStack } from "../skills/game-director/scripts/check_stack.mjs";
+import { expandTiles, generateLevel, walkDistances } from "../skills/procedural-levels/assets/tile-solver.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const skill = (p) => path.join(ROOT, "skills", p);
+const json = (p) => JSON.parse(readFileSync(p, "utf8"));
+const run = (script, ...args) => spawnSync(process.execPath, [script, ...args], { encoding: "utf8", cwd: ROOT });
+
+const SCHEMA = json(skill("game-director/references/library-catalog.schema.json"));
+const CATALOG = json(skill("game-director/references/library-catalog.json"));
+const pick = (...ids) => ids.map((id) => CATALOG.libraries.find((l) => l.id === id) ?? assert.fail(`no ${id}`));
+const TOOLS = { python: { found: true }, blender: { found: true }, uv: { found: true }, dotnet: { found: true } };
+const machine = (vram, extra = {}) => ({ os: "linux", nvidia: vram ? [{ name: "test", vramGb: vram }] : [], appleSilicon: false, tools: TOOLS, ...extra });
+
+function withTempDir(fn) {
+  const dir = mkdtempSync(path.join(os.tmpdir(), "ogs-tools-"));
+  try {
+    return fn(dir);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test("schema checker reports each kind of mistake and refuses keywords it cannot enforce", () => {
+  const schema = {
+    type: "object",
+    required: ["id"],
+    additionalProperties: false,
+    properties: { id: { type: "string", pattern: "^[a-z]+$" }, size: { type: "number", minimum: 1 }, tags: { type: "array", minItems: 1, uniqueItems: true, items: { enum: ["a", "b"] } } },
+  };
+  assert.deepEqual(validateSchema({ id: "ok", size: 2, tags: ["a", "b"] }, schema), []);
+  for (const bad of [{}, { id: "NO" }, { id: "ok", size: 0 }, { id: "ok", tags: [] }, { id: "ok", tags: ["a", "a"] }, { id: "ok", tags: ["c"] }, { id: "ok", extra: 1 }, null]) {
+    assert.notEqual(validateSchema(bad, schema).length, 0, JSON.stringify(bad));
+  }
+  assert.throws(() => validateSchema({}, { oneOf: [] }), /unsupported schema keyword/);
+});
+
+test("catalog passes its schema, and the schema rejects damaged entries", () => {
+  assert.deepEqual(validateSchema(CATALOG, SCHEMA), []);
+  assert.equal(CATALOG.libraries.length, 44);
+  const damage = [
+    (l) => delete l.license,
+    (l) => delete l.hardware,
+    (l) => (l.commit = "main"),
+    (l) => (l.repo = "https://github.com/a/b"),
+    (l) => (l.commercial.status = "maybe"),
+    (l) => (l.hardware.gpu = "big"),
+    (l) => (l.surprise = true),
+    (l) => (l.confirm = ["anything"]),
+  ];
+  for (const change of damage) {
+    const copy = structuredClone(CATALOG);
+    change(copy.libraries[0]);
+    assert.notEqual(validateSchema(copy, SCHEMA).length, 0, change.toString());
+  }
+});
+
+test("catalog flags the libraries that need special care", () => {
+  const [kimodo, unirig, blender, img, hyMotion, trellis, trellis2, unityMcp, unrealMcp, jsfxr, kokoro] = pick(
+    "kimodo", "unirig", "mcp-for-blender", "img2threejs", "hy-motion", "trellis", "trellis-2", "unity-mcp", "unreal-mcp", "jsfxr", "kokoro"
+  );
+  assert.match(kimodo.license.weights, /NVIDIA/);
+  assert.match(kimodo.license.weights, /non-commercial/);
+  assert.equal(kimodo.hardware.minVramGb, 17);
+  assert.equal(kimodo.hardware.lowVramGb, 3);
+  assert.equal(unirig.hardware.minVramGb, 8);
+  assert.match(unirig.license.code, /GPL-3\.0/);
+  assert.match(blender.license.code, /GPL-3\.0/);
+  assert.ok(blender.confirm.includes("runs-code"));
+  assert.ok(img.confirm.includes("paid-api"));
+  assert.ok(!img.hardware.os.includes("win32"));
+  assert.equal(hyMotion.commercial.status, "check");
+  assert.match(hyMotion.commercial.note, /EU, UK, and South Korea/);
+  assert.ok(hyMotion.confirm.includes("model-license"));
+  assert.equal(trellis.commercial.status, "check");
+  assert.equal(trellis2.commercial.status, "check");
+  assert.ok(trellis2.confirm.includes("model-license"));
+  assert.ok(unityMcp.confirm.includes("runs-code"));
+  assert.ok(unrealMcp.confirm.includes("runs-code"));
+  assert.equal(jsfxr.license.code, "Unlicense");
+  assert.equal(kokoro.license.code, "Apache-2.0");
+  assert.equal(kokoro.license.weights, "Apache-2.0");
+  for (const id of ["weedsjs", "pixelfx"]) assert.notEqual(pick(id)[0].package?.source, "npm");
+});
+
+test("check_stack stops picks the machine cannot run", () => {
+  assert.match(checkStack(pick("kimodo"), { hardware: machine(0) }).problems.join(), /NVIDIA/);
+  const low = checkStack(pick("kimodo"), { hardware: machine(6) });
+  assert.equal(low.ok, true);
+  assert.match(low.warnings.join(), /TEXT_ENCODER_DEVICE=cpu/);
+  assert.equal(checkStack(pick("kimodo"), { hardware: machine(2) }).ok, false);
+  assert.equal(checkStack(pick("unirig"), { hardware: machine(6) }).ok, false);
+  assert.equal(checkStack(pick("unirig"), { hardware: machine(8) }).ok, true);
+  assert.match(checkStack(pick("img2threejs"), { hardware: machine(0, { os: "win32" }) }).problems.join(), /win32/);
+  const noTools = machine(0, { tools: { ...TOOLS, blender: { found: false } } });
+  assert.match(checkStack(pick("mcp-for-blender"), { hardware: noTools }).problems.join(), /blender/);
+});
+
+test("check_stack finds clashes and the shared three.js version", () => {
+  const hardware = machine(0);
+  assert.equal(checkStack(pick("postprocessing", "weedsjs"), { hardware }).three.scaffold, "0.187");
+  assert.equal(checkStack(pick("postprocessing", "procedural-terrains"), { hardware }).three.scaffold, "0.185");
+  assert.equal(checkStack(pick("rapier", "ez-tree"), { hardware }).three.scaffold, "latest");
+  assert.match(checkStack(pick("ultra-water", "procedural-terrains"), { hardware }).problems.join(), /Drop one/);
+  assert.match(checkStack(pick("ultra-water", "postprocessing"), { hardware }).problems.join(), /tone mapping twice/);
+  assert.equal(checkStack(pick("postprocessing"), { hardware, renderer: "webgpu" }).ok, false);
+  assert.match(checkStack(pick("rapier", "yuka", "tone", "three-quarks", "weedsjs"), { hardware }).warnings.join(), /Two to four/);
+});
+
+test("check_stack asks before spending, model licences and running outside code", () => {
+  const asks = (id, options = {}) => checkStack(pick(id), { hardware: machine(24), ...options }).approvals.join();
+  assert.match(asks("img2threejs"), /spend money/);
+  assert.match(asks("kimodo"), /terms/);
+  assert.match(asks("mcp-for-blender"), /runs code/);
+  assert.match(asks("kimodo", { commercial: true }), /SMPLX/);
+  assert.equal(asks("postprocessing", { commercial: true }), "");
+});
+
+test("check_stack and probe_hardware work from the command line, also through a link", () => {
+  const checker = skill("game-director/scripts/check_stack.mjs");
+  assert.equal(run(checker).status, 2);
+  assert.equal(run(checker, "no-such-library").status, 2);
+  assert.equal(run(checker, "ultra-water", "procedural-terrains").status, 1);
+  const list = run(checker, "--list").stdout;
+  for (const l of CATALOG.libraries) assert.ok(list.includes(`${l.id}: `), l.id);
+
+  withTempDir((dir) => {
+    const link = path.join(dir, "skills");
+    symlinkSync(path.join(ROOT, "skills"), link, "junction");
+    const res = run(path.join(link, "game-director/scripts/probe_hardware.mjs"), "--json");
+    assert.equal(res.status, 0, res.stderr);
+    const report = JSON.parse(res.stdout);
+    assert.equal(report.os, process.platform);
+    assert.ok(Array.isArray(report.nvidia));
+    assert.equal(report.tools.node.found, true);
+  });
+});
+
+test("three.js ranges in the edit hook match the catalog", () => {
+  const source = readFileSync(path.join(ROOT, "hooks/post-edit-check.mjs"), "utf8");
+  const rows = [...source.matchAll(/^ {2}\["([\w.-]+)", (\d+), (\d+|Infinity)\],$/gm)];
+  assert.equal(rows.length, 4);
+  for (const [, name, from, below] of rows) {
+    const lib = CATALOG.libraries.find((l) => l.package?.name === name || l.id === name);
+    assert.ok(lib, name);
+    assert.equal(Number(lib.three.min.split(".")[1]), Number(from), name);
+    assert.equal(lib.three.below ? Number(lib.three.below.split(".")[1]) : Infinity, Number(below), name);
+  }
+});
+
+test("tile solver is repeatable, keeps edges matched and always connects start to exit", () => {
+  const tileset = json(skill("procedural-levels/assets/example-tiles.json"));
+  const variants = expandTiles(tileset);
+  const socketsOf = (c) => variants.find((v) => v.name === c.name && v.turn === c.turn).sockets;
+  for (let seed = 1; seed <= 40; seed++) {
+    const level = generateLevel(tileset, { width: 14, height: 9, seed });
+    assert.deepEqual(level, generateLevel(tileset, { width: 14, height: 9, seed }));
+    assert.ok(level.walkLength > 0);
+    level.cells.forEach((cell, i) => {
+      const [x, y] = [i % level.width, Math.floor(i / level.width)];
+      const [north, east, south, west] = socketsOf(cell);
+      if (x + 1 < level.width) assert.equal(east, socketsOf(level.cells[i + 1])[3]);
+      else assert.equal(east, tileset.edge);
+      if (y + 1 < level.height) assert.equal(south, socketsOf(level.cells[i + level.width])[0]);
+      else assert.equal(south, tileset.edge);
+      if (x === 0) assert.equal(west, tileset.edge);
+      if (y === 0) assert.equal(north, tileset.edge);
+    });
+  }
+  assert.equal(typeof walkDistances, "function");
+});
+
+test("tile solver refuses bad tilesets and impossible levels", () => {
+  assert.throws(() => expandTiles({ tiles: [] }), /non-empty/);
+  assert.throws(() => expandTiles({ open: ["a"], tiles: [{ name: "x", sockets: ["a"] }] }), /4 sockets/);
+  assert.throws(() => generateLevel({ open: ["a"], edge: "wall", tiles: [{ name: "x", sockets: ["a", "a", "a", "a"] }] }, { width: 4, height: 4, seed: 1 }));
+  const cli = skill("procedural-levels/scripts/generate_level.mjs");
+  assert.equal(run(cli).status, 2);
+  assert.equal(run(cli, skill("procedural-levels/assets/example-tiles.json"), "--seed", "7", "--preview").status, 0);
+});
+
+test("run_bots rejects bad input and incomplete rules", () => {
+  const cli = skill("greybox-and-feel/scripts/run_bots.mjs");
+  assert.equal(run(cli).status, 2);
+  assert.equal(run(cli, "/no/such/rules.mjs").status, 2);
+  withTempDir((dir) => {
+    const file = path.join(dir, "rules.mjs");
+    writeFileSync(file, "export const createSim = () => ({});\nexport const bots = { idle() {}, careful() {} };\n");
+    const res = run(cli, file);
+    assert.equal(res.status, 2);
+    assert.match(res.stderr, /greedy/);
+  });
+});
+
+const [major, minorVersion] = process.versions.node.split(".").map(Number);
+const runsTypeScript = major > 22 || (major === 22 && minorVersion >= 18);
+
+test("scaffolded grey box passes every bot gate, and fails when doing nothing never loses", { skip: !runsTypeScript && "needs Node 22.18 or later" }, () => {
+  const cli = skill("greybox-and-feel/scripts/run_bots.mjs");
+  withTempDir((dir) => {
+    const game = path.join(dir, "game");
+    assert.equal(run(skill("engine-3d-threejs/scripts/scaffold_game.mjs"), game, "--greybox").status, 0);
+    const rules = path.join(game, "src/game/sim.ts");
+    const good = run(cli, rules, "--json");
+    assert.equal(good.status, 0, good.stdout + good.stderr);
+
+    const wrapped = path.join(dir, "rules.mjs");
+    const source = JSON.stringify(pathToFileURL(rules).href);
+    writeFileSync(wrapped, `import { createSim, bots as real } from ${source};\nexport { createSim };\nexport const bots = { ...real, idle: real.careful };\n`);
+    assert.equal(run(cli, wrapped).status, 1);
+  });
+});
+
+test("scaffold writes the grey box and keeps the three.js line it was given", () => {
+  const cli = skill("engine-3d-threejs/scripts/scaffold_game.mjs");
+  withTempDir((dir) => {
+    const grey = path.join(dir, "grey");
+    const res = run(cli, grey, "--greybox", "--three", "0.187");
+    assert.equal(res.status, 0, res.stderr);
+    const pkg = json(path.join(grey, "package.json"));
+    assert.equal(pkg.dependencies.three, "~0.187.0");
+    assert.equal(pkg.devDependencies["@types/three"], "~0.187.0");
+    const rules = readFileSync(path.join(grey, "src/game/sim.ts"), "utf8");
+    assert.doesNotMatch(rules, /from ["']three|Math\.random|Date\.now|performance\.now/);
+
+    const plain = path.join(dir, "plain");
+    assert.equal(run(cli, plain).status, 0);
+    assert.equal(existsSync(path.join(plain, "src/game/sim.ts")), false);
+    assert.match(json(path.join(plain, "package.json")).dependencies.three, /^\^0\.188/);
+    assert.equal(run(cli, path.join(dir, "bad"), "--three", "latest; rm -rf /").status, 2);
+    assert.equal(run(cli, plain).status, 1);
+  });
+});
+
+test("playtest_rounds only opens local addresses", () => {
+  const cli = skill("package-and-ship/scripts/playtest_rounds.mjs");
+  for (const args of [[], ["--url", "https://example.com"], ["--url", "file:///etc/passwd"], ["--url", "http://127.0.0.1:1", "--seconds", "1"], ["--url", "http://localhost.example.com"], ["--nope", "1"]]) {
+    assert.equal(run(cli, ...args).status, 2, args.join(" "));
+  }
+});
+
+test("browser checks ask for the real GPU and never force the software renderer", () => {
+  for (const name of ["playtest_rounds.mjs", "inspect_canvas.mjs"]) {
+    const launch = /chromium\.launch\(\{[\s\S]*?\}\)/.exec(readFileSync(skill(`package-and-ship/scripts/${name}`), "utf8"))?.[0] ?? assert.fail(`${name} has no launch call`);
+    assert.match(launch, /"--enable-gpu"/, name);
+    assert.doesNotMatch(launch, /swiftshader/i, name);
+  }
+});
+
+test("starter page names an icon, so the browser does not log a missing favicon.ico", () => {
+  assert.match(readFileSync(skill("engine-3d-threejs/assets/threejs-vite-starter/index.html"), "utf8"), /<link rel="icon"/);
+});
+
+test("validator catches a repository whose catalog, documents and skills disagree", () => {
+  const edit = (file, from, to) => (dir) => {
+    const target = path.join(dir, file);
+    const text = readFileSync(target, "utf8");
+    assert.ok(text.includes(from), `${file} no longer contains ${from}`);
+    writeFileSync(target, text.replaceAll(from, to));
+  };
+  const cases = [
+    [() => {}, null],
+    [edit("THIRD_PARTY_NOTICES.md", "`e1c219c9`", "`00000000`"), /THIRD_PARTY_NOTICES\.md is missing nv-tlabs\/kimodo/],
+    [edit("SECURITY-REVIEW.md", "VAST-AI-Research/UniRig", "removed"), /SECURITY-REVIEW\.md is missing VAST-AI-Research\/UniRig/],
+    [edit("README.md", "`gesture-controls`", "`removed`"), /README\.md does not list skill gesture-controls/],
+    [edit("plugin.json", '"version": "1.1.0"', '"version": "9.9.9"'), /expected 9\.9\.9/],
+    [edit("skills/game-director/references/library-catalog.json", '"commit": "ed60f22a"', '"commit": "latest"'), /must match/],
+    [edit("skills/game-director/SKILL.md", "inspect_canvas.mjs", "missing_file.mjs"), /missing_file\.mjs/],
+  ];
+  for (const [damage, expected] of cases) {
+    withTempDir((dir) => {
+      const copy = path.join(dir, "repo");
+      cpSync(ROOT, copy, { recursive: true, filter: (from) => ![".git", "node_modules", "artifacts"].includes(path.basename(from)) });
+      damage(copy);
+      const res = run(path.join(copy, "scripts/validate-plugin.mjs"));
+      if (expected === null) assert.equal(res.status, 0, res.stdout + res.stderr);
+      else {
+        assert.equal(res.status, 1);
+        assert.match(res.stdout + res.stderr, expected);
+      }
+    });
+  }
+});

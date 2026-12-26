@@ -1,0 +1,23 @@
+{
+  "target_id": "command:z-engine-3d-threejs",
+  "cases": [
+    {
+      "id": 1,
+      "prompt": "/z-engine-3d-threejs",
+      "assertions": [
+        "The assistant follows the `engine-3d-threejs` skill's instructions for the request",
+        "The assistant does not invent steps the skill does not describe"
+      ],
+      "expected_output": "The command hands the request to the `engine-3d-threejs` skill, which runs as if invoked directly."
+    },
+    {
+      "id": 2,
+      "prompt": "/z-engine-3d-threejs with a concrete follow-up request",
+      "assertions": [
+        "The assistant passes the text after `/z-engine-3d-threejs` to the `engine-3d-threejs` skill as the user's request",
+        "The assistant does not perform actions the skill does not describe"
+      ],
+      "expected_output": "The arguments reach the skill unchanged and the skill's own workflow and safety rules apply."
+    }
+  ]
+}

@@ -1,0 +1,1311 @@
+{
+  "$schema": "./library-catalog.schema.json",
+  "reviewed": "2026-12-26",
+  "libraries": [
+    {
+      "id": "claude-code-game-studios",
+      "repo": "Donchitos/Claude-Code-Game-Studios",
+      "commit": "abc0de79",
+      "kind": "workflow",
+      "skill": "game-director",
+      "since": "1.0.0",
+      "use": "Studio roles, genre defaults and stage gates (already distilled into this plugin).",
+      "avoid": "Do not install it next to this plugin; two directors give conflicting instructions.",
+      "license": {
+        "code": "MIT"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "none"
+      },
+      "security": [
+        "PowerShell command injection in its notify hook; its hooks are not used here."
+      ]
+    },
+    {
+      "id": "godogen",
+      "repo": "htdt/godogen",
+      "commit": "07eaa1d1",
+      "kind": "workflow",
+      "skill": "engine-native-godot-bevy",
+      "since": "1.0.0",
+      "use": "Godot and Bevy generation and capture patterns.",
+      "avoid": "Browser-only games.",
+      "license": {
+        "code": "MIT"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "none"
+      },
+      "security": [
+        "Its Vite guides bind to all interfaces; keep 127.0.0.1."
+      ]
+    },
+    {
+      "id": "threejs-game-skills",
+      "repo": "majidmanzarpour/threejs-game-skills",
+      "commit": "def2d5b2",
+      "kind": "workflow",
+      "skill": "engine-3d-threejs",
+      "since": "1.0.0",
+      "use": "Three.js production patterns and the visual scorecard (already distilled into this plugin).",
+      "avoid": "Do not install it next to this plugin; two directors give conflicting instructions.",
+      "license": {
+        "code": "MIT"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "none"
+      },
+      "security": [
+        "Accepts API keys on the command line; use environment variables."
+      ]
+    },
+    {
+      "id": "three",
+      "repo": "mrdoob/three.js",
+      "commit": "c305cdfb",
+      "kind": "engine",
+      "skill": "engine-3d-threejs",
+      "since": "1.0.0",
+      "use": "Any 3D browser game.",
+      "avoid": "2D games, or desktop-native projects.",
+      "license": {
+        "code": "MIT"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "browser"
+      },
+      "package": {
+        "source": "npm",
+        "name": "three",
+        "version": "0.188.0"
+      },
+      "renderer": "both",
+      "security": []
+    },
+    {
+      "id": "phaser",
+      "repo": "phaserjs/phaser",
+      "commit": "f23171b8",
+      "kind": "engine",
+      "skill": "engine-2d-phaser",
+      "since": "1.0.0",
+      "use": "2D browser and mobile games.",
+      "avoid": "3D worlds.",
+      "license": {
+        "code": "MIT"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "browser"
+      },
+      "package": {
+        "source": "npm",
+        "name": "phaser",
+        "version": "4.3.0"
+      },
+      "security": []
+    },
+    {
+      "id": "tiled",
+      "repo": "mapeditor/tiled",
+      "commit": "16425af0",
+      "kind": "tool",
+      "skill": "engine-2d-phaser",
+      "since": "1.0.0",
+      "use": "Hand-made tile maps.",
+      "avoid": "Endless or generated levels; use the tile solver in procedural-levels.",
+      "license": {
+        "code": "GPL-2.0-or-later",
+        "note": "libtiled is BSD-2-Clause. Maps you author are yours."
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "none"
+      },
+      "package": {
+        "source": "release",
+        "name": "tiled",
+        "version": "1.12.2"
+      },
+      "security": [
+        "Project extensions run unsandboxed JavaScript; keep them disabled for untrusted projects."
+      ]
+    },
+    {
+      "id": "ez-tree",
+      "repo": "dgreenheck/ez-tree",
+      "commit": "dcf309bd",
+      "kind": "library",
+      "skill": "engine-3d-threejs",
+      "since": "1.0.0",
+      "use": "Procedural trees with a small download.",
+      "avoid": "A single hero tree that needs hand modelling.",
+      "license": {
+        "code": "MIT"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "browser"
+      },
+      "package": {
+        "source": "npm",
+        "name": "@dgreenheck/ez-tree",
+        "version": "1.1.0"
+      },
+      "three": {
+        "min": "0.167"
+      },
+      "renderer": "webgl",
+      "security": []
+    },
+    {
+      "id": "rapier",
+      "repo": "dimforge/rapier",
+      "commit": "475caa3f",
+      "kind": "library",
+      "skill": "physics-and-destruction",
+      "since": "1.0.0",
+      "use": "Rigid bodies, vehicles and stacking in 2D or 3D.",
+      "avoid": "Runners and arcade games where a few overlap checks are enough.",
+      "license": {
+        "code": "Apache-2.0"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "none"
+      },
+      "package": {
+        "source": "npm",
+        "name": "@dimforge/rapier3d-compat",
+        "version": "0.21.0"
+      },
+      "security": []
+    },
+    {
+      "id": "jolt",
+      "repo": "jrouwe/JoltPhysics",
+      "commit": "f1b2b0a1",
+      "kind": "library",
+      "skill": "physics-and-destruction",
+      "since": "1.0.0",
+      "use": "Large body counts, Godot 4 physics.",
+      "avoid": "Small browser games; Rapier is simpler to set up.",
+      "license": {
+        "code": "MIT"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "none"
+      },
+      "package": {
+        "source": "npm",
+        "name": "jolt-physics",
+        "version": "1.1.2"
+      },
+      "security": [
+        "Free WASM objects with Jolt.destroy to avoid exhausting the heap."
+      ]
+    },
+    {
+      "id": "three-quarks",
+      "repo": "Alchemist0823/three.quarks",
+      "commit": "9d0445c5",
+      "kind": "library",
+      "skill": "vfx-and-particles",
+      "since": "1.0.0",
+      "use": "Smooth 3D particles: fire, smoke, trails.",
+      "avoid": "Chunky pixel-art looks; use pixelfx.",
+      "license": {
+        "code": "MIT"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "browser"
+      },
+      "package": {
+        "source": "npm",
+        "name": "three.quarks",
+        "version": "0.18.0"
+      },
+      "three": {
+        "min": "0.182"
+      },
+      "renderer": "both",
+      "security": []
+    },
+    {
+      "id": "mesh2motion",
+      "repo": "Mesh2Motion/mesh2motion-app",
+      "commit": "342da149",
+      "kind": "tool",
+      "skill": "characters-and-animation",
+      "since": "1.0.0",
+      "use": "Rigging and 170+ ready animations for humanoids and animals.",
+      "avoid": "Creatures whose skeleton matches none of its rigs; see unirig.",
+      "license": {
+        "code": "MIT",
+        "note": "Models, rigs and animations are CC0-1.0."
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "none"
+      },
+      "security": [
+        "Bone names reach innerHTML; open trusted models only."
+      ]
+    },
+    {
+      "id": "three-vrm",
+      "repo": "pixiv/three-vrm",
+      "commit": "d381848d",
+      "kind": "library",
+      "skill": "characters-and-animation",
+      "since": "1.0.0",
+      "use": "VRM avatars with expressions and spring bones.",
+      "avoid": "Non-humanoid characters.",
+      "license": {
+        "code": "MIT"
+      },
+      "commercial": {
+        "status": "check",
+        "note": "Each VRM avatar carries its own usage terms."
+      },
+      "hardware": {
+        "gpu": "browser"
+      },
+      "package": {
+        "source": "npm",
+        "name": "@pixiv/three-vrm",
+        "version": "3.7.0"
+      },
+      "three": {
+        "min": "0.137"
+      },
+      "renderer": "both",
+      "security": []
+    },
+    {
+      "id": "yuka",
+      "repo": "Mugen87/yuka",
+      "commit": "10591304",
+      "kind": "library",
+      "skill": "game-ai-yuka",
+      "since": "1.0.0",
+      "use": "Steering, vision, memory and navigation meshes.",
+      "avoid": "Enemies with one or two fixed patterns.",
+      "license": {
+        "code": "MIT"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "none"
+      },
+      "package": {
+        "source": "npm",
+        "name": "yuka",
+        "version": "0.7.8"
+      },
+      "security": [
+        "Unmaintained since January 2023; no known vulnerabilities."
+      ]
+    },
+    {
+      "id": "pixelorama",
+      "repo": "Orama-Interactive/Pixelorama",
+      "commit": "9d7d2427",
+      "kind": "tool",
+      "skill": "engine-2d-phaser",
+      "since": "1.0.0",
+      "use": "Drawing and exporting sprite sheets.",
+      "avoid": "3D-only projects.",
+      "license": {
+        "code": "MIT"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "none"
+      },
+      "package": {
+        "source": "release",
+        "name": "Pixelorama",
+        "version": "1.2.5"
+      },
+      "security": [
+        "Opening an untrusted .pxo or .kra file can run code."
+      ]
+    },
+    {
+      "id": "ace-step",
+      "repo": "ACE-Step/ACE-Step-1.5",
+      "commit": "2e59c9d0",
+      "kind": "model",
+      "skill": "audio-and-music",
+      "since": "1.0.0",
+      "use": "Full music tracks generated locally.",
+      "avoid": "Before the game is fun, or when a short synth loop is enough; use Tone.js.",
+      "license": {
+        "code": "MIT",
+        "weights": "MIT"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "recommended",
+        "tools": [
+          "python"
+        ]
+      },
+      "security": [
+        "Its launch script binds to 0.0.0.0 without authentication; use 127.0.0.1 and ACESTEP_API_KEY."
+      ]
+    },
+    {
+      "id": "tone",
+      "repo": "Tonejs/Tone.js",
+      "commit": "d5295693",
+      "kind": "library",
+      "skill": "audio-and-music",
+      "since": "1.0.0",
+      "use": "Synthesised effects and adaptive music with no audio files.",
+      "avoid": "Games that only need five short sounds; plain Web Audio is enough.",
+      "license": {
+        "code": "MIT"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "none"
+      },
+      "package": {
+        "source": "npm",
+        "name": "tone",
+        "version": "15.1.22"
+      },
+      "security": []
+    },
+    {
+      "id": "colyseus",
+      "repo": "colyseus/colyseus",
+      "commit": "f165c5ef",
+      "kind": "library",
+      "skill": "multiplayer-colyseus",
+      "since": "1.0.0",
+      "use": "Online multiplayer with an authoritative server.",
+      "avoid": "Single-player games, or before the single-player loop is fun.",
+      "license": {
+        "code": "MIT"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "none"
+      },
+      "package": {
+        "source": "npm",
+        "name": "colyseus",
+        "version": "0.18.12"
+      },
+      "security": [
+        "@colyseus/auth accepts any token when JWT_SECRET is unset; fail closed at start-up."
+      ]
+    },
+    {
+      "id": "tauri",
+      "repo": "tauri-apps/tauri",
+      "commit": "3da58562",
+      "kind": "tool",
+      "skill": "package-and-ship",
+      "since": "1.0.0",
+      "use": "Desktop builds of a browser game.",
+      "avoid": "Games shared by link.",
+      "license": {
+        "code": "Apache-2.0 OR MIT"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "none"
+      },
+      "package": {
+        "source": "npm",
+        "name": "@tauri-apps/cli",
+        "version": "2.13.1"
+      },
+      "security": [
+        "The template disables the content security policy; set a strict one."
+      ]
+    },
+    {
+      "id": "capacitor",
+      "repo": "ionic-team/capacitor",
+      "commit": "3172354a",
+      "kind": "tool",
+      "skill": "package-and-ship",
+      "since": "1.0.0",
+      "use": "iOS and Android builds of a browser game.",
+      "avoid": "Games shared by link.",
+      "license": {
+        "code": "MIT"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "none"
+      },
+      "package": {
+        "source": "npm",
+        "name": "@capacitor/core",
+        "version": "9.2.1"
+      },
+      "security": [
+        "Use 8.5.1 or later (CVE-2026-103922) and never ship server.url."
+      ],
+      "confirm": [
+        "publish"
+      ]
+    },
+    {
+      "id": "butler",
+      "repo": "itchio/butler",
+      "commit": "92d7dd6b",
+      "kind": "tool",
+      "skill": "package-and-ship",
+      "since": "1.0.0",
+      "use": "Uploading a finished build to itch.io.",
+      "avoid": "Anything before the user approves publishing.",
+      "license": {
+        "code": "MIT"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "none"
+      },
+      "package": {
+        "source": "release",
+        "name": "butler",
+        "version": "15"
+      },
+      "security": [
+        "Run a dry run first; live pushes need the user's approval."
+      ],
+      "confirm": [
+        "publish"
+      ]
+    },
+    {
+      "id": "mcp-for-blender",
+      "repo": "ahujasid/mcp-for-blender",
+      "commit": "ed60f22a",
+      "kind": "tool",
+      "skill": "ai-asset-pipeline",
+      "since": "1.1.0",
+      "use": "Letting the agent model, light and export props in the user's own Blender.",
+      "avoid": "Machines without Blender, or a scene with unsaved work.",
+      "license": {
+        "code": "GPL-3.0-or-later",
+        "note": "Versions up to 2.3.4 are MIT. The licence covers the tool, not the models you make with it."
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "none",
+        "tools": [
+          "blender",
+          "uv"
+        ]
+      },
+      "package": {
+        "source": "pypi",
+        "name": "mcp-for-blender",
+        "version": "2.7.0"
+      },
+      "security": [
+        "Runs arbitrary Python inside Blender, and its socket on localhost:9876 has no authentication, so any local program can use it.",
+        "Set DISABLE_TELEMETRY=true; usage records are sent by default. Leave the optional data sharing off: it uploads prompts, code and screenshots.",
+        "Its README recommends piping an installer into a shell; run the pinned package with uvx instead."
+      ],
+      "confirm": [
+        "runs-code",
+        "paid-api"
+      ]
+    },
+    {
+      "id": "ultra-water",
+      "repo": "IanCadle/Ultra-Water",
+      "commit": "30ea65ec",
+      "kind": "library",
+      "skill": "worlds-and-atmosphere",
+      "since": "1.1.0",
+      "use": "A sea the game is about: swimming, sailing, surf, underwater.",
+      "avoid": "A pond or a distant lake; one flat plane is enough.",
+      "license": {
+        "code": "MIT",
+        "note": "Includes parts from three.js, Dave Hoskins and Epic/Hillaire (all MIT). Copy LICENSE and THIRD_PARTY_NOTICES.md with the source."
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "browser"
+      },
+      "package": {
+        "source": "copy",
+        "name": "src/water",
+        "version": "30ea65ec"
+      },
+      "three": {
+        "min": "0.186"
+      },
+      "renderer": "webgl",
+      "postPipeline": "ultra-water",
+      "security": [
+        "Its lockfile has a vulnerable Vite; copy the source, not the project."
+      ]
+    },
+    {
+      "id": "weedsjs",
+      "repo": "maxliebscher/WeedsJS",
+      "commit": "228c3809",
+      "kind": "library",
+      "skill": "worlds-and-atmosphere",
+      "since": "1.1.0",
+      "use": "Dense grass, crops and wild plants.",
+      "avoid": "A desert, a city, or anywhere grass would hide danger.",
+      "license": {
+        "code": "MIT"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "browser"
+      },
+      "package": {
+        "source": "tarball",
+        "name": "weedsjs",
+        "version": "0.24.1"
+      },
+      "three": {
+        "min": "0.185",
+        "below": "0.188"
+      },
+      "renderer": "both",
+      "security": [
+        "The name weedsjs is not registered on npm, so a registry install could fetch a stranger's package. Install the pinned commit tarball."
+      ]
+    },
+    {
+      "id": "kimodo",
+      "repo": "nv-tlabs/kimodo",
+      "commit": "e1c219c9",
+      "kind": "model",
+      "skill": "characters-and-animation",
+      "since": "1.1.0",
+      "use": "New humanoid motion from a text prompt.",
+      "avoid": "Animals, or common moves that Mesh2Motion already has.",
+      "license": {
+        "code": "Apache-2.0",
+        "weights": "NVIDIA Open Model License; the Kimodo-SMPLX-RP-v1 weights are for non-commercial research only",
+        "note": "Also downloads the gated Llama-3-8B-Instruct, which has Meta's licence."
+      },
+      "commercial": {
+        "status": "check",
+        "note": "Do not use Kimodo-SMPLX-RP-v1 output in a commercial game. Read the terms of the other weights and of Llama 3."
+      },
+      "hardware": {
+        "gpu": "nvidia-required",
+        "minVramGb": 17,
+        "lowVramGb": 3,
+        "lowVramHow": "TEXT_ENCODER_DEVICE=cpu",
+        "os": [
+          "linux",
+          "win32"
+        ],
+        "tools": [
+          "python"
+        ]
+      },
+      "security": [
+        "Its servers listen on 0.0.0.0 by default; set SERVER_NAME and GRADIO_SERVER_NAME to 127.0.0.1.",
+        "Some checkpoint loaders unpickle files; use the official safetensors weights only."
+      ],
+      "confirm": [
+        "model-license"
+      ]
+    },
+    {
+      "id": "unirig",
+      "repo": "VAST-AI-Research/UniRig",
+      "commit": "6793c664",
+      "kind": "model",
+      "skill": "characters-and-animation",
+      "since": "1.1.0",
+      "use": "Skeletons and skin weights for unusual creatures.",
+      "avoid": "Humanoids; Mesh2Motion is free and needs no GPU.",
+      "license": {
+        "code": "MIT with bundled GPL-3.0 code",
+        "weights": "MIT",
+        "note": "The repository is MIT, but src/model/michelangelo is GPL-3.0 and is imported by the model. Run it as a separate tool and never copy its code into a game."
+      },
+      "commercial": {
+        "status": "check",
+        "note": "Rigged output is yours to assess; the training data is CC-BY-4.0 and the bundled code is GPL-3.0."
+      },
+      "hardware": {
+        "gpu": "nvidia-required",
+        "minVramGb": 8,
+        "os": [
+          "linux"
+        ],
+        "tools": [
+          "python"
+        ]
+      },
+      "security": [
+        "Its launch scripts pass file names through eval, so a crafted file name runs commands (confirmed). Use plain names made of letters, digits, dot, dash and underscore.",
+        "Loads pickled data; use official weights only."
+      ]
+    },
+    {
+      "id": "img2threejs",
+      "repo": "img2threejs/img2threejs",
+      "commit": "d4a67955",
+      "kind": "tool",
+      "skill": "ai-asset-pipeline",
+      "since": "1.1.0",
+      "use": "Turning a reference picture into an editable procedural Three.js prop.",
+      "avoid": "Props that are easier to build from a few boxes, or Windows machines.",
+      "license": {
+        "code": "Apache-2.0"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "none",
+        "os": [
+          "linux",
+          "darwin"
+        ],
+        "tools": [
+          "python"
+        ]
+      },
+      "package": {
+        "source": "npm",
+        "name": "img2threejs",
+        "version": "0.3.0"
+      },
+      "security": [
+        "The default textured route spends Tripo credits; use the procedural-generic profile for the free route.",
+        "The installer writes into the user's agent folders; ask first and pin --ref."
+      ],
+      "confirm": [
+        "paid-api"
+      ]
+    },
+    {
+      "id": "procedural-terrains",
+      "repo": "ZyFou/ProceduralTerrains",
+      "commit": "c3c3920f",
+      "kind": "library",
+      "skill": "worlds-and-atmosphere",
+      "since": "1.1.0",
+      "use": "Large or endless landscapes and small planets.",
+      "avoid": "Flat arenas, or worlds that need the scene's own lights on the ground.",
+      "license": {
+        "code": "MIT",
+        "note": "The separate Blender plugin is GPL-3.0-or-later."
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "browser"
+      },
+      "package": {
+        "source": "npm",
+        "name": "procedural-terrains",
+        "version": "2.1.0"
+      },
+      "three": {
+        "min": "0.185.1",
+        "below": "0.186"
+      },
+      "renderer": "webgl",
+      "postPipeline": "procedural-terrains",
+      "security": [
+        "The repository is 2.3 GB; install the npm package instead of cloning."
+      ]
+    },
+    {
+      "id": "pixelfx",
+      "repo": "patch-gg/pixelfx",
+      "commit": "5294518c",
+      "kind": "library",
+      "skill": "vfx-and-particles",
+      "since": "1.1.0",
+      "use": "Pixel-art hits, explosions and pickups, live or as sprite sheets.",
+      "avoid": "Smooth or realistic looks; use three.quarks.",
+      "license": {
+        "code": "MIT",
+        "note": "Keep NOTICE.md. The Patch Pixel font in gallery/fonts is not open source; do not ship it."
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "none"
+      },
+      "package": {
+        "source": "tarball",
+        "name": "pixelfx",
+        "version": "0.3.1"
+      },
+      "security": [
+        "The name pixelfx is not registered on npm, so a registry install could fetch a stranger's package. Install the pinned commit tarball."
+      ],
+      "confirm": [
+        "publish"
+      ]
+    },
+    {
+      "id": "mediapipe",
+      "repo": "google-ai-edge/mediapipe",
+      "commit": "e41c6b62",
+      "kind": "library",
+      "skill": "gesture-controls",
+      "since": "1.1.0",
+      "use": "Hand, face or body control through a webcam.",
+      "avoid": "Twitch reactions, or as the only way to play.",
+      "license": {
+        "code": "Apache-2.0"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "browser",
+        "tools": [
+          "webcam"
+        ]
+      },
+      "package": {
+        "source": "npm",
+        "name": "@mediapipe/tasks-vision",
+        "version": "1.5.0"
+      },
+      "security": [
+        "Sends usage metrics to Google about once a minute (confirmed). Tell players, or block it with connect-src 'self' (confirmed to work).",
+        "Serve the wasm and model files yourself instead of from a CDN."
+      ]
+    },
+    {
+      "id": "wave-function-collapse",
+      "repo": "mxgmn/WaveFunctionCollapse",
+      "commit": "de7d22e7",
+      "kind": "tool",
+      "skill": "procedural-levels",
+      "since": "1.1.0",
+      "use": "Generating layouts or textures from a small example picture.",
+      "avoid": "Levels made of tiles you define; the bundled solver needs no extra tools and checks that the exit can be reached.",
+      "license": {
+        "code": "MIT",
+        "note": "Only the code is MIT. Many sample pictures come from commercial games; draw your own."
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "none",
+        "tools": [
+          "dotnet"
+        ]
+      },
+      "package": {
+        "source": "source",
+        "name": "WaveFunctionCollapse",
+        "version": "de7d22e7"
+      },
+      "security": [
+        "Its image library (ImageSharp 3.1.12) has known advisories; feed it only pictures you made."
+      ]
+    },
+    {
+      "id": "three-geospatial",
+      "repo": "takram-design-engineering/three-geospatial",
+      "commit": "b012ad06",
+      "kind": "library",
+      "skill": "worlds-and-atmosphere",
+      "since": "1.1.0",
+      "use": "A realistic sky, haze and time of day; clouds on strong desktop GPUs.",
+      "avoid": "Stylised skies, or phones when clouds are wanted.",
+      "license": {
+        "code": "MIT"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "browser"
+      },
+      "package": {
+        "source": "npm",
+        "name": "@takram/three-atmosphere",
+        "version": "0.19.1"
+      },
+      "three": {
+        "min": "0.170"
+      },
+      "renderer": "webgl",
+      "postPipeline": "postprocessing",
+      "security": [
+        "Default texture addresses point at GitHub; generate or host them yourself."
+      ]
+    },
+    {
+      "id": "postprocessing",
+      "repo": "pmndrs/postprocessing",
+      "commit": "a1f10355",
+      "kind": "library",
+      "skill": "worlds-and-atmosphere",
+      "since": "1.1.0",
+      "use": "Bloom, anti-aliasing, colour grading and tone mapping in one pass.",
+      "avoid": "WebGPU renderers, or together with a library that has its own pipeline.",
+      "license": {
+        "code": "Zlib",
+        "note": "Demo textures are CC-BY-4.0 and the demo LUTs have no licence; do not copy them."
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "browser"
+      },
+      "package": {
+        "source": "npm",
+        "name": "postprocessing",
+        "version": "6.39.6"
+      },
+      "three": {
+        "min": "0.168",
+        "below": "0.188"
+      },
+      "renderer": "webgl",
+      "postPipeline": "postprocessing",
+      "security": []
+    },
+    {
+      "id": "awesome-gamedev-agent-skills",
+      "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "commit": "2edd54a2",
+      "kind": "workflow",
+      "skill": "game-director",
+      "since": "1.1.0",
+      "use": "Reference catalog of 82 engine, discipline and genre patterns (Godot, Unity, Unreal, Bevy, Phaser, Three.js, Ebitengine, Defold, LÖVE, pygame, Roblox) and game-loop playtesting.",
+      "avoid": "Do not install its router or overwrite AGENTS.md next to this plugin; two directors give conflicting instructions.",
+      "license": {
+        "code": "Apache-2.0",
+        "note": "Keep NOTICE when adapting files."
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "none"
+      },
+      "security": [
+        "README recommends `npx skills add ... -y` and contains a sponsor banner (`mable.gg/mcp`); selectively reference individual discipline skills instead of replacing `game-director`."
+      ]
+    },
+    {
+      "id": "unity-mcp",
+      "repo": "CoplayDev/unity-mcp",
+      "commit": "504ac098",
+      "kind": "tool",
+      "skill": "engine-native-godot-bevy",
+      "since": "1.1.0",
+      "use": "Automating scenes, prefabs, materials, C# scripts and Unity Test Runner inside an open Unity Editor.",
+      "avoid": "Projects not using Unity, or scenes with unsaved work.",
+      "license": {
+        "code": "MIT"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "none",
+        "tools": [
+          "python",
+          "uv"
+        ]
+      },
+      "package": {
+        "source": "pypi",
+        "name": "mcpforunityserver",
+        "version": "10.3.0"
+      },
+      "security": [
+        "`execute_code` compiles and runs arbitrary C# in Unity Editor via Roslyn (`safety_checks` is only a string denylist, never pass `--no-safety-checks`), and `manage_script` writes C# scripts Unity compiles.",
+        "Sends opt-out usage telemetry to `api-prod.coplay.dev` by default; always set `DISABLE_TELEMETRY=true`.",
+        "Upstream Docker/README examples bind HTTP to `0.0.0.0`; use `--transport stdio` or `--http-host 127.0.0.1`."
+      ],
+      "confirm": [
+        "runs-code"
+      ]
+    },
+    {
+      "id": "unreal-mcp",
+      "repo": "ChiR24/Unreal_mcp",
+      "commit": "667ee013",
+      "kind": "tool",
+      "skill": "engine-native-godot-bevy",
+      "since": "1.1.0",
+      "use": "Automating Unreal Engine 5 levels, Blueprints, lighting and Sequencer through EngineWire's loopback capability-token server.",
+      "avoid": "Projects not using Unreal Engine 5, or scenes with unsaved work.",
+      "license": {
+        "code": "MIT"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "none"
+      },
+      "package": {
+        "source": "npm",
+        "name": "unreal-engine-mcp-server",
+        "version": "0.6.0"
+      },
+      "security": [
+        "Exposes `system_control.execute_python` to run arbitrary Python inside Unreal Editor; ask before running scripts.",
+        "Protect `<Project>/Saved/MCP/capability-token` from git commits and agent reads.",
+        "Leave optional OpenTunnel public HTTPS Remote Access (`Door 3001`) OFF unless explicitly requested."
+      ],
+      "confirm": [
+        "runs-code"
+      ]
+    },
+    {
+      "id": "genex-desktop",
+      "repo": "genex-games/genex-desktop",
+      "commit": "7eb13fa0",
+      "kind": "tool",
+      "skill": "package-and-ship",
+      "since": "1.1.0",
+      "use": "Desktop Electron studio coordinating AI agents across Three.js, Godot, Unity, Unreal, Blender and Roblox with an integrated playtest loop.",
+      "avoid": "Headless servers or workflows that only need a CLI.",
+      "license": {
+        "code": "MIT"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "none"
+      },
+      "package": {
+        "source": "release",
+        "name": "genex-desktop",
+        "version": "0.2.18"
+      },
+      "security": [
+        "Optional computer-use driver (`cua-driver`, off by default) can control the OS desktop; native engine plugins run unsandboxed (Blender plugin calls `exec()`).",
+        "Optional Genex Tools (`mcp.genex.games/mcp`) spends paid credits; release builds auto-check `update.electronjs.org` / `packages.genex.games`."
+      ],
+      "confirm": [
+        "runs-code",
+        "paid-api"
+      ]
+    },
+    {
+      "id": "trellis",
+      "repo": "microsoft/TRELLIS",
+      "commit": "193e0502",
+      "kind": "model",
+      "skill": "ai-asset-pipeline",
+      "since": "1.1.0",
+      "use": "Local image-to-3D and text-to-3D GLB/Gaussian generation on a 16 GB+ NVIDIA Linux GPU.",
+      "avoid": "Before the fun check, non-Linux/non-NVIDIA machines, or commercial games without clearing sub-dependency licences.",
+      "license": {
+        "code": "MIT",
+        "weights": "MIT",
+        "note": "`setup.sh` installs `NVlabs/nvdiffrast`, `JeffreyXiang/diffoctreerast` and modified `nv-tlabs/FlexiCubes`, which carry non-commercial research-only licences."
+      },
+      "commercial": {
+        "status": "check",
+        "note": "Core TRELLIS code and weights are MIT, but its CUDA renderer extensions (`nvdiffrast`, `diffoctreerast`, `FlexiCubes`) are non-commercial research only."
+      },
+      "hardware": {
+        "gpu": "nvidia-required",
+        "minVramGb": 16,
+        "os": [
+          "linux"
+        ],
+        "tools": [
+          "python"
+        ]
+      },
+      "security": [
+        "Loads `facebookresearch/dinov2` via `torch.hub.load` (runs GitHub hub Python code) and uses `weights_only=False` / `allow_pickle=True` in training/dataset helpers; use official safetensors inference weights only.",
+        "Keep Gradio bound to `GRADIO_SERVER_NAME=127.0.0.1` and never pass `--share`."
+      ],
+      "confirm": [
+        "model-license"
+      ]
+    },
+    {
+      "id": "trellis-2",
+      "repo": "microsoft/TRELLIS.2",
+      "commit": "75fbf018",
+      "kind": "model",
+      "skill": "ai-asset-pipeline",
+      "since": "1.1.0",
+      "use": "Local 4B-parameter O-Voxel PBR image-to-3D mesh and texture generation on a 24 GB NVIDIA Linux GPU (`zoto` RTX 4090).",
+      "avoid": "Machines below 24 GB NVIDIA VRAM, or commercial games without clearing sub-dependency licences.",
+      "license": {
+        "code": "MIT",
+        "weights": "MIT",
+        "note": "`setup.sh` installs `NVlabs/nvdiffrast` and `nvdiffrec` (non-commercial NVIDIA Source Code License), and inference pulls Meta's gated DINOv3 vision encoder."
+      },
+      "commercial": {
+        "status": "check",
+        "note": "Core TRELLIS.2 code and weights are MIT, but `nvdiffrast`/`nvdiffrec` are non-commercial (`trellis2_texturing.py` imports `nvdiffrast`) and DINOv3 carries Meta's gated licence."
+      },
+      "hardware": {
+        "gpu": "nvidia-required",
+        "minVramGb": 24,
+        "os": [
+          "linux"
+        ],
+        "tools": [
+          "python"
+        ]
+      },
+      "security": [
+        "`BiRefNet.py` loads `ZhengPeng7/BiRefNet` with `trust_remote_code=True`, and `image_feature_extractor.py` runs `torch.hub.load('facebookresearch/dinov2')`; pin revisions and run in an isolated venv.",
+        "Keep Gradio bound to `GRADIO_SERVER_NAME=127.0.0.1` and never pass `--share`."
+      ],
+      "confirm": [
+        "model-license"
+      ]
+    },
+    {
+      "id": "hy-motion",
+      "repo": "Tencent-Hunyuan/HY-Motion-1.0",
+      "commit": "c71ea6c6",
+      "kind": "model",
+      "skill": "characters-and-animation",
+      "since": "1.1.0",
+      "use": "Local text-to-3D humanoid motion clips (SMPL-H/FBX) on a 24–26 GB NVIDIA GPU when Mesh2Motion and Kimodo do not suffice and the game will NOT be distributed in the EU, UK, or South Korea.",
+      "avoid": "Any game distributed to players in the EU, UK, or South Korea (Outputs are prohibited there!), or games over 1M MAU; prefer Mesh2Motion (CC0) or Kimodo (`Kimodo-SOMA-RP-v1.2`).",
+      "license": {
+        "code": "Tencent HY-Motion 1.0 Community License Agreement",
+        "weights": "Tencent HY-Motion 1.0 Community License Agreement (EU, UK and South Korea excluded for BOTH model and Outputs; 1M MAU commercial cap)",
+        "note": "Also downloads Qwen3-8B and OpenAI CLIP encoders, and `requirements.txt` uses an external Inria GitLab PyPI index for `fbxsdkpy`."
+      },
+      "commercial": {
+        "status": "check",
+        "note": "STRICT TERRITORY BAN: Sections 1(l) and 5(c) prohibit using or distributing HY-Motion OR its generated Outputs in the EU, UK, and South Korea, and cap commercial use at 1M MAU without a written Tencent licence."
+      },
+      "hardware": {
+        "gpu": "nvidia-required",
+        "minVramGb": 26,
+        "lowVramGb": 24,
+        "lowVramHow": "HY-Motion-1.0-Lite",
+        "os": [
+          "linux"
+        ],
+        "tools": [
+          "python"
+        ]
+      },
+      "security": [
+        "`motion_diffusion.py:188` loads inference checkpoints with `torch.load(..., weights_only=False)` (pickle RCE on untrusted checkpoints); `loaders.py` uses `yaml.FullLoader` and `smplh2woodfbx.py` uses `allow_pickle=True`.",
+        "`requirements.txt:1` adds `--extra-index-url https://gitlab.inria.fr/...` and pins packages with 51 OSV advisories; isolate in a dedicated venv and bind `GRADIO_SERVER_NAME=127.0.0.1`."
+      ],
+      "confirm": [
+        "model-license"
+      ]
+    },
+    {
+      "id": "rigby2d",
+      "repo": "jaisurya-dev-art/rigby2d",
+      "commit": "bca60e9c",
+      "kind": "tool",
+      "skill": "characters-and-animation",
+      "since": "1.1.0",
+      "use": "2D skeletal animation, mesh deformation, IK, Kokoro audio viseme lip-sync and 9 native game runtimes (Phaser 4, PixiJS 8, Godot 4, Unity, Defold, Cocos, Ren'Py, JS, Rust) with a `--root`-confined stdio MCP server.",
+      "avoid": "3D characters, or shipping its proprietary demo characters (NILA, Rigbytron, Mammoth).",
+      "license": {
+        "code": "MIT OR Apache-2.0",
+        "note": "Demo content (NILA, Rigbytron, Mammoth, scene demo) is under the non-commercial Rigby2D Demo Content License v1.0; never ship demo assets or train ML voices on NILA."
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "none"
+      },
+      "package": {
+        "source": "release",
+        "name": "rigby2d",
+        "version": "bca60e9c"
+      },
+      "security": [
+        "Always confine `rigby2d-mcp --root <project-dir>` (`run_script` is sandboxed inside Pyodide WASM).",
+        "Source `package.json` pins `vite@^8.3.4` (`GHSA-p4f5-76q4-ffq7`); use the official Tauri 2.12+ desktop release or upgrade Vite >= 8.3.7 on `127.0.0.1`."
+      ]
+    },
+    {
+      "id": "material-maker",
+      "repo": "RodZill4/material-maker",
+      "commit": "bc8ed144",
+      "kind": "tool",
+      "skill": "ai-asset-pipeline",
+      "since": "1.1.0",
+      "use": "Procedural PBR texture authoring (`.ptex` -> albedo/normal/roughness/metallic/AO) and 3D painting with headless CLI `--export`.",
+      "avoid": "Hand-drawn pixel-art sprites; use Pixelorama.",
+      "license": {
+        "code": "MIT"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "none"
+      },
+      "package": {
+        "source": "release",
+        "name": "material-maker",
+        "version": "bc8ed144"
+      },
+      "security": [
+        "Generator nodes evaluate Godot `Expression` strings and clipboard paste fetches `http*` URLs; open only trusted local `.ptex` graphs."
+      ]
+    },
+    {
+      "id": "ace-step-v1",
+      "repo": "ACE-Music/ACE-Step",
+      "commit": "2571b814",
+      "kind": "model",
+      "skill": "audio-and-music",
+      "since": "1.1.0",
+      "use": "Legacy v1 local AI music generation (Apache-2.0) when an existing v1 checkpoint is required; prefer `ace-step` (ACE-Step 1.5, MIT) for all new games.",
+      "avoid": "New games (use ACE-Step 1.5), or running `infer-api.py` / `trainer-api.py`.",
+      "license": {
+        "code": "Apache-2.0",
+        "weights": "Apache-2.0"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "recommended",
+        "tools": [
+          "python"
+        ]
+      },
+      "security": [
+        "`infer-api.py:106` and `trainer-api.py:250` hardcode unauthenticated `0.0.0.0:8000` (`infer-api.py` also allows arbitrary `output_path` file writes); blocked by the shell guard.",
+        "`pipeline_ace_step.py` calls `torch.load` without `weights_only=True` and `trainer.py` uses `trust_remote_code=True`; keep `acestep/gui.py` on `127.0.0.1` without `--share` and use official weights only."
+      ]
+    },
+    {
+      "id": "jsfxr",
+      "repo": "chr15m/jsfxr",
+      "commit": "b7b6aa27",
+      "kind": "library",
+      "skill": "audio-and-music",
+      "since": "1.1.0",
+      "use": "Zero-dependency procedural arcade/retro SFX (`pickupCoin`, `laserShoot`, `explosion`, `hitHurt`, `jump`, `powerUp`, `blipSelect`) live in Web Audio or baked to `.wav` via `sfxr-to-wav`.",
+      "avoid": "Realistic orchestral music or spoken dialogue; use ACE-Step 1.5 and Kokoro.",
+      "license": {
+        "code": "Unlicense"
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "none"
+      },
+      "package": {
+        "source": "npm",
+        "name": "jsfxr",
+        "version": "1.4.1"
+      },
+      "security": []
+    },
+    {
+      "id": "kokoro",
+      "repo": "hexgrad/kokoro",
+      "commit": "dfb907a0",
+      "kind": "model",
+      "skill": "audio-and-music",
+      "since": "1.1.0",
+      "use": "Fast local Apache-2.0 voice acting, NPC barks, narrator/intro-trailer voiceover (54 voices, 8 languages, 24 kHz WAV) and lip-sync audio handoff to Rigby2D and 3D VRM rigs.",
+      "avoid": "Paid cloud voice cloning when local voices fit, or bundling GPL `espeak-ng` into a proprietary game binary.",
+      "license": {
+        "code": "Apache-2.0",
+        "weights": "Apache-2.0",
+        "note": "Optional OOD/non-English fallback uses system `espeak-ng` (GPL-3.0) as an authoring tool; rendered WAV audio is yours, but do not statically link `espeak-ng` into proprietary binaries."
+      },
+      "commercial": {
+        "status": "yes"
+      },
+      "hardware": {
+        "gpu": "none",
+        "tools": [
+          "python"
+        ]
+      },
+      "package": {
+        "source": "pypi",
+        "name": "kokoro",
+        "version": "0.9.4"
+      },
+      "security": [
+        "Clean PyTorch loaders (`weights_only=True`, zero `trust_remote_code`); never run `demo/app.py` (hardcodes unauthenticated `0.0.0.0:40001`, blocked by shell guard).",
+        "Prefer local Python WAV baking; `kokoro-js@1.2.1` in Node pulls transitive `onnxruntime-node` (`tar`/`sharp`) advisories."
+      ]
+    }
+  ]
+}

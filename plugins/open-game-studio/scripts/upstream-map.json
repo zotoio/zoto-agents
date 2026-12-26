@@ -1,0 +1,99 @@
+{
+  "$comment": "How sync-upstream.mjs turns a zotoio/D20 git commit into this marketplace plugin. Every content change made to upstream files is listed here.",
+  "repo": "zotoio/D20",
+  "defaultRef": "ba173fa0c33e132df7382851cfd3269fbbb776c0",
+  "layout": [
+    {
+      "from": "hooks/",
+      "to": "hooks/",
+      "merge": true,
+      "preserve": [
+        "adapt-session-start.mjs",
+        "adapt-pre-tool-use.mjs",
+        "adapt-post-tool-use.mjs",
+        "hooks.json",
+        "evals"
+      ]
+    },
+    {
+      "from": "hooks.json",
+      "to": "hooks.json"
+    },
+    {
+      "from": "skills/",
+      "to": "skills/",
+      "preserveNested": ["evals"]
+    },
+    {
+      "from": "scripts/",
+      "to": "scripts/",
+      "merge": true,
+      "preserve": [
+        "sync-upstream.mjs",
+        "upstream-map.json"
+      ]
+    },
+    {
+      "from": "assets/",
+      "to": "assets/"
+    },
+    {
+      "from": "LICENSE",
+      "to": "LICENSE"
+    },
+    {
+      "from": "README.md",
+      "to": "README.upstream.md"
+    },
+    {
+      "from": "AGENTS.md",
+      "to": "AGENTS.md"
+    },
+    {
+      "from": "SECURITY-REVIEW.md",
+      "to": "SECURITY-REVIEW.md"
+    },
+    {
+      "from": "THIRD_PARTY_NOTICES.md",
+      "to": "THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "from": "plugin.json",
+      "to": "plugin.upstream.json"
+    },
+    {
+      "from": "package.json",
+      "to": "package.upstream.json"
+    }
+  ],
+  "exclude": [
+    ".gitignore",
+    ".git",
+    "node_modules",
+    "dist",
+    "artifacts",
+    "coverage",
+    "__pycache__",
+    "*.pyc",
+    ".DS_Store",
+    ".env",
+    ".env.*"
+  ],
+  "excludePrefixes": [
+    ".git/",
+    "node_modules/",
+    "dist/",
+    "artifacts/",
+    "coverage/",
+    "__pycache__/"
+  ],
+  "excludeSuffixes": [
+    ".pyc",
+    ".DS_Store"
+  ],
+  "rewrites": {
+    "$comment": "Exact-string replacements applied to every synced text file, longest first. Keep security-guard behavior intact; only adapt marketplace packaging paths.",
+    "open-game-studio-plugin": "@zoto-agents/open-game-studio"
+  },
+  "frontmatter": {}
+}

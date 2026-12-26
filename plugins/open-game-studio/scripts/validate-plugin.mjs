@@ -1,0 +1,363 @@
+#!/usr/bin/env node
+/**
+ * Validates the Open Game Studio plugin against:
+ * 1. Agent Plugins Specification v1.1.0 (plugin.json, hooks.json, assets/, path containment)
+ * 2. Agent Skills Specification (skills/<name>/SKILL.md frontmatter, naming, references, zero vendor lock-in)
+ * 3. The library catalog (schema, and agreement with the notices, security review, skills and docs)
+ * 4. Security hygiene (zero embedded credentials, zero hidden Unicode bidi/zero-width chars, no Claude-only directives)
+ */
+
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { validateSchema } from "./lib/mini-schema.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = realpathSync(path.resolve(__dirname, ".."));
+
+const errors = [];
+const warnings = [];
+
+function fail(msg) {
+  errors.push(msg);
+}
+
+function warn(msg) {
+  warnings.push(msg);
+}
+
+function checkContainment(dir) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === ".git" || entry.name === "node_modules") continue;
+    const full = path.join(dir, entry.name);
+    const resolved = realpathSync(full);
+    if (resolved !== ROOT && !resolved.startsWith(ROOT + path.sep)) {
+      fail(`Path escapes plugin root: ${path.relative(ROOT, full)} -> ${resolved}`);
+    }
+    if (entry.isDirectory()) {
+      checkContainment(full);
+    }
+  }
+}
+
+function validateManifest() {
+  const manifestPath = path.join(ROOT, "plugin.json");
+  if (!existsSync(manifestPath) || !lstatSync(manifestPath).isFile()) {
+    fail("Missing regular file plugin.json at plugin root");
+    return;
+  }
+
+  let manifest;
+  try {
+    manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  } catch (err) {
+    fail(`plugin.json is not valid JSON: ${err.message}`);
+    return;
+  }
+
+  const ALLOWED_KEYS = new Set([
+    "$schema",
+    "name",
+    "displayName",
+    "version",
+    "description",
+    "author",
+    "homepage",
+    "repository",
+    "license",
+    "privacyPolicyUrl",
+    "termsOfServiceUrl",
+    "keywords",
+    "extensions",
+  ]);
+
+  for (const key of Object.keys(manifest)) {
+    if (!ALLOWED_KEYS.has(key)) {
+      fail(`plugin.json contains unrecognized top-level field: ${key}`);
+    }
+  }
+
+  if (manifest.$schema !== "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json") {
+    fail(`plugin.json $schema must be Agent Plugins 1.1.0 canonical URI, got ${manifest.$schema}`);
+  }
+
+  const name = manifest.name;
+  if (
+    typeof name !== "string" ||
+    name.length < 1 ||
+    name.length > 64 ||
+    !/^[a-z0-9]/.test(name) ||
+    /[^a-z0-9.-]|[.-]$|--|\.\./.test(name)
+  ) {
+    fail(`plugin.json invalid name: ${JSON.stringify(name)}`);
+  }
+
+  if (manifest.keywords !== undefined) {
+    if (!Array.isArray(manifest.keywords) || !manifest.keywords.every((k) => typeof k === "string")) {
+      fail("plugin.json keywords must be an array of strings");
+    }
+  }
+}
+
+function validateRootAssets() {
+  const assetsDir = path.join(ROOT, "assets");
+  if (!existsSync(assetsDir)) return;
+  for (const entry of readdirSync(assetsDir, { withFileTypes: true })) {
+    if (!entry.isFile() || !/^icon\.[a-z0-9]+$/.test(entry.name)) {
+      fail(`Root assets/ must only contain portable icon candidates (icon.<ext>), found: assets/${entry.name}`);
+    }
+  }
+  if (!existsSync(path.join(assetsDir, "icon.png"))) {
+    warn("assets/ exists without recommended assets/icon.png");
+  }
+}
+
+function validateHooks() {
+  const hooksPath = path.join(ROOT, "hooks.json");
+  if (!existsSync(hooksPath)) return;
+
+  let cfg;
+  try {
+    cfg = JSON.parse(readFileSync(hooksPath, "utf8"));
+  } catch (err) {
+    fail(`hooks.json is not valid JSON: ${err.message}`);
+    return;
+  }
+
+  const topKeys = Object.keys(cfg);
+  if (topKeys.length !== 2 || !("$schema" in cfg) || !("hooks" in cfg)) {
+    fail(`hooks.json must contain only $schema and hooks, found: ${topKeys.join(", ")}`);
+  }
+  if (cfg.$schema !== "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json") {
+    fail(`hooks.json $schema mismatch: ${cfg.$schema}`);
+  }
+
+  const VALID_EVENTS = new Set(["SessionStart", "UserPromptSubmit", "Stop", "PreToolUse", "PostToolUse"]);
+  for (const [ev, handlers] of Object.entries(cfg.hooks || {})) {
+    if (!VALID_EVENTS.has(ev)) {
+      fail(`hooks.json contains non-standard hook event: ${ev}`);
+      continue;
+    }
+    if (!Array.isArray(handlers) || handlers.length === 0) {
+      fail(`hooks.json event ${ev} must be a non-empty array`);
+      continue;
+    }
+    for (const h of handlers) {
+      for (const k of Object.keys(h)) {
+        if (!["command", "args", "extensions"].includes(k)) {
+          fail(`hooks.json handler for ${ev} has disallowed key: ${k}`);
+        }
+      }
+      if (typeof h.command !== "string" || !h.command || /\s/.test(h.command) || h.command.includes("${")) {
+        fail(`hooks.json handler command must be a single token without placeholders: ${JSON.stringify(h.command)}`);
+      }
+      if (h.command.startsWith("./")) {
+        const resolved = path.resolve(ROOT, h.command);
+        if (!existsSync(resolved)) fail(`hooks.json command target missing: ${h.command}`);
+      }
+      if (h.args) {
+        for (const a of h.args) {
+          if (typeof a !== "string") fail(`hooks.json arg must be string in ${ev}`);
+          if (a.startsWith("${PLUGIN_ROOT}/")) {
+            const rel = a.slice("${PLUGIN_ROOT}/".length);
+            if (!existsSync(path.join(ROOT, rel))) {
+              fail(`hooks.json references missing plugin file: ${rel}`);
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+function parseSimpleFrontmatter(content) {
+  if (!content.startsWith("---\n")) return null;
+  const end = content.indexOf("\n---\n", 4);
+  if (end === -1) return null;
+  const block = content.slice(4, end);
+  const body = content.slice(end + 5);
+  const meta = {};
+  let currentMap = null;
+  for (const line of block.split("\n")) {
+    if (!line.trim()) continue;
+    const indent = line.match(/^(\s*)/)[1].length;
+    if (indent > 0 && currentMap) {
+      const m = line.trim().match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
+      if (m) currentMap[m[1]] = m[2].replace(/^["']|["']$/g, "");
+      continue;
+    }
+    const m = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
+    if (!m) continue;
+    const [, key, rawVal] = m;
+    if (rawVal === "") {
+      currentMap = {};
+      meta[key] = currentMap;
+    } else {
+      currentMap = null;
+      meta[key] = rawVal.replace(/^["']|["']$/g, "");
+    }
+  }
+  return { meta, body };
+}
+
+function validateSkills() {
+  const skillsDir = path.join(ROOT, "skills");
+  if (!existsSync(skillsDir)) {
+    fail("Missing skills/ directory");
+    return;
+  }
+
+  const ALLOWED_FM = new Set(["name", "description", "license", "compatibility", "metadata", "allowed-tools"]);
+  const CLAUDE_LOCKIN_RE = /\$\{CLAUDE_[A-Z0-9_]+\}|AskUserQuestion|!\`bash\b|user-invocable:/;
+  const HIDDEN_UNICODE_RE = /[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\u00ad]/;
+
+  const dirs = readdirSync(skillsDir, { withFileTypes: true }).filter((d) => d.isDirectory());
+  if (dirs.length === 0) {
+    fail("skills/ contains no skill subdirectories");
+    return;
+  }
+
+  for (const d of dirs) {
+    const skillDir = path.join(skillsDir, d.name);
+    const skillMd = path.join(skillDir, "SKILL.md");
+    if (!existsSync(skillMd) || !lstatSync(skillMd).isFile()) {
+      fail(`Skill directory skills/${d.name} is missing regular file SKILL.md`);
+      continue;
+    }
+
+    const raw = readFileSync(skillMd, "utf8");
+    if (HIDDEN_UNICODE_RE.test(raw)) {
+      fail(`skills/${d.name}/SKILL.md contains hidden/bidi Unicode characters`);
+    }
+    if (CLAUDE_LOCKIN_RE.test(raw)) {
+      fail(`skills/${d.name}/SKILL.md contains Claude-specific lock-in syntax`);
+    }
+
+    const parsed = parseSimpleFrontmatter(raw);
+    if (!parsed) {
+      fail(`skills/${d.name}/SKILL.md is missing valid YAML frontmatter`);
+      continue;
+    }
+    const { meta, body } = parsed;
+
+    for (const k of Object.keys(meta)) {
+      if (!ALLOWED_FM.has(k)) {
+        fail(`skills/${d.name}/SKILL.md has non-standard frontmatter key: ${k}`);
+      }
+    }
+
+    if (meta.name !== d.name) {
+      fail(`skills/${d.name}/SKILL.md frontmatter name (${meta.name}) does not match folder name (${d.name})`);
+    }
+    if (!/^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/.test(meta.name || "") || (meta.name || "").includes("--")) {
+      fail(`skills/${d.name}/SKILL.md invalid skill name: ${meta.name}`);
+    }
+    if (typeof meta.description !== "string" || meta.description.length < 20 || meta.description.length > 1024) {
+      fail(`skills/${d.name}/SKILL.md description must be 20–1024 chars (got ${(meta.description || "").length})`);
+    }
+    const lineCount = body.split("\n").length;
+    if (lineCount > 500) {
+      warn(`skills/${d.name}/SKILL.md body is ${lineCount} lines (recommended <= 500)`);
+    }
+
+    // Check referenced local files (references/*.md and scripts/*)
+    const refs = [...body.matchAll(/`((?:references|scripts|assets)\/[A-Za-z0-9._/-]+)`/g)].map((m) => m[1]);
+    for (const ref of refs) {
+      const target = path.join(skillDir, ref);
+      if (!existsSync(target)) {
+        fail(`skills/${d.name}/SKILL.md references missing local path: ${ref}`);
+      }
+    }
+  }
+
+  console.log(`Validated ${dirs.length} skills under skills/.`);
+}
+
+function markdownUnder(dir) {
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((e) => e.isFile() && e.name.endsWith(".md"))
+    .map((e) => path.join(e.parentPath ?? e.path, e.name));
+}
+
+function validateCrossSkillPaths() {
+  const skillsDir = path.join(ROOT, "skills");
+  for (const file of markdownUnder(skillsDir)) {
+    for (const [, ref] of readFileSync(file, "utf8").matchAll(/\b([a-z0-9-]+\/(?:references|scripts|assets)\/[A-Za-z0-9._/-]*[A-Za-z0-9])/g)) {
+      const skill = ref.split("/")[0];
+      if (skill === "this-skill-dir" || !existsSync(path.join(skillsDir, skill))) continue;
+      if (!existsSync(path.join(skillsDir, ref))) fail(`${path.relative(ROOT, file)} references missing path: skills/${ref}`);
+    }
+  }
+}
+
+function validateCatalog() {
+  const read = (rel) => readFileSync(path.join(ROOT, rel), "utf8");
+  const dir = "skills/game-director/references";
+  let catalog;
+  let schema;
+  try {
+    catalog = JSON.parse(read(`${dir}/library-catalog.json`));
+    schema = JSON.parse(read(`${dir}/library-catalog.schema.json`));
+  } catch (err) {
+    fail(`library catalog could not be read: ${err.message}`);
+    return;
+  }
+  const problems = validateSchema(catalog, schema);
+  for (const p of problems) fail(`library-catalog.json ${p}`);
+  if (problems.length > 0) return;
+
+  const { libraries } = catalog;
+  const version = JSON.parse(read("plugin.json")).version;
+  if (JSON.parse(read("package.json")).version !== version) fail("package.json and plugin.json versions differ");
+  const skills = readdirSync(path.join(ROOT, "skills"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+  const notices = read("THIRD_PARTY_NOTICES.md");
+  const review = read("SECURITY-REVIEW.md");
+
+  for (const key of ["id", "repo"]) {
+    const values = libraries.map((l) => l[key].toLowerCase());
+    for (const v of new Set(values.filter((x, i) => values.indexOf(x) !== i))) fail(`library-catalog.json repeats ${key} ${v}`);
+  }
+  for (const lib of libraries) {
+    if (!notices.includes(`\`${lib.repo}\``) || !notices.includes(lib.commit)) fail(`THIRD_PARTY_NOTICES.md is missing ${lib.repo} at ${lib.commit}`);
+    if (!review.includes(lib.repo) || !review.includes(lib.commit)) fail(`SECURITY-REVIEW.md is missing ${lib.repo} at ${lib.commit}`);
+    if (lib.kind === "model" && !lib.license.weights) fail(`library-catalog.json ${lib.id} is a model without a weights licence`);
+    if (lib.commercial.status === "check" && !lib.commercial.note) fail(`library-catalog.json ${lib.id} needs a commercial note`);
+    if (!skills.includes(lib.skill)) {
+      fail(`library-catalog.json ${lib.id} points at missing skill ${lib.skill}`);
+      continue;
+    }
+    const names = [lib.repo.split("/")[1], lib.package?.name].filter(Boolean).map((n) => n.toLowerCase());
+    const text = markdownUnder(path.join(ROOT, "skills", lib.skill)).map((f) => readFileSync(f, "utf8")).join("\n").toLowerCase();
+    if (!names.some((n) => text.includes(n))) fail(`skills/${lib.skill} never mentions ${lib.repo}`);
+  }
+
+  const claims = {
+    "README.md": `All ${libraries.length} Repositories → ${skills.length} Cohesive Skills`,
+    "AGENTS.md": `${libraries.length} open-source`,
+    "THIRD_PARTY_NOTICES.md": `${libraries.length} upstream`,
+  };
+  for (const [file, claim] of Object.entries(claims)) if (!read(file).includes(claim)) fail(`${file} should say "${claim}"`);
+  for (const skill of skills) {
+    for (const file of ["README.md", "AGENTS.md"]) if (!read(file).includes(skill)) fail(`${file} does not list skill ${skill}`);
+    const skillVersion = parseSimpleFrontmatter(read(`skills/${skill}/SKILL.md`))?.meta.metadata?.version;
+    if (skillVersion !== version) fail(`skills/${skill}/SKILL.md is version ${skillVersion}, expected ${version}`);
+  }
+  console.log(`Validated ${libraries.length} catalog entries against the schema, notices, security review and skills.`);
+}
+
+checkContainment(ROOT);
+validateManifest();
+validateRootAssets();
+validateHooks();
+validateSkills();
+validateCrossSkillPaths();
+validateCatalog();
+
+for (const w of warnings) console.warn(`WARN  ${w}`);
+for (const e of errors) console.error(`FAIL  ${e}`);
+
+if (errors.length > 0) {
+  console.error(`\nPlugin validation FAILED with ${errors.length} error(s).`);
+  process.exit(1);
+}
+console.log("Plugin validation PASSED (Agent Plugins v1.1.0 + Agent Skills spec).");

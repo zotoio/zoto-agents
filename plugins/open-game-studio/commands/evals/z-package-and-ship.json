@@ -1,0 +1,23 @@
+{
+  "target_id": "command:z-package-and-ship",
+  "cases": [
+    {
+      "id": 1,
+      "prompt": "/z-package-and-ship",
+      "assertions": [
+        "The assistant follows the `package-and-ship` skill's instructions for the request",
+        "The assistant does not invent steps the skill does not describe"
+      ],
+      "expected_output": "The command hands the request to the `package-and-ship` skill, which runs as if invoked directly."
+    },
+    {
+      "id": 2,
+      "prompt": "/z-package-and-ship with a concrete follow-up request",
+      "assertions": [
+        "The assistant passes the text after `/z-package-and-ship` to the `package-and-ship` skill as the user's request",
+        "The assistant does not perform actions the skill does not describe"
+      ],
+      "expected_output": "The arguments reach the skill unchanged and the skill's own workflow and safety rules apply."
+    }
+  ]
+}

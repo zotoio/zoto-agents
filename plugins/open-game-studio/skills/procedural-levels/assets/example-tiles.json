@@ -1,0 +1,12 @@
+{
+  "open": ["path"],
+  "edge": "wall",
+  "tiles": [
+    { "name": "solid", "sockets": ["wall", "wall", "wall", "wall"], "weight": 2 },
+    { "name": "corridor", "sockets": ["path", "wall", "path", "wall"], "turns": 2, "weight": 3 },
+    { "name": "corner", "sockets": ["path", "path", "wall", "wall"], "turns": 4, "weight": 2 },
+    { "name": "junction", "sockets": ["path", "path", "path", "wall"], "turns": 4, "weight": 3 },
+    { "name": "room", "sockets": ["path", "path", "path", "path"], "weight": 2 },
+    { "name": "dead-end", "sockets": ["path", "wall", "wall", "wall"], "turns": 4, "weight": 0.3 }
+  ]
+}
