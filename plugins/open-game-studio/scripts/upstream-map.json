@@ -11,7 +11,8 @@
         "adapt-session-start.mjs",
         "adapt-pre-tool-use.mjs",
         "adapt-post-tool-use.mjs",
-        "hooks.json"
+        "hooks.json",
+        "evals"
       ]
     },
     {

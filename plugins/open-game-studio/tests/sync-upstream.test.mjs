@@ -37,6 +37,12 @@ test("marketplace-owned sync tooling survives under scripts/", () => {
   assert.ok(existsSync(join(pluginDir, "scripts/upstream-map.json")));
 });
 
+test("Cursor hook adapters and hook evals survive under hooks/", () => {
+  assert.ok(existsSync(join(pluginDir, "hooks/adapt-pre-tool-use.mjs")));
+  assert.ok(existsSync(join(pluginDir, "hooks/hooks.json")));
+  assert.ok(existsSync(join(pluginDir, "hooks/evals/hooks.json")));
+});
+
 test("package rewrite maps upstream package name to marketplace scope", () => {
   const pkgUp = JSON.parse(readFileSync(join(pluginDir, "package.upstream.json"), "utf8"));
   assert.equal(pkgUp.name, "@zoto-agents/open-game-studio");
