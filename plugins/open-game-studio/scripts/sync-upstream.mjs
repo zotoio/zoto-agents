@@ -37,9 +37,10 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const PLUGIN_ROOT = resolve(__dirname, '..');
+const DEFAULT_PLUGIN_ROOT = resolve(__dirname, '..');
 const MAP_PATH = join(__dirname, 'upstream-map.json');
-const UPSTREAM_JSON = join(PLUGIN_ROOT, 'upstream.json');
+let PLUGIN_ROOT = DEFAULT_PLUGIN_ROOT;
+let UPSTREAM_JSON = join(PLUGIN_ROOT, 'upstream.json');
 const REPO_SLUG = 'zotoio/D20';
 const CLONE_URL = `https://github.com/${REPO_SLUG}.git`;
 
@@ -71,12 +72,13 @@ function die(msg) {
 }
 
 function parseArgs(argv) {
-  const out = { check: false, ref: null, dir: null };
+  const out = { check: false, ref: null, dir: null, dest: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--check') out.check = true;
     else if (a === '--ref') out.ref = argv[++i];
     else if (a === '--dir') out.dir = argv[++i];
+    else if (a === '--dest') out.dest = argv[++i];
     else if (a === '--help' || a === '-h') {
       console.log(`Usage: node scripts/sync-upstream.mjs [--check] (--ref <sha>|--dir <path>)`);
       process.exit(0);
@@ -89,9 +91,19 @@ function loadMap() {
   return JSON.parse(readFileSync(MAP_PATH, 'utf8'));
 }
 
+function globMatch(pattern, value) {
+  if (!pattern.includes('*') && !pattern.includes('?')) return pattern === value;
+  const escaped = pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.');
+  return new RegExp(`^${escaped}$`).test(value);
+}
+
 function isExcluded(relPosix, map) {
   const base = relPosix.split('/').pop();
-  if (map.exclude?.includes(base) || map.exclude?.includes(relPosix)) return true;
+  // Never copy dotenv / credential files into the public marketplace tree.
+  if (base === '.env' || base.startsWith('.env.')) return true;
+  for (const entry of map.exclude || []) {
+    if (globMatch(entry, base) || globMatch(entry, relPosix)) return true;
+  }
   for (const p of map.excludePrefixes || []) {
     if (relPosix === p.replace(/\/$/, '') || relPosix.startsWith(p)) return true;
   }
@@ -205,18 +217,41 @@ function git(cwd, args, opts = {}) {
   return (r.stdout || '').trim();
 }
 
+function assertCleanGitCheckout(sourceRoot) {
+  const inside = spawnSync('git', ['rev-parse', '--is-inside-work-tree'], {
+    cwd: sourceRoot,
+    encoding: 'utf8',
+  });
+  if (inside.status !== 0 || (inside.stdout || '').trim() !== 'true') {
+    die(`--dir is not a git checkout: ${sourceRoot}`);
+  }
+  const dirty = spawnSync('git', ['status', '--porcelain'], {
+    cwd: sourceRoot,
+    encoding: 'utf8',
+  });
+  if (dirty.status !== 0) {
+    die(`git status failed in ${sourceRoot}: ${(dirty.stderr || dirty.stdout || '').trim()}`);
+  }
+  if ((dirty.stdout || '').trim()) {
+    die(`--dir has uncommitted changes; refuse to record a SHA for a dirty tree: ${sourceRoot}`);
+  }
+}
+
 function resolveCommit(sourceRoot, preferredRef) {
-  if (preferredRef && /^[0-9a-f]{40}$/i.test(preferredRef)) {
-    return preferredRef.toLowerCase();
+  const head = git(sourceRoot, ['rev-parse', 'HEAD']).toLowerCase();
+  if (!preferredRef) return head;
+  const resolved = spawnSync('git', ['rev-parse', `${preferredRef}^{commit}`], {
+    cwd: sourceRoot,
+    encoding: 'utf8',
+  });
+  if (resolved.status !== 0) {
+    die(`cannot resolve ref ${preferredRef} in ${sourceRoot}`);
   }
-  if (preferredRef) {
-    try {
-      return git(sourceRoot, ['rev-parse', preferredRef]).toLowerCase();
-    } catch {
-      /* fall through to HEAD */
-    }
+  const wanted = (resolved.stdout || '').trim().toLowerCase();
+  if (head !== wanted) {
+    die(`checkout HEAD ${head} does not match requested ref ${preferredRef} (${wanted})`);
   }
-  return git(sourceRoot, ['rev-parse', 'HEAD']).toLowerCase();
+  return head;
 }
 
 function cloneRef(ref) {
@@ -404,6 +439,11 @@ function main() {
   const args = parseArgs(process.argv.slice(2));
   const map = loadMap();
   const preferredRef = args.ref || map.defaultRef;
+  if (args.dest) {
+    PLUGIN_ROOT = resolve(args.dest);
+    UPSTREAM_JSON = join(PLUGIN_ROOT, 'upstream.json');
+    mkdirSync(PLUGIN_ROOT, { recursive: true });
+  }
 
   let sourceRoot;
   let cleanup = false;
@@ -413,6 +453,7 @@ function main() {
       if (!existsSync(join(sourceRoot, 'plugin.json'))) {
         die(`--dir does not look like a D20 checkout (missing plugin.json): ${sourceRoot}`);
       }
+      assertCleanGitCheckout(sourceRoot);
     } else if (preferredRef) {
       const cloned = cloneRef(preferredRef);
       sourceRoot = cloned.dir;
