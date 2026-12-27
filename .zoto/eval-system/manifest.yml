@@ -1,7 +1,7 @@
 schema_version: 1
 created_at: 2026-05-03T07:47:43+00:00
-updated_at: 2026-12-27T08:05:25.622Z
-git_ref: 53d22799bc4231d0609fd3816170563edf50845a
+updated_at: 2026-12-27T08:24:44.419Z
+git_ref: f3d3c358232dc8e3ca4e7fda5ae156fb868fa1b1
 generated_by: zoto-update-evals
 discovery_config:
   discoveryTargets:
@@ -1169,7 +1169,7 @@ targets:
   - id: skill:zoto-create-spec
     kind: skill
     path: plugins/zoto-spec-system/skills/zoto-create-spec/SKILL.md
-    content_hash: 09e191a0064ca5ca81e95159c927e855b6095a8d416c185e01dc6da2b5ec0ca5
+    content_hash: b858d0738f278db151a52e50c50a1a9088c08379bd199c267d59a2584894bb90
     public_surface:
       frontmatter:
         name: zoto-create-spec
@@ -1183,7 +1183,7 @@ targets:
   - id: skill:zoto-execute-spec
     kind: skill
     path: plugins/zoto-spec-system/skills/zoto-execute-spec/SKILL.md
-    content_hash: f4160bd5fc2de94e01baeac1efe82c0bb0eeb9e0efe5c3a576ac682c4f754be6
+    content_hash: 66722393b7d312b245d0eff1a0496ef317789197755347447fdac18afeec872a
     public_surface:
       frontmatter:
         name: zoto-execute-spec
@@ -1210,7 +1210,7 @@ targets:
   - id: skill:zoto-spec-inception
     kind: skill
     path: plugins/zoto-spec-system/skills/zoto-spec-inception/SKILL.md
-    content_hash: 7d6a65e37f7ee5c2d411a708990f757baa285e79f205827d638c6ee54b470e7e
+    content_hash: 09d25d6de0ceb2c9700018b6704bdd9cba89d5edcf9623ed5148060072b7850b
     public_surface:
       frontmatter:
         name: zoto-spec-inception
