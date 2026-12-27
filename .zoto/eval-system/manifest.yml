@@ -1,7 +1,7 @@
 schema_version: 1
 created_at: 2026-05-03T07:47:43+00:00
-updated_at: 2026-12-26T10:09:34.756Z
-git_ref: e3fd7a7a413472a5d65568f8be299b2ac99f8ee0
+updated_at: 2026-12-27T07:19:33.846Z
+git_ref: d64e67216c8136a0f6853df5b03fe1ba633f4242
 generated_by: zoto-update-evals
 discovery_config:
   discoveryTargets:
@@ -2555,3 +2555,17 @@ targets:
       workspace: .cursor
     eval_files:
       - .cursor/hooks/evals/hooks.json
+  - id: skill:zoto-spec-inception
+    kind: skill
+    path: plugins/zoto-spec-system/skills/zoto-spec-inception/SKILL.md
+    content_hash: e5d36b12f3c31ebeffe3760f2d2aefc07ab24a92d0bb9f363a27905e65ba3cd5
+    public_surface:
+      frontmatter:
+        name: zoto-spec-inception
+        description: Run a template-guided inception interview that captures a
+          structured brief and plan, then hands off to /z-spec-create. Consuming
+          plugins supply a YAML template; the host runs deterministic planning
+          CLIs and uses askQuestion for gaps. Use when starting a spec-backed
+          initiative with a domain template.
+    eval_files:
+      - plugins/zoto-spec-system/skills/zoto-spec-inception/evals/evals.json

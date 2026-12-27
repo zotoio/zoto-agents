@@ -24,10 +24,22 @@ cursor plugin install zoto-spec-system
 
 Copy this plugin folder into your project's Cursor plugins directory (for example `.cursor/plugins/zoto-spec-system/`), preserving the internal layout (`.cursor-plugin/`, `agents/`, `skills/`, `commands/`, `rules/`, `hooks/`, `scripts/`, `src/`, `templates/`, and so on). Restart Cursor or reload the window if needed.
 
+## Inception templates (0.9.0+)
+
+Consuming plugins can ship a **`spec-inception-template/v1`** YAML file that guides a structured interview before spec creation. The generic engine lives in this plugin (`zoto-spec-inception` skill, `/z-spec-inception` command); domain questions and stage mapping stay in the template.
+
+```bash
+pnpm --filter @zoto-agents/zoto-spec-system exec tsx scripts/spec-template-validate.ts --template path/to/template.yml
+pnpm --filter @zoto-agents/zoto-spec-system exec tsx scripts/spec-inception-plan.ts --template path/to/template.yml --brief "user seed"
+pnpm --filter @zoto-agents/zoto-spec-system exec tsx scripts/spec-plugin-probe.ts --required 0.9.0
+```
+
+Templates declare `minSpecSystemVersion`, adaptive `complexity.tiers`, `briefFields`, staged `questions`, and `plan.handoffCommand` (usually `/z-spec-create`). Schema: `templates/schema/inception-template.schema.json`.
+
 ## Quick start
 
 1. At the repository root, run **`/z-spec-init`** once to scaffold `.zoto/spec-system/config.yml` (every key is commented out by default — uncomment lines to override).
-2. Open the command palette or chat and run **`/z-spec-create`**.
+2. Open the command palette or chat and run **`/z-spec-create`** (or **`/z-spec-inception --template …`** when a consuming plugin provides a template).
 3. Follow the guided flow or pass a design doc path or short description as arguments.
 4. Optionally run **`/z-spec-judge`** on the new spec, then **`/z-spec-execute`** when you are ready to implement.
 

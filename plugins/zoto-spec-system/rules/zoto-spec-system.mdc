@@ -10,6 +10,7 @@ This repository uses the Spec System plugin for structured engineering workflows
 ## Available Commands
 
 - `/z-spec-init` — Scaffold `.zoto/spec-system/config.yml` with all defaults commented out (run once per repo)
+- `/z-spec-inception` — Template-guided interview → brief/plan artifacts → handoff to `/z-spec-create` (consuming plugins supply YAML templates)
 - `/z-spec-create` — Create a structured engineering spec for a complex initiative (mandatory **requirement gate** before any `{specsDir}/` writes; spawn `zoto-spec-generator` with a **reasoning-class** model — see command body)
 - `/z-spec-judge` — Independently assess the repository or a specific spec
 - `/z-spec-execute` — Execute a spec with subagent coordination and adversarial verification

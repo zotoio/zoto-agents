@@ -2,6 +2,14 @@
 
 All notable changes to the Spec System plugin will be documented in this file.
 
+## [0.9.0] - 2026-12-27
+
+### Added
+
+- **Inception templates** (`spec-inception-template/v1`): consuming plugins ship YAML templates that guide interview capture, adaptive question budgets by complexity tier, brief/plan artifacts, and handoff to `/z-spec-create`. Schema: `templates/schema/inception-template.schema.json`.
+- **Deterministic CLIs**: `spec-template-validate`, `spec-inception-plan`, `spec-plugin-probe`.
+- **Skill/command**: `zoto-spec-inception` and `/z-spec-inception`.
+
 ## [0.8.0] - 2026-11-15
 
 ### Added
