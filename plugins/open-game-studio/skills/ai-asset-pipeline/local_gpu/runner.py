@@ -199,8 +199,22 @@ def build_contact_sheet(paths: list[Path], out_png: Path) -> None:
     out_png.write_bytes(png)
 
 
+def _reuse_fingerprint(project_root: Path, item: dict[str, Any]) -> dict[str, Any]:
+    existing = item.get("existing") or {}
+    existing_ids = {
+        key: file_content_id(str((project_root / rel).resolve()))
+        for key, rel in sorted(existing.items())
+    }
+    style_ref = item.get("style_ref")
+    style_id = (
+        file_content_id(str((project_root / style_ref).resolve())) if style_ref else None
+    )
+    return {"existing": existing_ids, "style_ref": style_id}
+
+
 def stage_cache_fingerprint(
     *,
+    project_root: Path,
     batch_id: str,
     item: dict[str, Any],
     stage: str,
@@ -231,6 +245,7 @@ def stage_cache_fingerprint(
             for k in ("blender_binary", "visible_blender", "image_to_3d_backend")
         },
         "pins": pin_fingerprint(pins),
+        "reuse": _reuse_fingerprint(project_root, item),
         "inputs": {k: file_content_id(v if isinstance(v, str) else None) for k, v in inputs.items()},
     }
 
@@ -271,6 +286,7 @@ def run_batch(
             inputs = stage_inputs(stage, state)
             cache_key = cache.fingerprint_key(
                 stage_cache_fingerprint(
+                    project_root=project_root,
                     batch_id=batch_id,
                     item=item,
                     stage=stage,
