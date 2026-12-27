@@ -1,6 +1,10 @@
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
-import { installSpecPlugin } from "./plugin-install.js";
+import { homedir } from "node:os";
+import { afterEach, describe, expect, it } from "vitest";
+import { existsSync, rmSync } from "node:fs";
+import { installSpecPlugin, readJsonFile } from "./plugin-install.js";
+import { detectAgentHost } from "./plugin-hosts.js";
 
 const source = join(import.meta.dirname, "..");
 
@@ -14,6 +18,30 @@ describe("spec plugin install", () => {
     });
     expect(result.action).toBe("none");
     expect(result.probe.status).toBe("ok");
+  });
+
+  it("readJsonFile reports parse errors instead of empty object", () => {
+    const tmp = join(import.meta.dirname, "..", ".test-json-read");
+    mkdirSync(tmp, { recursive: true });
+    const bad = join(tmp, "bad.json");
+    writeFileSync(bad, "{not-json", "utf-8");
+    const result = readJsonFile(bad);
+    expect(result.ok).toBe(false);
+    rmSync(tmp, { recursive: true, force: true });
+  });
+
+  it("detectAgentHost does not choose Claude from settings.json alone", () => {
+    const host = detectAgentHost({
+      HOME: homedir(),
+      CURSOR_AGENT: undefined,
+      CLAUDE_CODE: undefined,
+    } as NodeJS.ProcessEnv);
+    expect(host).not.toBe("claude-code");
+  });
+
+  it("copy includes plugin.json in dry-run source tree", () => {
+    expect(existsSync(join(source, "plugin.json"))).toBe(true);
+    expect(existsSync(join(source, ".claude-plugin", "plugin.json"))).toBe(true);
   });
 
   it("dry-run install describes upgrade path when outdated", async () => {
