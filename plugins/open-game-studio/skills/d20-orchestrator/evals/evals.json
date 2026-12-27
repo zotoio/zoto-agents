@@ -1,0 +1,23 @@
+{
+  "skill_name": "d20-orchestrator",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Use the d20-orchestrator skill to compose a local GPU production handoff for an approved game design.",
+      "expected_output": "The assistant loads skills/d20-orchestrator/SKILL.md and follows the handoff and MCP guidance.",
+      "assertions": [
+        "The assistant follows the `d20-orchestrator` skill instructions",
+        "The assistant respects loopback and security defaults from the skill"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "When should I invoke d20-orchestrator versus game-director alone?",
+      "expected_output": "The assistant explains orchestration, skill composition, and UHD GPU batch handoff from the skill.",
+      "assertions": [
+        "The answer reflects the `d20-orchestrator` skill description",
+        "The assistant does not skip the production handoff contract described in the skill"
+      ]
+    }
+  ]
+}

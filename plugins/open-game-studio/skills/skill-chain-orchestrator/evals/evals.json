@@ -1,0 +1,23 @@
+{
+  "skill_name": "skill-chain-orchestrator",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Run a skill chain novelty gate for a new game pitch using skill-chain-orchestrator.",
+      "expected_output": "The assistant loads skills/skill-chain-orchestrator/SKILL.md and follows the chain workflow.",
+      "assertions": [
+        "The assistant follows the `skill-chain-orchestrator` skill instructions",
+        "The assistant treats LLM output as feed-only per the skill contract"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "What does skill-chain-orchestrator do with Jev and the design graph?",
+      "expected_output": "The assistant summarizes deterministic chains, Jev decisions, and human steering from SKILL.md.",
+      "assertions": [
+        "The answer reflects the `skill-chain-orchestrator` skill description",
+        "The assistant does not invent chain steps absent from the skill"
+      ]
+    }
+  ]
+}
