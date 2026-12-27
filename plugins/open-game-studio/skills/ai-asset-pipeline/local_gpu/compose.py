@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from .handoff import compile_batch_manifest, handoff_from_path, validate_handoff
+from .paths import path_is_inside_root
 
 ORCH_DIR = Path(__file__).resolve().parents[2] / "d20-orchestrator"
 ADMISSIONS = ORCH_DIR / "references" / "external-skill-admissions.json"
@@ -103,7 +104,7 @@ def execute_workflow(
             return result
         manifest = compile_batch_manifest(handoff, project_root, skill_dir)
         out = project_root / (manifest_out or ".ogs-cache/production/manifest.json")
-        if not str(out.resolve()).startswith(str(project_root.resolve())):
+        if not path_is_inside_root(out.resolve(), project_root.resolve()):
             result["ok"] = False
             result["handoff_issues"] = ["manifest_outside_project"]
             return result

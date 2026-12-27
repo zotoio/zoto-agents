@@ -16,8 +16,14 @@ SKILL = ROOT / "skills/ai-asset-pipeline"
 sys.path.insert(0, str(SKILL))
 
 from local_gpu.cache import StageCache, file_content_id, pin_fingerprint, stable_hash  # noqa: E402
+from local_gpu.manifest import load_manifest
+from local_gpu.paths import path_is_inside_root
 from local_gpu.runner import build_contact_sheet, stage_cache_fingerprint  # noqa: E402
 from local_gpu.validators import glb_triangle_count, validate_wav_loudness  # noqa: E402
+
+MCP_DIR = SKILL / "mcp"
+sys.path.insert(0, str(MCP_DIR))
+from security import assert_project_path  # noqa: E402
 
 
 def _write_png(path: Path, width: int, height: int, rgb: tuple[int, int, int]) -> None:
@@ -127,58 +133,58 @@ class GlbTriangleTests(unittest.TestCase):
 
 
 class CacheFingerprintTests(unittest.TestCase):
+    def _fp(self, *, item, **kwargs):
+        defaults = {
+            "project_root": Path("/workspace/game"),
+            "batch_id": "b",
+            "stage": "concept_art",
+            "inputs": {},
+            "manifest": {"seed": 1, "preferences": {}, "budgets": {}, "studio": {}},
+            "pins": {"review_date": "2026-12-26", "tools": {"trellis2": {"commit": "abc"}}},
+            "mock": False,
+            "dry_run": False,
+        }
+        defaults.update(kwargs)
+        defaults["item"] = item
+        return stage_cache_fingerprint(**defaults)
+
     def test_prompt_change_invalidates_key(self):
         item_a = {"id": "hero", "kind": "concept", "prompts": {"concept": "red"}}
         item_b = {"id": "hero", "kind": "concept", "prompts": {"concept": "blue"}}
-        manifest = {"seed": 1, "preferences": {}, "budgets": {}, "studio": {}}
-        pins = {"review_date": "2026-12-26", "tools": {"trellis2": {"commit": "abc"}}}
-        fa = stage_cache_fingerprint(
-            batch_id="b",
-            item=item_a,
-            stage="concept_art",
-            inputs={},
-            manifest=manifest,
-            pins=pins,
-            mock=False,
-            dry_run=False,
-        )
-        fb = stage_cache_fingerprint(
-            batch_id="b",
-            item=item_b,
-            stage="concept_art",
-            inputs={},
-            manifest=manifest,
-            pins=pins,
-            mock=False,
-            dry_run=False,
-        )
-        self.assertNotEqual(stable_hash(fa), stable_hash(fb))
+        self.assertNotEqual(stable_hash(self._fp(item=item_a)), stable_hash(self._fp(item=item_b)))
+
+    def test_existing_replacement_invalidates_key(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "game"
+            root.mkdir()
+            audio_a = root / "a.wav"
+            audio_b = root / "b.wav"
+            audio_a.write_bytes(b"aaa")
+            audio_b.write_bytes(b"bbb")
+            item_a = {
+                "id": "hero",
+                "kind": "voice",
+                "prompts": {},
+                "existing": {"audio": "a.wav"},
+            }
+            item_b = {
+                "id": "hero",
+                "kind": "voice",
+                "prompts": {},
+                "existing": {"audio": "b.wav"},
+            }
+            self.assertNotEqual(
+                stable_hash(self._fp(project_root=root, item=item_a, stage="voice")),
+                stable_hash(self._fp(project_root=root, item=item_b, stage="voice")),
+            )
 
     def test_mock_mode_separated_from_real(self):
         item = {"id": "hero", "kind": "concept", "prompts": {"concept": "red"}}
-        manifest = {"seed": 1, "preferences": {}, "budgets": {}, "studio": {}}
         pins = {"review_date": "2026-12-26"}
-        mock_fp = stage_cache_fingerprint(
-            batch_id="b",
-            item=item,
-            stage="concept_art",
-            inputs={},
-            manifest=manifest,
-            pins=pins,
-            mock=True,
-            dry_run=False,
+        self.assertNotEqual(
+            stable_hash(self._fp(item=item, pins=pins, mock=True)),
+            stable_hash(self._fp(item=item, pins=pins, mock=False)),
         )
-        real_fp = stage_cache_fingerprint(
-            batch_id="b",
-            item=item,
-            stage="concept_art",
-            inputs={},
-            manifest=manifest,
-            pins=pins,
-            mock=False,
-            dry_run=False,
-        )
-        self.assertNotEqual(stable_hash(mock_fp), stable_hash(real_fp))
         self.assertIn("review_date", pin_fingerprint(pins))
 
     def test_file_content_id_changes_with_bytes(self):
@@ -189,6 +195,38 @@ class CacheFingerprintTests(unittest.TestCase):
             p.write_bytes(b"two")
             b = file_content_id(str(p))
             self.assertNotEqual(a["sha256_16"], b["sha256_16"])
+
+
+class ProjectPathTests(unittest.TestCase):
+    def test_sibling_directory_not_inside_prefix_trap(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "game"
+            root.mkdir()
+            sibling = Path(tmp) / "game-other" / "manifest.json"
+            sibling.parent.mkdir()
+            sibling.write_text("{}", encoding="utf-8")
+            evil = f"../game-other/manifest.json"
+            self.assertFalse(path_is_inside_root(sibling.resolve(), root.resolve()))
+            with self.assertRaises(PermissionError):
+                assert_project_path(root, evil)
+
+    def test_manifest_rejects_output_outside_root(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "game"
+            root.mkdir()
+            manifest = root / "batch.json"
+            manifest.write_text(
+                json.dumps(
+                    {
+                        "version": 1,
+                        "output_dir": "../game-other/out",
+                        "items": [{"id": "hero", "kind": "concept"}],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                load_manifest(manifest, root)
 
 
 class ContactSheetTests(unittest.TestCase):

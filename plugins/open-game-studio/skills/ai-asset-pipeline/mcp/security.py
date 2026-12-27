@@ -5,13 +5,15 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from local_gpu.paths import path_is_inside_root
+
 SAFE_ID = re.compile(r"^[a-z0-9][a-z0-9_-]{0,62}$")
 
 
 def assert_project_path(project_root: Path, user_path: str) -> Path:
     root = project_root.resolve()
     target = (root / user_path).resolve() if not Path(user_path).is_absolute() else Path(user_path).resolve()
-    if not str(target).startswith(str(root)):
+    if not path_is_inside_root(target, root):
         raise PermissionError("path_outside_project_root")
     return target
 
