@@ -31,6 +31,12 @@ const PLUGIN_SUBPATH = "plugins/zoto-spec-system";
 const PLUGIN_NAME = "zoto-spec-system";
 const PLUGIN_ID = `${PLUGIN_NAME}@local`;
 
+const ALLOWED_DOWNLOAD_HOSTS = new Set([
+  "github.com",
+  "codeload.github.com",
+  "objects.githubusercontent.com",
+]);
+
 export interface InstallSpecPluginOptions {
   requiredVersion: string;
   releaseRef?: string;
@@ -50,18 +56,36 @@ export interface InstallSpecPluginResult {
   message: string;
 }
 
-function loadJson(path: string): Record<string, unknown> {
-  if (!existsSync(path)) return {};
+type JsonReadResult =
+  | { ok: true; data: Record<string, unknown>; missing: boolean }
+  | { ok: false; error: string; path: string };
+
+function readJsonFile(path: string): JsonReadResult {
+  if (!existsSync(path)) {
+    return { ok: true, data: {}, missing: true };
+  }
   try {
-    return JSON.parse(readFileSync(path, "utf-8")) as Record<string, unknown>;
-  } catch {
-    return {};
+    const raw = readFileSync(path, "utf-8");
+    const data = JSON.parse(raw) as Record<string, unknown>;
+    if (data === null || typeof data !== "object" || Array.isArray(data)) {
+      return { ok: false, error: "JSON root must be an object", path };
+    }
+    return { ok: true, data, missing: false };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return { ok: false, error: msg, path };
   }
 }
 
 function registerClaudePlugin(installDir: string, dryRun: boolean): void {
   const claudePlugins = join(homedir(), ".claude", "plugins", "installed_plugins.json");
-  const data = loadJson(claudePlugins);
+  const pluginsRead = readJsonFile(claudePlugins);
+  if (!pluginsRead.ok) {
+    throw new Error(
+      `Refusing to install: cannot parse ${pluginsRead.path} (${pluginsRead.error}). Fix the file manually and retry.`,
+    );
+  }
+  const data = pluginsRead.data;
   const plugins = (data.plugins ?? {}) as Record<string, unknown[]>;
   const existing = Array.isArray(plugins[PLUGIN_ID]) ? plugins[PLUGIN_ID] : [];
   const filtered = existing.filter(
@@ -80,12 +104,30 @@ function registerClaudePlugin(installDir: string, dryRun: boolean): void {
   writeFileSync(claudePlugins, `${JSON.stringify(data, null, 2)}\n`, "utf-8");
 
   const settingsPath = join(homedir(), ".claude", "settings.json");
-  const settings = loadJson(settingsPath);
+  const settingsRead = readJsonFile(settingsPath);
+  if (!settingsRead.ok) {
+    throw new Error(
+      `Refusing to install: cannot parse ${settingsRead.path} (${settingsRead.error}). Fix the file manually and retry.`,
+    );
+  }
+  const settings = settingsRead.data;
   const enabled = (settings.enabledPlugins ?? {}) as Record<string, boolean>;
   enabled[PLUGIN_ID] = true;
   settings.enabledPlugins = enabled;
   mkdirSync(dirname(settingsPath), { recursive: true });
   writeFileSync(settingsPath, `${JSON.stringify(settings, null, 2)}\n`, "utf-8");
+}
+
+function assertAllowedDownloadUrl(currentUrl: string): void {
+  let host: string;
+  try {
+    host = new URL(currentUrl).hostname.toLowerCase();
+  } catch {
+    throw new Error(`Invalid download URL: ${currentUrl}`);
+  }
+  if (!ALLOWED_DOWNLOAD_HOSTS.has(host)) {
+    throw new Error(`Refusing download from untrusted host: ${host}`);
+  }
 }
 
 async function downloadFile(url: string, destFile: string): Promise<void> {
@@ -95,6 +137,12 @@ async function downloadFile(url: string, destFile: string): Promise<void> {
         reject(new Error(`Too many redirects for ${url}`));
         return;
       }
+      try {
+        assertAllowedDownloadUrl(currentUrl);
+      } catch (err) {
+        reject(err);
+        return;
+      }
       httpsGet(currentUrl, (res) => {
         if (res.statusCode === 301 || res.statusCode === 302) {
           const loc = res.headers.location;
@@ -102,7 +150,8 @@ async function downloadFile(url: string, destFile: string): Promise<void> {
             reject(new Error(`Redirect without location for ${currentUrl}`));
             return;
           }
-          fetch(loc, redirects + 1);
+          const next = new URL(loc, currentUrl).href;
+          fetch(next, redirects + 1);
           return;
         }
         if (res.statusCode !== 200) {
@@ -121,11 +170,11 @@ async function downloadFile(url: string, destFile: string): Promise<void> {
 
 function findPluginInExtracted(extractRoot: string): string {
   const direct = join(extractRoot, PLUGIN_SUBPATH);
-  if (existsSync(direct)) return direct;
+  if (existsSync(direct)) return resolve(direct);
   for (const ent of readdirSync(extractRoot, { withFileTypes: true })) {
     if (!ent.isDirectory()) continue;
     const candidate = join(extractRoot, ent.name, PLUGIN_SUBPATH);
-    if (existsSync(candidate)) return candidate;
+    if (existsSync(candidate)) return resolve(candidate);
   }
   throw new Error(`Extracted archive missing ${PLUGIN_SUBPATH}`);
 }
@@ -138,6 +187,7 @@ async function extractGithubArchive(archivePath: string, extractRoot: string): P
 
 const PLUGIN_DIRS = [
   ".cursor-plugin",
+  ".claude-plugin",
   "agents",
   "commands",
   "docs",
@@ -150,9 +200,17 @@ const PLUGIN_DIRS = [
   "cli",
 ] as const;
 
-const PLUGIN_FILES = ["CHANGELOG.md", "LICENSE", "README.md", "package.json"] as const;
+const PLUGIN_FILES = [
+  "CHANGELOG.md",
+  "LICENSE",
+  "README.md",
+  "package.json",
+  "plugin.json",
+  "package-lock.json",
+] as const;
 
 function copyPluginTree(src: string, dest: string, dryRun: boolean): void {
+  const absSrc = resolve(src);
   if (dryRun) return;
   if (existsSync(dest)) {
     const backup = `${dest}.backup-${Date.now()}`;
@@ -161,12 +219,17 @@ function copyPluginTree(src: string, dest: string, dryRun: boolean): void {
   }
   mkdirSync(dest, { recursive: true });
   for (const dir of PLUGIN_DIRS) {
-    const from = join(src, dir);
-    if (existsSync(from)) cpSync(from, join(dest, dir), { recursive: true });
+    const from = join(absSrc, dir);
+    if (existsSync(from)) {
+      const to = join(dest, dir);
+      cpSync(from, to, { recursive: true });
+    }
   }
   for (const file of PLUGIN_FILES) {
-    const from = join(src, file);
-    if (existsSync(from)) cpSync(from, join(dest, file));
+    const from = join(absSrc, file);
+    if (existsSync(from)) {
+      cpSync(from, join(dest, file));
+    }
   }
 }
 
@@ -279,3 +342,5 @@ export async function ensureSpecPlugin(
 ): Promise<InstallSpecPluginResult> {
   return installSpecPlugin({ ...options, requiredVersion });
 }
+
+export { readJsonFile };
