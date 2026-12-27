@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "controls": [
+    "D20 hooks enforce loopback, secrets-in-env, no pipe-to-shell installs",
+    "External skills are untrusted until listed in external-skill-admissions.json",
+    "GPU jobs serialized via batch runner lock"
+  ],
+  "phases": {
+    "scaffold": {
+      "ai_scope": "design_and_scaffold_only",
+      "skills": [
+        {
+          "id": "game-director",
+          "path": "skills/game-director/SKILL.md",
+          "load": "skill",
+          "why": "Brief, rigor tier, lifecycle gates"
+        },
+        {
+          "id": "skill-chain-orchestrator",
+          "path": "skills/skill-chain-orchestrator/SKILL.md",
+          "load": "reference",
+          "why": "Jev-routed skill chains + 1024-node design graph steering"
+        },
+        {
+          "id": "engine-3d-threejs",
+          "path": "skills/engine-3d-threejs/SKILL.md",
+          "load": "skill",
+          "why": "Playable browser scaffold"
+        },
+        {
+          "id": "audio-and-music",
+          "path": "skills/audio-and-music/SKILL.md",
+          "load": "reference",
+          "min_preset": "prototype",
+          "why": "Tone.js procedural audio before GPU music"
+        }
+      ]
+    },
+    "vertical_slice": {
+      "ai_scope": "design_and_scaffold_only",
+      "skills": [
+        { "id": "game-director", "path": "skills/game-director/SKILL.md", "load": "reference" },
+        {
+          "id": "physics-and-destruction",
+          "path": "skills/physics-and-destruction/SKILL.md",
+          "load": "reference"
+        },
+        {
+          "id": "characters-and-animation",
+          "path": "skills/characters-and-animation/SKILL.md",
+          "load": "reference",
+          "why": "Mesh2Motion CC0 before generated motion"
+        },
+        {
+          "id": "game-ai-yuka",
+          "path": "skills/game-ai-yuka/SKILL.md",
+          "load": "reference"
+        }
+      ]
+    },
+    "uhd_production": {
+      "ai_scope": "creative_direction_only",
+      "deterministic_after": "production_handoff",
+      "skills": [
+        {
+          "id": "d20-orchestrator",
+          "path": "skills/d20-orchestrator/SKILL.md",
+          "load": "skill",
+          "why": "Handoff contract + MCP batch"
+        },
+        {
+          "id": "ai-asset-pipeline",
+          "path": "skills/ai-asset-pipeline/SKILL.md",
+          "load": "reference",
+          "why": "Local GPU manifest + validation"
+        },
+        {
+          "id": "vfx-and-particles",
+          "path": "skills/vfx-and-particles/SKILL.md",
+          "load": "reference",
+          "uhd_only": true
+        },
+        {
+          "id": "package-and-ship",
+          "path": "skills/package-and-ship/SKILL.md",
+          "load": "reference",
+          "uhd_only": true
+        }
+      ],
+      "uhd_additions": [
+        {
+          "id": "engine-3d-threejs",
+          "path": "skills/engine-3d-threejs/references/visual-scorecard.md",
+          "load": "reference",
+          "why": "UHD evidence pass"
+        }
+      ]
+    },
+    "ship": {
+      "ai_scope": "human_signoff",
+      "skills": [
+        { "id": "package-and-ship", "path": "skills/package-and-ship/SKILL.md", "load": "skill" },
+        { "id": "game-director", "path": "skills/game-director/references/production-gates.md", "load": "reference" }
+      ]
+    }
+  }
+}

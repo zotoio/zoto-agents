@@ -1,0 +1,15 @@
+{
+  "model": "jev-1.14.0",
+  "answers": {
+    "subject_present": {
+      "type": "noul",
+      "noul": 0.91
+    },
+    "focus_box": {
+      "type": "box",
+      "box": { "top": 0.22, "bottom": 0.71, "left": 0.31, "right": 0.68 },
+      "confidence": 0.74
+    }
+  },
+  "usage": { "input_tokens": 890, "output_tokens": 32 }
+}

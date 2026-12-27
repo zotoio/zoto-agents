@@ -36,6 +36,8 @@ New games start as flat grey boxes. Art, effects and downloads wait until the ga
 | 7. VFX and adaptive audio | Every important event can be seen and heard, backed by an adaptive soundtrack | |
 | 8. Playtest & intro video | At least three playtest rounds (fixing the worst problem each time) plus a creative `zoto`-rendered intro video with an adaptive soundtrack | |
 
+Local **NVIDIA GPUs and Linux are optional** — you do not need them to use D20. Make games your own way: start with the computer and tools you already have, then choose, adapt, and build your own setup. Some technical pipelines may assume a capable GPU host when you opt into them.
+
 The agent also checks your computer before suggesting tools, so it will not download a 24 GB model for a laptop that cannot run it:
 
 ```bash
@@ -47,10 +49,11 @@ The full catalog, with licences for code and model weights, hardware needs and s
 
 ---
 
-## What It Combines (All 44 Repositories → 16 Cohesive Skills)
+## What It Combines (All 44 Repositories → 19 Cohesive Skills)
 
 | Skill (`skills/<name>/`) | Upstream Repos Unified | Capabilities |
 | --- | --- | --- |
+| `d20-inception` | Zoto Spec System (`zoto-spec-system` 0.9.0+ from zotoio/zoto-agents) | **`/D20-inception`.** Template-guided interview for game-director stages 1–4, captured brief/plan artifacts, handoff to `/z-spec-create` before `game-director` execution |
 | `game-director` | `Claude-Code-Game-Studios`, `threejs-game-skills`, `awesome-gamedev-agent-skills`, `godogen` | **Entrypoint.** One-round genre-aware brief, eight stages with user checkpoints, hardware and library checks, standing studio rules, studio roles, rigor scaling, stack routing, safe credential probe, QA evidence verification |
 | `greybox-and-feel` | `Claude-Code-Game-Studios`, `awesome-gamedev-agent-skills`; ideas from `seeconever/game-studio` | Grey-box rules, balance bots over many seeds, the fun check, starting numbers for jumps, hits and camera |
 | `engine-2d-phaser` | `phaser` (4.3+), `tiled` (1.12+), `Pixelorama` (1.2+) | Phaser 4 rules & v3→v4 migration traps, headless Tiled JSON map export, headless Pixelorama spritesheet export |
@@ -64,9 +67,17 @@ The full catalog, with licences for code and model weights, hardware needs and s
 | `characters-and-animation` | `Mesh2Motion`, `three-vrm` (3.7+), `rigby2d`, `UniRig`, `kimodo`, `HY-Motion-1.0`, `godogen` | 170+ CC0 3D animations & rigging via Mesh2Motion, VRM 0.x/1.0 avatars, Rigby2D 2D skeletal animation & Kokoro lip-sync across 9 runtimes, automatic rigging & text-to-motion on NVIDIA GPUs (with strict licence gates) |
 | `game-ai-yuka` | `yuka` (0.7.8), `Claude-Code-Game-Studios` | Autonomous enemy steering, `Vision` sightlines, `MemorySystem`, `NavMesh` pathfinding, FSMs, TypeScript declaration shim |
 | `audio-and-music` | `Tone.js` (15+), `ACE-Step-1.5`, `ACE-Step` (v1), `jsfxr` (1.4+), `kokoro` (82M), `godogen` | **4-pillar adaptive audio stack:** real-time Tone.js adaptive layering & FFT reactivity, local ACE-Step AI music & equal-power loops, zero-dep public-domain `jsfxr` arcade SFX, local Apache-2.0 Kokoro-82M voice acting & lip-sync handoff, intro-video mastering |
-| `ai-asset-pipeline` | `godogen`, `threejs-game-skills`, `mcp-for-blender`, `img2threejs`, `TRELLIS`, `TRELLIS.2`, `material-maker` | Local GPU 3D GLB/O-Voxel PBR generation (TRELLIS & TRELLIS.2), procedural PBR textures (Material Maker), headless Blender `bpy`, live Blender MCP, img2threejs, paid APIs with cost confirmation, safe `grid_slice.py` & `find_loop_frame.py` |
+| `ai-asset-pipeline` | `godogen`, `threejs-game-skills`, `mcp-for-blender`, `img2threejs`, `TRELLIS`, `TRELLIS.2`, `material-maker` | Local GPU 3D GLB/O-Voxel PBR generation (TRELLIS & TRELLIS.2), deterministic ComfyUI/TRELLIS.2 batches, procedural PBR textures (Material Maker), headless Blender `bpy`, live Blender MCP, img2threejs, paid APIs with cost confirmation, safe `grid_slice.py` & `find_loop_frame.py` |
+| `d20-orchestrator` | Open Game Studio handoff + D20 MCP | Production handoff contract, skill composition, and local stdio MCP for deterministic UHD GPU batches after design approval |
+| `skill-chain-orchestrator` | TypeSafe Jev + design graph | Deterministic evolving skill chains; Jev (Noul/Choice/Score/**Box**+images) bulk decisions; LLM feed only; seeded **1024-node** gameplay×aesthetics×features fractal graph with human steering; high-end models reserved for qualitative review |
 | `multiplayer-colyseus` | `colyseus` (0.18+), `Claude-Code-Game-Studios` | Authoritative rooms, `@colyseus/schema` v5, `@colyseus/sdk`, Zod input validation, fail-closed `JWT_SECRET` & monitor hardening |
 | `package-and-ship` | `tauri` (2.13+), `capacitor` (9.2+), `butler`, `genex-desktop`, `threejs-game-skills` | Playwright canvas QA inspector, four-round playtest script, `zoto` GPU intro video production & README embed, Genex Desktop companion, Tauri 2 (strict CSP), Capacitor 9 (`CVE-2026-103922`-safe), itch.io `butler` dry-run release gate |
+
+---
+
+## Repository memories (CRUX Compress)
+
+Cross-session notes for this plugin repo (inception handoff, dependency security, GPU stack status) live in [`memories/`](./memories/) with index [`.crux/memory-index.yml`](./.crux/memory-index.yml). **CRUX Compress v2.11.8** scaffolding is project-local; install the [CRUX Compress plugin](https://github.com/zotoio/zoto-agents) (zoto-agents) in your agent client for `/crux-recall` and `/crux-remember`. See [`memories/README.md`](./memories/README.md) and `AGENTS.md`.
 
 ---
 
@@ -112,12 +123,14 @@ pnpm dlx skills add /path/to/this-repo
 
 ## Usage
 
-Open any compatible agent in a new or existing game project and describe your game idea, e.g.:
-- *"Make a 3D forest survival arena with Three.js, EZ-Tree foliage, Rapier physics, Yuka enemies that patrol and chase me, three.quarks fireballs, Tone.js adaptive music, jsfxr SFX, and a zoto-rendered intro video."*
-- *"Build a 2D pixel-art dungeon crawler in Phaser 4 using Tiled maps, Rigby2D lip-synced NPCs voiced with Kokoro-82M, and Pixelorama spritesheets, packaged for iOS/Android with Capacitor."*
-- *"Add Colyseus 0.18 online co-op, package for PC/Mac with Tauri 2, and prepare an itch.io butler dry-run."*
+Open any compatible agent in a new or existing game project and describe **intent** — the game idea, player experience, mood, and goals. D20 chooses frameworks, tools, and best practices. Prefer `/D20-inception` when you want a guided plan before building; otherwise a plain paragraph is enough for **`game-director`**.
 
-The agent loads **`game-director`** first, asks at most one short round of design questions when needed, and pulls in only the specialist skills required for each phase.
+Examples (intent only — do not paste library shopping lists):
+- *"/D20-inception — I want a tense 3D survival arena in a dense forest where I hunt and am hunted. Mood: humid dusk, low visibility, sudden chases. Goal: last until extraction while rival packs close in. Music should swell when I am spotted."*
+- *"/D20-inception — I want a 2D pixel-art dungeon crawl where talking to NPCs matters as much as fighting. Mood: torchlit halls, dry humour, growing dread deeper down. Goal: rescue a companion and escape with the loot; friends should play on phone or browser."*
+- *"/D20-inception — I want online co-op for a small party game friends can install on PC or Mac. Mood: chaotic short rounds. Goal: finish a campaign together without soft-locks, then package a desktop build ready for an itch.io dry-run."*
+
+The agent loads **`game-director`** (or **`d20-inception`** when invoked), asks at most one short round of design questions when needed, and pulls in only the specialist skills required for each phase.
 
 ---
 
@@ -130,9 +143,10 @@ pnpm test
 ```
 
 This runs:
-- `pnpm run validate` — validates `plugin.json`, `hooks.json`, `assets/`, path containment, all 16 `skills/*/SKILL.md` frontmatter and local links, all 44 catalog entries against their schema, notices, security review and skills, and verifies zero Claude-only lock-in or hidden Unicode characters.
+- `pnpm run validate` — validates `plugin.json`, `hooks.json`, `assets/`, path containment, all `skills/*/SKILL.md` frontmatter and local links, all 44 catalog entries against their schema, notices, security review and skills, and verifies zero Claude-only lock-in or hidden Unicode characters.
 - `pnpm run test:hooks` — tests all 3 portable hooks (`SessionStart`, `PreToolUse`, `PostToolUse`) against Agent Plugins v1.1.0 event inputs and outputs.
 - `pnpm run test:scripts` — unit-tests the bundled Python and Node scripts: assets, music, evidence, credentials, hardware, library checks, level solver, bots, scaffold and playtest options.
+- `pnpm run test:skill-chains` — fixture-first skill-chain runtime, model router, Jev Box/image headers, and the seeded **1024-node** design graph (entropy fractal + human steering).
 
 ---
 

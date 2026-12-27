@@ -43,7 +43,7 @@
     {
       "name": "open-game-studio",
       "source": "plugins/open-game-studio",
-      "description": "Vendor-neutral Open Game Studio (D20) Agent Plugin: idea-to-ship game workflows across 16 skills and 44 security-reviewed open-source repositories, with grey-box-first fun checks and shipping hooks."
+      "description": "Vendor-neutral Open Game Studio (D20) Agent Plugin: idea-to-ship game workflows across 19 skills and 44 security-reviewed open-source repositories, with local GPU MCP, skill chains, spec-backed inception, grey-box-first fun checks, and shipping hooks."
     }
   ]
 }

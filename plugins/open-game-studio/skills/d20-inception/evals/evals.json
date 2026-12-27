@@ -1,0 +1,23 @@
+{
+  "skill_name": "d20-inception",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Run /z-d20-inception to plan a new game with specs before grey-box work.",
+      "expected_output": "The assistant loads skills/d20-inception/SKILL.md and ensures Spec System before the interview.",
+      "assertions": [
+        "The assistant follows the `d20-inception` skill instructions",
+        "The assistant does not skip Spec System ensure/install steps from the skill"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "When should I use d20-inception instead of game-director alone?",
+      "expected_output": "The assistant explains spec-backed planning stages 1–4 and handoff to z-spec-create.",
+      "assertions": [
+        "The answer reflects the `d20-inception` skill description",
+        "The assistant does not conflate inception with immediate grey-box building"
+      ]
+    }
+  ]
+}

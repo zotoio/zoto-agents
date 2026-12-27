@@ -51,6 +51,31 @@
 | `chr15m/jsfxr` | `b7b6aa27` | Unlicense (Public Domain) | Zero-dependency procedural arcade/retro SFX synthesizer and WAV exporter (`jsfxr`). |
 | `hexgrad/kokoro` | `dfb907a0` | Apache-2.0 (code & Kokoro-82M weights). Optional system `espeak-ng` fallback is GPL-3.0 | Local 82M-parameter TTS voice acting and lip-sync audio source (`kokoro`, `kokoro-js`). Use `espeak-ng` at authoring time only; never statically link it into proprietary binaries. |
 
+
+## Local-GPU Pipeline Upstreams (Optional Install, 2026-12-26)
+
+Not vendored in the plugin. Install via `skills/ai-asset-pipeline/scripts/setup_local_gpu.py` at pins in `skills/ai-asset-pipeline/references/upstream-pins.json`.
+
+| Repository | Pinned Commit | License | Role |
+| --- | --- | --- | --- |
+| `Comfy-Org/ComfyUI` | `42fcf290e59d` | GPL-3.0 | ComfyUI host (loopback) |
+| `Tongyi-MAI/Z-Image` | `26f23eda626f` | Apache-2.0 | Z-Image-Turbo |
+| `black-forest-labs/flux2` | `50fe51627778` | Apache-2.0 | FLUX.2 klein 4B |
+| `microsoft/TRELLIS.2` | `75fbf0183001` | MIT (+ NVIDIA deps) | Image→3D default |
+| `Tencent-Hunyuan/Hunyuan3D-2.1` | `cb8965df64dd` | Tencent Hunyuan Community | Opt-in image→3D |
+| `VAST-AI-Research/SkinTokens` | `273b691d3598` | Apache-2.0 | Rigging |
+| `nv-tlabs/kimodo` | `e1c219c99b4b` | NVIDIA Source Code | Motion |
+| `QwenLM/Qwen3-TTS` | `022e286b98fb` | Apache-2.0 | Voice |
+| `Stability-AI/stable-audio-3` | `4007b6f2987b` | Stability Community | SFX |
+| `donmccurdy/glTF-Transform` | npm `@gltf-transform/cli` | MIT | GLB compression/LOD |
+
+### NVIDIA dependencies (default TRELLIS.2 install on studio hosts)
+
+| Repository | Pinned Commit | License | Role |
+| --- | --- | --- | --- |
+| `NVlabs/nvdiffrast` | `253ac4fcea7d` | NVIDIA Source Code License | TRELLIS.2 rendering / export |
+| `JeffreyXiang/nvdiffrec` | `b296927cc7fd` | NVIDIA Source Code License (renderutils fork; package `nvdiffrec_render`) | TRELLIS.2 PBR environment light / split-sum |
+
 ## Adapted Workflow Ideas
 
 The eight-stage workflow, the grey-box rules, the starting numbers for game feel, and the rule of picking two to four libraries are adapted and rewritten from [`seeconever/game-studio`](https://github.com/seeconever/game-studio) at commit `05f0294`. It is a source of ideas and a curated list, not one of the 44 repositories above. Its licence:

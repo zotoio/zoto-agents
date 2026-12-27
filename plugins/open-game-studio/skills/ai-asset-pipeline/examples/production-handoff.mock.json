@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "phase": "production_handoff",
+  "approved_design": {
+    "brief_path": "design/game-brief.md",
+    "approved_at": "2026-12-26T10:00:00Z",
+    "notes": "Vertical slice approved; proceed to UHD assets"
+  },
+  "quality": {
+    "preset": "uhd_production",
+    "platforms": ["desktop_uhd", "web"],
+    "seed": 42
+  },
+  "output_dir": ".ogs-cache/demo-handoff/out",
+  "asset_requests": [
+    {
+      "id": "hero",
+      "kind": "character",
+      "scale_meters": 1.8,
+      "prompts": {
+        "concept": "stylized knight, readable silhouette",
+        "negative": "blurry"
+      }
+    }
+  ]
+}

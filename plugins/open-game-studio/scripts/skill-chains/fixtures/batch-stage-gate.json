@@ -1,0 +1,29 @@
+{
+  "model": "jev-1.13.0",
+  "answers": {
+    "phase_ready": {
+      "type": "noul",
+      "noul": 0.88
+    },
+    "next_skill": {
+      "type": "choice",
+      "choice": "greybox_and_feel",
+      "probabilities": {
+        "greybox_and_feel": 0.61,
+        "engine_3d_threejs": 0.15,
+        "audio_and_music": 0.1,
+        "worlds_and_atmosphere": 0.08,
+        "package_and_ship": 0.04,
+        "other": 0.02
+      },
+      "confidence": 0.84
+    },
+    "innovation_fit": {
+      "type": "score",
+      "score": 1.8,
+      "probabilities": { "0": 0.1, "1": 0.25, "2": 0.45, "3": 0.2 },
+      "confidence": 0.72
+    }
+  },
+  "usage": { "input_tokens": 640, "output_tokens": 48 }
+}

@@ -1,0 +1,156 @@
+<!DOCTYPE html><html><head><title>Open Game Studio</title><link rel=stylesheet href=../css/style.css></head><body class=container><p><a href=../index.html>Home</a></p><h1>Open Game Studio</h1><p>D20 @ 2409a08d05485460380e2f6936e24611a8c399d9</p><p># Open Game Studio — Vendor-Neutral Agent Plugin</p>
+
+<p>A single, security-hardened **[Agent Plugin (v1.1.0)](https://agent-plugins.org/specification)** that unifies 44 reviewed open-source game-making tools, engines, and workflows — **not tied to Claude** and ready for **Cursor, Codex, GitHub Copilot, VS Code, Google Antigravity, Kiro, Claude Code, Grok Build, Gemini CLI, OpenHands**, and any other Agent Plugins or Agent Skills client.</p>
+
+<p>Read **[`SECURITY-REVIEW.md`](./SECURITY-REVIEW.md)** for the full commit-pinned security audit of all 44 upstream repositories and every mitigation built into this plugin.</p>
+
+<p>---</p>
+
+<p>## Standing Studio Rules</p>
+
+<p>Every game produced with Open Game Studio follows four non-negotiable studio rules:</p>
+
+<p>1. **All games must have creative and engaging intro videos, rendered on `zoto`.**</p>
+<p>   Rendered on real GPU hardware (`zoto` RTX 4090) with real mixed audio (never a silent software-rendered clip), embedded in the game's `README.md` with a clickable poster fallback image for GitHub, and optionally playable as a skippable in-game title/attract sequence (`skills/package-and-ship/SKILL.md`).</p>
+<p>2. **All intros and games must have an adaptive soundtrack.**</p>
+<p>   Every game **and** its `zoto`-rendered intro video must feature an adaptive soundtrack that dynamically responds to gameplay state, intensity, speed, transitions, and beats — never silent and never a flat static loop — built on our 4-pillar local audio stack (**Tone.js + ACE-Step + jsfxr + Kokoro-82M** in `skills/audio-and-music/SKILL.md`).</p>
+<p>3. **Engine sounds, shooting, and other action sounds must become part of the music during play, and the music must adapt to player actions while still owning its overall track-specific music seed.**</p>
+<p>   Each track/level/biome owns a deterministic `MusicSeed`; engines are multi-layered bassy synths locked to the active chord, action/weapon SFX are scale-tuned and micro-quantized, sequences of player actions (accelerate/brake/shoot) feed a rolling 1–2 bar `ActionPhraseLooper` whose groove score charges the boost bar and cranks a tension build into an Ultra-Bass Drop on boost/overdrive, and player telemetry feeds back into fills, ducking, and filter sweeps (`skills/audio-and-music/references/sfx-and-voice-pipeline.md`).</p>
+<p>4. **Promote reusable subsystems into shared workspace packages (`packages/*`).**</p>
+<p>   Across multi-game/demo workspaces, extract shared subsystems (`@demos/audio`, `@demos/render` for NaN-safe HDR/PBR/terrain/water shaders, `@demos/film` for `zoto` GPU capture) into `packages/*` instead of duplicating them inside individual `games/*` folders.</p>
+
+<p>---</p>
+
+<p>## Fun Before Polish: Eight Stages</p>
+
+<p>New games start as flat grey boxes. Art, effects and downloads wait until the game is worth them.</p>
+
+<p>| Stage | Result | You decide |</p>
+<p>| --- | --- | --- |</p>
+<p>| 1. Pitch | One sentence | |</p>
+<p>| 2. Grey box | A playable game in plain shapes, checked by bots over 40 random levels | **Does it work?** |</p>
+<p>| 3. Fun check | You play three rounds | **Did you want a fourth?** |</p>
+<p>| 4. Game feel | Controls, hits, sound and camera respond well | **Does it feel right?** |</p>
+<p>| 5. Lighting and reflections | Sun, sky and colour, still on boxes | **Is this the mood?** |</p>
+<p>| 6. World and biomes | Real shapes, characters and enemies | |</p>
+<p>| 7. VFX and adaptive audio | Every important event can be seen and heard, backed by an adaptive soundtrack | |</p>
+<p>| 8. Playtest &amp; intro video | At least three playtest rounds (fixing the worst problem each time) plus a creative `zoto`-rendered intro video with an adaptive soundtrack | |</p>
+
+<p>Local **NVIDIA GPUs and Linux are optional** — you do not need them to use D20. Make games your own way: start with the computer and tools you already have, then choose, adapt, and build your own setup. Some technical pipelines may assume a capable GPU host when you opt into them.</p>
+
+<p>The agent also checks your computer before suggesting tools, so it will not download a 24 GB model for a laptop that cannot run it:</p>
+
+<p>```bash</p>
+<p>node skills/game-director/scripts/probe_hardware.mjs</p>
+<p>node skills/game-director/scripts/check_stack.mjs kimodo trellis-2 postprocessing weedsjs --commercial</p>
+<p>```</p>
+
+<p>The full catalog, with licences for code and model weights, hardware needs and security notes, is in [`library-catalog.json`](./skills/game-director/references/library-catalog.json).</p>
+
+<p>---</p>
+
+<p>## What It Combines (All 44 Repositories → 19 Cohesive Skills)</p>
+
+<p>| Skill (`skills/&lt;name>/`) | Upstream Repos Unified | Capabilities |</p>
+<p>| --- | --- | --- |</p>
+<p>| `d20-inception` | Zoto Spec System (`zoto-spec-system` 0.9.0+ from zotoio/zoto-agents) | **`/D20-inception`.** Template-guided interview for game-director stages 1–4, captured brief/plan artifacts, handoff to `/z-spec-create` before `game-director` execution |</p>
+<p>| `game-director` | `Claude-Code-Game-Studios`, `threejs-game-skills`, `awesome-gamedev-agent-skills`, `godogen` | **Entrypoint.** One-round genre-aware brief, eight stages with user checkpoints, hardware and library checks, standing studio rules, studio roles, rigor scaling, stack routing, safe credential probe, QA evidence verification |</p>
+<p>| `greybox-and-feel` | `Claude-Code-Game-Studios`, `awesome-gamedev-agent-skills`; ideas from `seeconever/game-studio` | Grey-box rules, balance bots over many seeds, the fun check, starting numbers for jumps, hits and camera |</p>
+<p>| `engine-2d-phaser` | `phaser` (4.3+), `tiled` (1.12+), `Pixelorama` (1.2+) | Phaser 4 rules &amp; v3→v4 migration traps, headless Tiled JSON map export, headless Pixelorama spritesheet export |</p>
+<p>| `engine-3d-threejs` | `three.js` (0.188+), `ez-tree` (1.1+), `threejs-game-skills` | Hardened Vite 8.4+ / TS 7 / Three.js starter scaffold, grey-box starter, procedural trees &amp; LODs, PBR lighting, 10-category visual scorecard |</p>
+<p>| `worlds-and-atmosphere` | `three-geospatial`, `postprocessing` (6.39+), `Ultra-Water`, `WeedsJS`, `ProceduralTerrains` (2.1+) | Lighting on boxes, realistic sky and haze, bloom, reflections, sea, grass, terrain, and which of these work together |</p>
+<p>| `procedural-levels` | `WaveFunctionCollapse` | Bundled tile solver that rejects levels with cut-off areas, plus layouts learned from a picture |</p>
+<p>| `gesture-controls` | `mediapipe` (tasks-vision 1.5+) | Webcam steering and pinch, keyboard fallback, self-hosted models, blocked usage reports |</p>
+<p>| `engine-native-godot-bevy` | `godogen`, `Claude-Code-Game-Studios`, `JoltPhysics`, `unity-mcp`, `Unreal_mcp` | Godot 4 (GDScript &amp; C#/.NET + Jolt Physics) `SceneTree` builders, deterministic movie capture, Bevy offscreen capture, Unity MCP &amp; Unreal EngineWire MCP guardrails |</p>
+<p>| `physics-and-destruction` | `rapier` (0.21+), `JoltPhysics` (1.1+), `threejs-game-skills` | Rapier 2D/3D WASM &amp; Jolt Physics WASM/C++/Godot, fixed timesteps, CCD, sensor events, proxy colliders, destructible debris |</p>
+<p>| `vfx-and-particles` | `three.quarks` (0.18+), `pixelfx`, `threejs-game-skills` | WebGL &amp; WebGPU `BatchedRenderer` fire/smoke/explosions/trails, `QuarksCompositor`, anticipation→impact→aftermath timing, 244 ready pixel-art effects |</p>
+<p>| `characters-and-animation` | `Mesh2Motion`, `three-vrm` (3.7+), `rigby2d`, `UniRig`, `kimodo`, `HY-Motion-1.0`, `godogen` | 170+ CC0 3D animations &amp; rigging via Mesh2Motion, VRM 0.x/1.0 avatars, Rigby2D 2D skeletal animation &amp; Kokoro lip-sync across 9 runtimes, automatic rigging &amp; text-to-motion on NVIDIA GPUs (with strict licence gates) |</p>
+<p>| `game-ai-yuka` | `yuka` (0.7.8), `Claude-Code-Game-Studios` | Autonomous enemy steering, `Vision` sightlines, `MemorySystem`, `NavMesh` pathfinding, FSMs, TypeScript declaration shim |</p>
+<p>| `audio-and-music` | `Tone.js` (15+), `ACE-Step-1.5`, `ACE-Step` (v1), `jsfxr` (1.4+), `kokoro` (82M), `godogen` | **4-pillar adaptive audio stack:** real-time Tone.js adaptive layering &amp; FFT reactivity, local ACE-Step AI music &amp; equal-power loops, zero-dep public-domain `jsfxr` arcade SFX, local Apache-2.0 Kokoro-82M voice acting &amp; lip-sync handoff, intro-video mastering |</p>
+<p>| `ai-asset-pipeline` | `godogen`, `threejs-game-skills`, `mcp-for-blender`, `img2threejs`, `TRELLIS`, `TRELLIS.2`, `material-maker` | Local GPU 3D GLB/O-Voxel PBR generation (TRELLIS &amp; TRELLIS.2), deterministic ComfyUI/TRELLIS.2 batches, procedural PBR textures (Material Maker), headless Blender `bpy`, live Blender MCP, img2threejs, paid APIs with cost confirmation, safe `grid_slice.py` &amp; `find_loop_frame.py` |</p>
+<p>| `d20-orchestrator` | Open Game Studio handoff + D20 MCP | Production handoff contract, skill composition, and local stdio MCP for deterministic UHD GPU batches after design approval |</p>
+<p>| `skill-chain-orchestrator` | TypeSafe Jev + design graph | Deterministic evolving skill chains; Jev (Noul/Choice/Score/**Box**+images) bulk decisions; LLM feed only; seeded **1024-node** gameplay×aesthetics×features fractal graph with human steering; high-end models reserved for qualitative review |</p>
+<p>| `multiplayer-colyseus` | `colyseus` (0.18+), `Claude-Code-Game-Studios` | Authoritative rooms, `@colyseus/schema` v5, `@colyseus/sdk`, Zod input validation, fail-closed `JWT_SECRET` &amp; monitor hardening |</p>
+<p>| `package-and-ship` | `tauri` (2.13+), `capacitor` (9.2+), `butler`, `genex-desktop`, `threejs-game-skills` | Playwright canvas QA inspector, four-round playtest script, `zoto` GPU intro video production &amp; README embed, Genex Desktop companion, Tauri 2 (strict CSP), Capacitor 9 (`CVE-2026-103922`-safe), itch.io `butler` dry-run release gate |</p>
+
+<p>---</p>
+
+<p>## Repository memories (CRUX Compress)</p>
+
+<p>Cross-session notes for this plugin repo (inception handoff, dependency security, GPU stack status) live in [`memories/`](./memories/) with index [`.crux/memory-index.yml`](./.crux/memory-index.yml). **CRUX Compress v2.11.8** scaffolding is project-local; install the [CRUX Compress plugin](https://github.com/zotoio/zoto-agents) (zoto-agents) in your agent client for `/crux-recall` and `/crux-remember`. See [`memories/README.md`](./memories/README.md) and `AGENTS.md`.</p>
+
+<p>---</p>
+
+<p>## Portable Security Hooks (`hooks.json` — Agent Plugins v1.1.0)</p>
+
+<p>Pure Node.js (`node` built-ins only — no bash/PowerShell/jq dependencies, zero outbound network calls, zero file writes):</p>
+
+<p>1. **`SessionStart` (`hooks/session-context.mjs`)** — Read-only workspace detection of game engines (Three.js, Phaser, Godot 4, Unity, Bevy, Colyseus, Tauri 2, Capacitor), libraries (including `jsfxr` and `kokoro-js`), and active brief/evidence artifacts.</p>
+<p>2. **`PreToolUse` (`hooks/security-guard.mjs`)** — Uses portable `tool_profile` (`shell`, `file.read`, `file.modify`, `web.fetch`) to block:</p>
+<p>   - Reading/modifying `.env*` secrets, `butler_creds`, `.pem`/`.p12`/`.keystore`/`.jks`, legacy ACE-Step plaintext `config.json`, and Unreal EngineWire `Saved/MCP/capability-token`</p>
+<p>   - Destructive commands (`rm -rf /`, `git push --force`, `git reset --hard`, `git clean -f`, `chmod 777`, `curl | sh`, `irm | iex`)</p>
+<p>   - `--api-key` passed on CLI argv</p>
+<p>   - Network-exposed `vite --host 0.0.0.0` (`GHSA-p4f5-76q4-ffq7`), unauthenticated `0.0.0.0` ACE-Step 1.5 binds, ACE-Step v1 `infer-api.py`/`trainer-api.py`, `kokoro/demo/app.py`, and `--share`/`0.0.0.0` Gradio AI model UIs (`TRELLIS`, `TRELLIS.2`, `HY-Motion-1.0`, `acestep/gui.py`)</p>
+<p>   - Unity MCP bound to `0.0.0.0`/`::` without remote API-key validation or launched with `--no-safety-checks`</p>
+<p>   - Kimodo servers without a loopback address, UniRig scripts with file names that could run commands, and `weedsjs`/`pixelfx` installed by name</p>
+<p>   - Live `butler push`, `npm/pnpm/yarn/bun publish` without `--dry-run`, and `gh release create` (or explicit `ALLOW_LIVE_PUBLISH=1` after user confirmation)</p>
+
+<p>   Each command in a chain is judged on its own, including those inside `;`, `&amp;&amp;`, `||`, `|`, `&amp;`, line breaks, subshells, `$( )`, `bash -c "..."` and here-documents. `--dry-run` and `ALLOW_LIVE_PUBLISH=1` therefore cover only the command they are written on (or later ones after `export ALLOW_LIVE_PUBLISH=1`). This is a safety net against mistakes, not a sandbox: it cannot see what a script file does.</p>
+<p>3. **`PostToolUse` (`hooks/post-edit-check.mjs`)** — Flags vulnerable `vite` (`GHSA-p4f5-76q4-ffq7`), vulnerable `@capacitor/android|ios` (`CVE-2026-103922`), `capacitor.config.*` with `server.url`, `tauri.conf.json` with `"csp": null`, `@colyseus/auth` fail-open reminder, Godot `str_to_var()` / `get_var(true)` RCE patterns, and `three` versions that a listed library does not accept, right after edits.</p>
+
+<p>---</p>
+
+<p>## Installing Across Agent Clients</p>
+
+<p>### 1. Native Agent Plugins v1.1.0 Clients</p>
+<p>Clients with native Agent Plugins v1.1.0 support (**Cursor, ChatGPT/Codex, GitHub Copilot, VS Code, Google Antigravity, Kiro, Grok Build, Hermes, OpenClaw, OpenHands, Devin, Command Code**) can load this directory directly via root `plugin.json`, `hooks.json`, and `skills/`.</p>
+
+<p>### 2. Via the `plugins` CLI (Translates &amp; Installs Plugins + Hooks)</p>
+<p>```bash</p>
+<p># Auto-detect installed clients, or pass --target (cursor, claude-code, vscode, github-copilot, grok, kimi, codex)</p>
+<p>pnpm dlx plugins add /path/to/this-repo --target cursor</p>
+<p>pnpm dlx plugins add /path/to/this-repo --target claude-code</p>
+<p>pnpm dlx plugins add /path/to/this-repo --target vscode</p>
+<p>```</p>
+
+<p>### 3. Via the `skills` CLI (Any Agent Skills Client)</p>
+<p>Works across **Codex, Antigravity, Gemini CLI, Cursor, Claude Code, Copilot, OpenCode, Windsurf, Cline, Roo Code**, and more:</p>
+<p>```bash</p>
+<p>pnpm dlx skills add /path/to/this-repo</p>
+<p>```</p>
+
+<p>---</p>
+
+<p>## Usage</p>
+
+<p>Open any compatible agent in a new or existing game project and describe **intent** — the game idea, player experience, mood, and goals. D20 chooses frameworks, tools, and best practices. Prefer `/D20-inception` when you want a guided plan before building; otherwise a plain paragraph is enough for **`game-director`**.</p>
+
+<p>Examples (intent only — do not paste library shopping lists):</p>
+<p>- *"/D20-inception — I want a tense 3D survival arena in a dense forest where I hunt and am hunted. Mood: humid dusk, low visibility, sudden chases. Goal: last until extraction while rival packs close in. Music should swell when I am spotted."*</p>
+<p>- *"/D20-inception — I want a 2D pixel-art dungeon crawl where talking to NPCs matters as much as fighting. Mood: torchlit halls, dry humour, growing dread deeper down. Goal: rescue a companion and escape with the loot; friends should play on phone or browser."*</p>
+<p>- *"/D20-inception — I want online co-op for a small party game friends can install on PC or Mac. Mood: chaotic short rounds. Goal: finish a campaign together without soft-locks, then package a desktop build ready for an itch.io dry-run."*</p>
+
+<p>The agent loads **`game-director`** (or **`d20-inception`** when invoked), asks at most one short round of design questions when needed, and pulls in only the specialist skills required for each phase.</p>
+
+<p>---</p>
+
+<p>## Local Validation &amp; Testing</p>
+
+<p>Requires Node.js >= 20 and Python 3.10+ (`pnpm` recommended; zero npm dependencies needed to validate the plugin itself):</p>
+
+<p>```bash</p>
+<p>pnpm test</p>
+<p>```</p>
+
+<p>This runs:</p>
+<p>- `pnpm run validate` — validates `plugin.json`, `hooks.json`, `assets/`, path containment, all `skills/*/SKILL.md` frontmatter and local links, all 44 catalog entries against their schema, notices, security review and skills, and verifies zero Claude-only lock-in or hidden Unicode characters.</p>
+<p>- `pnpm run test:hooks` — tests all 3 portable hooks (`SessionStart`, `PreToolUse`, `PostToolUse`) against Agent Plugins v1.1.0 event inputs and outputs.</p>
+<p>- `pnpm run test:scripts` — unit-tests the bundled Python and Node scripts: assets, music, evidence, credentials, hardware, library checks, level solver, bots, scaffold and playtest options.</p>
+<p>- `pnpm run test:skill-chains` — fixture-first skill-chain runtime, model router, Jev Box/image headers, and the seeded **1024-node** design graph (entropy fractal + human steering).</p>
+
+<p>---</p>
+
+<p>## Credits</p>
+
+<p>The eight stages, grey-box rules, feel numbers and "two to four libraries" rule are adapted from [seeconever/game-studio](https://github.com/seeconever/game-studio) (MIT). See [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) for this notice and every upstream licence.</p>
+</body></html>

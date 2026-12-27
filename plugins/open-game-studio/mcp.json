@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/mcp.schema.json",
+  "mcpServers": {
+    "d20-open-game-studio": {
+      "type": "stdio",
+      "command": "python3",
+      "args": ["${PLUGIN_ROOT}/skills/ai-asset-pipeline/mcp/d20_mcp_server.py"],
+      "cwd": "${PLUGIN_ROOT}"
+    }
+  }
+}

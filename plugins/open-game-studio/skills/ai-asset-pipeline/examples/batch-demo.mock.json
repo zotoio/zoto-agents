@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "seed": 42,
+  "output_dir": ".ogs-cache/demo-batch/out",
+  "cache_dir": ".ogs-cache/demo-batch/cache",
+  "preferences": {
+    "prefer_existing_assets": true,
+    "prefer_mesh2motion_cc0_motion": true,
+    "image_to_3d_backend": "trellis2"
+  },
+  "budgets": {
+    "character_max_tris": 30000,
+    "texture_max_px": 1024
+  },
+  "items": [
+    {
+      "id": "scout",
+      "kind": "character",
+      "scale_meters": 1.8,
+      "prompts": {
+        "concept": "stylized fantasy scout, readable silhouette, game concept art",
+        "voice": "Ready when you are.",
+        "negative": "blurry, watermark"
+      },
+      "stages": ["concept_art", "image_to_3d", "postprocess"]
+    },
+    {
+      "id": "ui_click",
+      "kind": "sfx",
+      "prompts": { "sfx": "short crisp ui click" },
+      "stages": ["sfx"]
+    }
+  ]
+}

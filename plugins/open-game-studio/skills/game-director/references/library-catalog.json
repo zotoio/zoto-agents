@@ -1104,11 +1104,11 @@
       "license": {
         "code": "MIT",
         "weights": "MIT",
-        "note": "`setup.sh` installs `NVlabs/nvdiffrast` and `nvdiffrec` (non-commercial NVIDIA Source Code License), and inference pulls Meta's gated DINOv3 vision encoder."
+        "note": "`setup.sh` installs `NVlabs/nvdiffrast` and `JeffreyXiang/nvdiffrec` renderutils (`nvdiffrec_render`; non-commercial NVIDIA Source Code License) with `pip install … --no-build-isolation`, and inference pulls Meta's gated DINOv3 vision encoder."
       },
       "commercial": {
         "status": "check",
-        "note": "Core TRELLIS.2 code and weights are MIT, but `nvdiffrast`/`nvdiffrec` are non-commercial (`trellis2_texturing.py` imports `nvdiffrast`) and DINOv3 carries Meta's gated licence."
+        "note": "Core TRELLIS.2 code and weights are MIT, but `nvdiffrast`/`nvdiffrec_render` are non-commercial (`trellis2_texturing.py` imports `nvdiffrast`) and DINOv3 carries Meta's gated licence."
       },
       "hardware": {
         "gpu": "nvidia-required",

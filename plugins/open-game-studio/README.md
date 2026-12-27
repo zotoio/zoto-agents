@@ -4,7 +4,7 @@ Marketplace packaging of the [D20 Open Game Studio](https://d20.zoto.io) Agent P
 
 | | |
 |---|---|
-| **Upstream** | [`zotoio/D20`](https://github.com/zotoio/D20) (private) |
+| **Upstream** | [`zotoio/D20`](https://github.com/zotoio/D20) (public — source of truth) |
 | **Pinned commit** | See `upstream.json` |
 | **Plugin id** | `open-game-studio` |
 | **License** | MIT |
@@ -19,13 +19,13 @@ Maintainers with read access to `zotoio/D20` can refresh this package:
 
 ```bash
 # From a local checkout of D20 at the desired commit:
-pnpm -C plugins/open-game-studio sync-upstream -- --dir /path/to/D20 --ref <sha>
+pnpm -C plugins/open-game-studio sync-upstream --dir /path/to/D20 --ref <sha>
 
-# Or clone by ref (requires git credentials for the private repo):
-pnpm -C plugins/open-game-studio sync-upstream -- --ref <sha>
+# Or clone by ref from public zotoio/D20:
+pnpm -C plugins/open-game-studio sync-upstream --ref <sha>
 
 # Idempotency gate (exit 0 when already in sync):
-pnpm -C plugins/open-game-studio check-upstream -- --dir /path/to/D20 --ref <sha>
+pnpm -C plugins/open-game-studio check-upstream --dir /path/to/D20 --ref <sha>
 ```
 
 The sync copies distributable skills, hooks, scripts, assets, and notices; marketplace-owned files (`plugin.json`, Cursor/Claude manifests, `/z-*` commands, Cursor hook adapters, sync tooling) are preserved. Source commit is recorded in `upstream.json`.
@@ -81,11 +81,12 @@ The full catalog, with licences for code and model weights, hardware needs and s
 
 ---
 
-## What It Combines (All 44 Repositories → 16 Cohesive Skills)
+## What It Combines (All 44 Repositories → 19 Cohesive Skills)
 
 | Skill (`skills/<name>/`) | Upstream Repos Unified | Capabilities |
 | --- | --- | --- |
 | `game-director` | `Claude-Code-Game-Studios`, `threejs-game-skills`, `awesome-gamedev-agent-skills`, `godogen` | **Entrypoint.** One-round genre-aware brief, eight stages with user checkpoints, hardware and library checks, standing studio rules, studio roles, rigor scaling, stack routing, safe credential probe, QA evidence verification |
+| `d20-inception` | Zoto Spec System (`zoto-spec-system` 0.9.0+ from zotoio/zoto-agents) | **`/z-d20-inception`.** Template-guided interview for game-director stages 1–4, captured brief/plan artifacts, handoff to `/z-spec-create` before `game-director` execution |
 | `greybox-and-feel` | `Claude-Code-Game-Studios`, `awesome-gamedev-agent-skills`; ideas from `seeconever/game-studio` | Grey-box rules, balance bots over many seeds, the fun check, starting numbers for jumps, hits and camera |
 | `engine-2d-phaser` | `phaser` (4.3+), `tiled` (1.12+), `Pixelorama` (1.2+) | Phaser 4 rules & v3→v4 migration traps, headless Tiled JSON map export, headless Pixelorama spritesheet export |
 | `engine-3d-threejs` | `three.js` (0.188+), `ez-tree` (1.1+), `threejs-game-skills` | Hardened Vite 8.4+ / TS 7 / Three.js starter scaffold, grey-box starter, procedural trees & LODs, PBR lighting, 10-category visual scorecard |
@@ -99,6 +100,8 @@ The full catalog, with licences for code and model weights, hardware needs and s
 | `game-ai-yuka` | `yuka` (0.7.8), `Claude-Code-Game-Studios` | Autonomous enemy steering, `Vision` sightlines, `MemorySystem`, `NavMesh` pathfinding, FSMs, TypeScript declaration shim |
 | `audio-and-music` | `Tone.js` (15+), `ACE-Step-1.5`, `ACE-Step` (v1), `jsfxr` (1.4+), `kokoro` (82M), `godogen` | **4-pillar adaptive audio stack:** real-time Tone.js adaptive layering & FFT reactivity, local ACE-Step AI music & equal-power loops, zero-dep public-domain `jsfxr` arcade SFX, local Apache-2.0 Kokoro-82M voice acting & lip-sync handoff, intro-video mastering |
 | `ai-asset-pipeline` | `godogen`, `threejs-game-skills`, `mcp-for-blender`, `img2threejs`, `TRELLIS`, `TRELLIS.2`, `material-maker` | Local GPU 3D GLB/O-Voxel PBR generation (TRELLIS & TRELLIS.2), procedural PBR textures (Material Maker), headless Blender `bpy`, live Blender MCP, img2threejs, paid APIs with cost confirmation, safe `grid_slice.py` & `find_loop_frame.py` |
+| `d20-orchestrator` | Open Game Studio handoff + D20 MCP | Production handoff contract, skill composition, and local stdio MCP for deterministic UHD GPU batches after design approval |
+| `skill-chain-orchestrator` | TypeSafe Jev + design graph | Deterministic evolving skill chains; Jev bulk decisions; LLM feed only; seeded design graph with human steering |
 | `multiplayer-colyseus` | `colyseus` (0.18+), `Claude-Code-Game-Studios` | Authoritative rooms, `@colyseus/schema` v5, `@colyseus/sdk`, Zod input validation, fail-closed `JWT_SECRET` & monitor hardening |
 | `package-and-ship` | `tauri` (2.13+), `capacitor` (9.2+), `butler`, `genex-desktop`, `threejs-game-skills` | Playwright canvas QA inspector, four-round playtest script, `zoto` GPU intro video production & README embed, Genex Desktop companion, Tauri 2 (strict CSP), Capacitor 9 (`CVE-2026-103922`-safe), itch.io `butler` dry-run release gate |
 
@@ -151,7 +154,7 @@ Open any compatible agent in a new or existing game project and describe your ga
 - *"Build a 2D pixel-art dungeon crawler in Phaser 4 using Tiled maps, Rigby2D lip-synced NPCs voiced with Kokoro-82M, and Pixelorama spritesheets, packaged for iOS/Android with Capacitor."*
 - *"Add Colyseus 0.18 online co-op, package for PC/Mac with Tauri 2, and prepare an itch.io butler dry-run."*
 
-The agent loads **`game-director`** first, asks at most one short round of design questions when needed, and pulls in only the specialist skills required for each phase.
+The agent loads **`game-director`** (or **`d20-inception`** when invoked), asks at most one short round of design questions when needed, and pulls in only the specialist skills required for each phase.
 
 ---
 
@@ -164,9 +167,13 @@ pnpm test
 ```
 
 This runs:
-- `pnpm run validate` — validates `plugin.json`, `hooks.json`, `assets/`, path containment, all 16 `skills/*/SKILL.md` frontmatter and local links, all 44 catalog entries against their schema, notices, security review and skills, and verifies zero Claude-only lock-in or hidden Unicode characters.
+- `pnpm run validate` — validates `plugin.json`, `hooks.json`, `assets/`, path containment, all 19 `skills/*/SKILL.md` frontmatter and local links, all 44 catalog entries against their schema, notices, security review and skills, and verifies zero Claude-only lock-in or hidden Unicode/embedded credential issues.
+- `pnpm run scan:agent-surface` — scans for prompt injection, env-var dumps, access-token reads, and embedded secrets.
 - `pnpm run test:hooks` — tests all 3 portable hooks (`SessionStart`, `PreToolUse`, `PostToolUse`) against Agent Plugins v1.1.0 event inputs and outputs.
-- `pnpm run test:scripts` — unit-tests the bundled Python and Node scripts: assets, music, evidence, credentials, hardware, library checks, level solver, bots, scaffold and playtest options.
+- `pnpm run test:scripts` — unit-tests the bundled Python and Node scripts: assets, music, evidence, credentials, hardware, library checks, local-GPU security and installer checks, level solver, bots, scaffold and playtest options.
+- `pnpm run test:skill-chains` — tests the fixture-first skill-chain runtime, model router, Jev headers, and 1024-node design graph.
+- `pnpm run test:inception` — tests the `d20-inception` template, spec-system bootstrap, and handoff binding.
+- `pnpm run test:sync` — tests `sync-upstream.mjs` metadata, preservation rules, dotenv exclusion, and idempotency.
 
 ---
 
