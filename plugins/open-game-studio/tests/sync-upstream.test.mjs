@@ -105,6 +105,16 @@ function writeFixtureCheckout(root, { envLeak = false } = {}) {
   writeFileSync(join(root, "skills", "demo", "SKILL.md"), "---\nname: demo\ndescription: fixture skill for sync tests\n---\n");
   writeFileSync(join(root, "scripts", "validate-plugin.mjs"), "export {}\n");
   writeFileSync(join(root, "assets", "icon.svg"), "<svg></svg>\n");
+  mkdirSync(join(root, ".crux"), { recursive: true });
+  writeFileSync(join(root, ".crux/crux.json"), '{"version":"2.11.8"}\n');
+  writeFileSync(
+    join(root, ".crux/crux-memories.json"),
+    '{"flags":[{"enableMemories":"true"}],"cruxMemories":{"storage":{"indexFile":".crux/memory-index.yml"}}}\n',
+  );
+  writeFileSync(join(root, ".crux/memory-index.yml"), "entries: []\n");
+  mkdirSync(join(root, "memories/core"), { recursive: true });
+  writeFileSync(join(root, "memories/core/fixture.memory.md"), "---\nid: fixture\n---\nfixture\n");
+  writeFileSync(join(root, "CRUX.md"), "version: 2.11.8\n");
   if (envLeak) {
     writeFileSync(join(root, "skills", "demo", ".env.production"), "SECRET=should-not-copy\n");
     writeFileSync(join(root, "skills", "demo", ".env"), "SECRET=should-not-copy\n");

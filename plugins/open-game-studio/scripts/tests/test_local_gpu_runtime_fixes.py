@@ -93,12 +93,37 @@ class BlenderStudioTests(unittest.TestCase):
             expected = scripts / "startup" / "ogs_studio_startup.py"
             self.assertTrue(expected.is_file())
             self.assertFalse((scripts / "scripts" / "startup").exists())
+            text = expected.read_text(encoding="utf-8")
+            self.assertIn("show_splash = False", text)
+            self.assertIn("_ogs_disable_splash()", text)
+            self.assertNotIn("refresh_devices", text)
+            self.assertNotIn("compute_device_type", text)
+            self.assertNotIn("cycles", text.lower())
 
     def test_postprocess_disables_splash_after_factory_reset(self) -> None:
         text = (SKILL / "local_gpu/blender_scripts/postprocess_glb.py").read_text(encoding="utf-8")
         reset_pos = text.index("read_factory_settings")
-        splash_pos = text.index("_ogs_studio_prefs()", reset_pos)
+        splash_pos = text.index("_ogs_disable_splash()", reset_pos)
         self.assertGreater(splash_pos, reset_pos)
+        self.assertIn("show_splash = False", text)
+
+    def test_mesh_blender_scripts_skip_cycles_device_enumeration(self) -> None:
+        """Mesh I/O must not call refresh_devices — segfaults via Level Zero on zoto."""
+        for rel in (
+            "local_gpu/blender_scripts/postprocess_glb.py",
+            "local_gpu/blender_scripts/retarget_bvh_to_glb.py",
+        ):
+            text = (SKILL / rel).read_text(encoding="utf-8")
+            self.assertNotIn("refresh_devices", text, msg=rel)
+            self.assertNotIn("compute_device_type", text, msg=rel)
+        with tempfile.TemporaryDirectory() as tmp:
+            from local_gpu.studio import blender_user_scripts_dir, write_blender_startup_no_splash
+
+            scripts = blender_user_scripts_dir(Path(tmp))
+            write_blender_startup_no_splash(scripts)
+            startup = (scripts / "startup" / "ogs_studio_startup.py").read_text(encoding="utf-8")
+            self.assertNotIn("refresh_devices", startup)
+            self.assertNotIn("compute_device_type", startup)
 
     def test_wmctrl_id_normalizes_decimal_xdotool_ids(self) -> None:
         from local_gpu.studio import wmctrl_window_id

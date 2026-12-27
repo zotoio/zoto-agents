@@ -1,0 +1,415 @@
+apiVersion: spec-inception-template/v1
+id: d20-game-inception
+displayName: D20 Game Inception
+description: >-
+  Captures the Open Game Studio discovery slice before engineering specs: game-director
+  stages 1–4 (Pitch, Grey box, Fun check, Game feel) plus rigor tier and novelty constraints.
+  Template-guided spec creation and execution align with game-director stages 5–8 after plan approval.
+minSpecSystemVersion: "0.10.0"
+stageSource:
+  label: Open Game Studio — The Eight Stages
+  docRef: skills/game-director/SKILL.md#4-the-eight-stages
+  stageIds: [1, 2, 3, 4]
+persistence:
+  sessionArtifact: .zoto/spec-system/inception/d20-game-inception.session.yml
+  handoffRecord: .zoto/spec-system/inception/d20-game-inception.handoff.json
+complexity:
+  defaultTier: medium
+  tiers:
+    simple: { maxQuestions: 6, minFollowUpsPerStage: 0 }
+    medium: { maxQuestions: 14, minFollowUpsPerStage: 1 }
+    complex: { maxQuestions: 22, minFollowUpsPerStage: 2 }
+  signals:
+    - id: multiplayer
+      tierBump: complex
+      patterns:
+        - "\\b(multiplayer|colyseus|online|pvp|co-?op)\\b"
+    - id: native_or_editor_mcp
+      tierBump: complex
+      patterns:
+        - "\\b(godot|bevy|unity mcp|unreal|tauri|capacitor|native)\\b"
+    - id: monorepo_packages
+      tierBump: complex
+      patterns:
+        - "\\b(monorepo|packages/|multiple games)\\b"
+    - id: uhd_orchestration
+      tierBump: complex
+      patterns:
+        - "\\b(uhd|skill-?chain|design graph|1024)\\b"
+    - id: quick_spike
+      tierBump: simple
+      patterns:
+        - "\\b(weekend|jam|spike|tiny|one-?screen)\\b"
+briefFields:
+  - id: pitch_sentence
+    label: Pitch (stage 1)
+    stageIds: [1]
+    required: true
+    detectMode: majority
+    minEvidenceChars: 40
+    detectPatterns:
+      - "\\bYou\\s+\\[?verb\\]?\\s+\\w+"
+      - "\\byou\\s+(play|pilot|drive|fight|build|survive|explore|manage)\\b[^.]{8,}"
+      - "\\b(through|while|when)\\b[^.]{6,}(wrong|fail|break|chase|collaps|dying|dies|power|oxygen|pressure)"
+  - id: player_fantasy
+    label: Player fantasy & hook
+    stageIds: [1]
+    required: true
+    detectMode: any
+    minEvidenceChars: 24
+    detectPatterns:
+      - "\\b(fantasy|hook|feel like|power fantasy|clever|satisfying)\\b[^.]{8,}"
+  - id: dimension
+    label: 2D vs 3D / delivery target
+    stageIds: [1, 2]
+    required: true
+    detectMode: any
+    minEvidenceChars: 12
+    detectPatterns:
+      - "\\b(2d|3d|phaser|three\\.js|godot|browser|desktop|mobile|capacitor|tauri)\\b"
+  - id: greybox_scope
+    label: Grey box scope (stage 2)
+    stageIds: [2]
+    required: true
+    detectMode: any
+    minEvidenceChars: 30
+    detectPatterns:
+      - "\\b(grey\\s?box|gray\\s?box|vertical slice|playable|one level|start to finish)\\b[^.]{8,}"
+  - id: fun_success_criteria
+    label: Fun check signal (stage 3)
+    stageIds: [3]
+    required: true
+    detectMode: any
+    minEvidenceChars: 28
+    detectPatterns:
+      - "\\b(fun check|replay|third round|fourth round|session length|want to keep playing)\\b"
+  - id: feel_priorities
+    label: Game feel priorities (stage 4)
+    stageIds: [4]
+    required: true
+    detectMode: any
+    minEvidenceChars: 24
+    detectPatterns:
+      - "\\b(game feel|controls|responsive|hit stop|juice|latency|input lag)\\b"
+  - id: rigor_tier
+    label: Production rigor tier
+    required: true
+    detectMode: any
+    minEvidenceChars: 10
+    detectPatterns:
+      - "\\b(minimal|standard|full)\\s+(tier|rigor)\\b"
+  - id: novelty_notes
+    label: Novelty / anti-clone constraints
+    required: false
+    detectMode: any
+    minEvidenceChars: 16
+    detectPatterns:
+      - "\\b(novel|trope|avoid|homage|not a clone|diverge)\\b"
+  - id: pitch_stakes
+    label: Pitch stakes (follow-up)
+    required: false
+    detectMode: any
+    minEvidenceChars: 20
+    detectPatterns:
+      - "\\b(stakes|tension|fail|pressure|minute)\\b"
+  - id: fun_multiplayer_signal
+    label: Multiplayer fun signal (follow-up)
+    required: false
+    detectMode: any
+    minEvidenceChars: 16
+    detectPatterns:
+      - "\\b(multiplayer|human|co-?op|session|chaos)\\b"
+  - id: dimension_constraints
+    label: Platform constraints (follow-up)
+    required: false
+    detectMode: any
+    minEvidenceChars: 12
+    detectPatterns:
+      - "\\b(60fps|webgpu|mobile|offline|lan)\\b"
+  - id: monorepo_layout
+    label: Monorepo layout (follow-up)
+    required: false
+    detectMode: any
+    minEvidenceChars: 16
+    detectPatterns:
+      - "\\b(packages/|client|server|monorepo)\\b"
+  - id: lighting_plan
+    label: Lighting and reflections plan (stage 5)
+    required: false
+    detectMode: any
+    minEvidenceChars: 24
+    detectPatterns:
+      - "\\b(lighting|reflections|sky|sun|colour plan|color plan)\\b"
+stages:
+  - id: pitch
+    number: 1
+    title: Pitch
+    skillRef: game-director
+    questions:
+      - id: pitch_core
+        prompt: >-
+          Finish the pitch sentence — "You [verb] a [thing] through [place], and [what goes wrong]."
+        mapsTo: pitch_sentence
+        askWhen: missing
+        priority: 1
+        tiers: [simple, medium, complex]
+        followUps:
+          - id: pitch_stakes
+            prompt: What is the single fail state or pressure that makes the pitch tense in the first minute?
+            mapsTo: pitch_sentence
+            captureAs: pitch_stakes
+            askWhen: missing
+            priority: 8
+            when:
+              tiers: [medium, complex]
+              answerToQuestionId: pitch_core
+              capturedAnswerPatterns:
+                - ".{10,}"
+          - id: pitch_hook_short
+            prompt: In one line, what is the hook before any mechanics explanation?
+            mapsTo: player_fantasy
+            captureAs: player_fantasy
+            askWhen: gap
+            priority: 9
+            when:
+              tiers: [simple]
+              answerToQuestionId: pitch_core
+              capturedAnswerPatterns:
+                - ".{8,}"
+          - id: pitch_audience
+            prompt: Who is this for (jam demo, portfolio piece, commercial hobby project)?
+            mapsTo: player_fantasy
+            priority: 12
+            when:
+              tiers: [complex]
+              briefPatterns:
+                - "\\b(audience|steam|itch|commercial)\\b"
+      - id: player_fantasy_q
+        prompt: What should the player feel powerful or clever about in the first 30 seconds?
+        mapsTo: player_fantasy
+        askWhen: missing
+        priority: 2
+        tiers: [medium, complex]
+      - id: novelty_q
+        prompt: >-
+          Which existing game or trope are you diverging from (novel variant, break, or homage)?
+        mapsTo: novelty_notes
+        askWhen: gap
+        priority: 15
+        tiers: [medium, complex]
+  - id: greybox
+    number: 2
+    title: Grey box
+    skillRef: greybox-and-feel
+    questions:
+      - id: dimension_q
+        prompt: Primary stack target?
+        mapsTo: dimension
+        askWhen: missing
+        priority: 3
+        tiers: [simple, medium, complex]
+        followUps:
+          - id: dimension_constraints
+            prompt: Any hard platform constraints (WebGPU only, mobile 60fps, LAN party offline)?
+            mapsTo: dimension
+            captureAs: dimension_constraints
+            askWhen: missing
+            priority: 11
+            when:
+              tiers: [medium, complex]
+              answerToQuestionId: dimension_q
+              capturedAnswerPatterns:
+                - ".{6,}"
+          - id: monorepo_layout
+            prompt: How should packages be split (client/server/tools) for this game?
+            mapsTo: greybox_scope
+            captureAs: monorepo_layout
+            priority: 13
+            when:
+              tiers: [complex]
+              answerToQuestionId: greybox_scope_q
+              capturedAnswerPatterns:
+                - "\\b(packages|client|server|tool)\\b"
+          - id: rigor_why
+            prompt: Why that rigor tier (what are we shipping toward)?
+            mapsTo: rigor_tier
+            captureAs: rigor_tier
+            askWhen: gap
+            priority: 12
+            when:
+              tiers: [complex]
+              answerToQuestionId: rigor_q
+              capturedAnswerPatterns:
+                - ".{8,}"
+      - id: greybox_scope_q
+        prompt: What is playable in the first grey-box milestone (one sentence)?
+        mapsTo: greybox_scope
+        askWhen: missing
+        priority: 4
+        tiers: [simple, medium, complex]
+      - id: rigor_q
+        prompt: Production rigor tier for this project?
+        mapsTo: rigor_tier
+        askWhen: missing
+        priority: 5
+        tiers: [medium, complex]
+  - id: fun-check
+    number: 3
+    title: Fun check
+    skillRef: greybox-and-feel
+    questions:
+      - id: fun_metric_q
+        prompt: How will we know the grey build is fun (replay signal, session length, user quote)?
+        mapsTo: fun_success_criteria
+        askWhen: missing
+        priority: 6
+        tiers: [simple, medium, complex]
+        followUps:
+          - id: fun_multiplayer
+            prompt: What fun signal changes when another human is in the session (rubber-banding, chaos, coaching)?
+            mapsTo: fun_success_criteria
+            captureAs: fun_multiplayer_signal
+            priority: 14
+            when:
+              tiers: [medium, complex]
+              answerToQuestionId: fun_metric_q
+              capturedAnswerPatterns:
+                - ".{10,}"
+          - id: fun_solo_vs_group
+            prompt: How should solo play differ from the first co-op session on fun signals?
+            mapsTo: fun_success_criteria
+            captureAs: fun_multiplayer_signal
+            priority: 16
+            when:
+              tiers: [complex]
+              answerToQuestionId: fun_metric_q
+              capturedAnswerPatterns:
+                - "\\b(multiplayer|co-?op|online|human)\\b"
+  - id: game-feel
+    number: 4
+    title: Game feel
+    skillRef: greybox-and-feel
+    questions:
+      - id: feel_q
+        prompt: Which feel knobs matter most (input lag, acceleration, hit stop, camera, audio punch)?
+        mapsTo: feel_priorities
+        askWhen: missing
+        priority: 7
+        tiers: [simple, medium, complex]
+        followUps:
+          - id: feel_latency_budget
+            prompt: Target input-to-feedback latency (ms) and how we will measure it in grey box?
+            mapsTo: feel_priorities
+            captureAs: feel_priorities
+            askWhen: gap
+            priority: 10
+            when:
+              tiers: [medium, complex]
+              answerToQuestionId: feel_q
+              capturedAnswerPatterns:
+                - "\\b(ms|millisecond|latency|lag)\\b"
+          - id: feel_camera
+            prompt: Camera behaviour during the core action (follow, lead, shake rules)?
+            mapsTo: feel_priorities
+            captureAs: feel_priorities
+            priority: 17
+            when:
+              tiers: [complex]
+              answerToQuestionId: feel_q
+              capturedAnswerPatterns:
+                - "\\b(3d|third person|first person|camera)\\b"
+      - id: adaptive_audio_q
+        prompt: >-
+          Any adaptive soundtrack / MusicSeed constraints (standing studio rules apply)?
+        mapsTo: feel_priorities
+        askWhen: gap
+        priority: 20
+        tiers: [complex]
+execution:
+  enabled: true
+  requiresPlanApproval: true
+  createGuidance:
+    skillRef: zoto-create-spec
+    generatorPreamble: >-
+      Use the captured D20 inception brief as authoritative for game-director stages 1–4 (Pitch,
+      Grey box, Fun check, Game feel). Engineering subtasks must map to stages 2–8 per
+      skills/game-director/SKILL.md §4 and cite artifacts/d20-inception-brief.md in the spec overview.
+      Do not schedule paid/slow ai-asset-pipeline work before fun check (stage 3) passes.
+    subtaskAlignmentHint: >-
+      Stage 2–4 → greybox-and-feel; stage 5 → worlds-and-atmosphere (lighting on boxes); stage 6 →
+      worlds-and-atmosphere + characters-and-animation + game-ai-yuka + procedural-levels; stage 7 →
+      vfx-and-particles + audio-and-music; stage 8 → package-and-ship + intro video pipeline.
+  executeGuidance:
+    skillRef: zoto-execute-spec
+    assetPipelineAfterStageNumber: 3
+    userStopAfterStages: [2, 4, 5]
+    stages:
+      - id: stage-2-greybox
+        title: Grey box
+        stageNumber: 2
+        skillRef: greybox-and-feel
+        checkpoints:
+          - id: user-greybox-stop
+            label: User checkpoint — show playable grey box
+            verification: User played the grey build and confirmed controls/path per brief
+            skillRef: game-director
+      - id: stage-3-fun-check
+        title: Fun check
+        stageNumber: 3
+        skillRef: greybox-and-feel
+        checkpoints:
+          - id: fun-check-user
+            label: User fun check (three rounds, wants a fourth)
+            verification: Matches fun_success_criteria; only user can pass
+            skillRef: game-director
+      - id: stage-4-game-feel
+        title: Game feel
+        stageNumber: 4
+        skillRef: greybox-and-feel
+        checkpoints:
+          - id: user-feel-stop
+            label: User checkpoint — feel review
+            verification: feel_priorities validated in play
+            skillRef: game-director
+      - id: stage-5-lighting
+        title: Lighting and reflections
+        stageNumber: 5
+        skillRef: worlds-and-atmosphere
+        checkpoints:
+          - id: user-lighting-stop
+            label: User checkpoint — lighting on boxes
+            verification: One sun, sky, colour plan on grey geometry per brief
+            skillRef: game-director
+      - id: stage-6-world
+        title: World and biomes
+        stageNumber: 6
+        skillRef: worlds-and-atmosphere
+      - id: stage-7-vfx-audio
+        title: VFX and adaptive audio
+        stageNumber: 7
+        skillRef: vfx-and-particles
+      - id: stage-8-playtest-ship
+        title: Playtest and intro video
+        stageNumber: 8
+        skillRef: package-and-ship
+    verificationCheckpoints:
+      - id: fun-recheck
+        label: Fun check replay signal
+        verification: Third-session replay intent matches fun_success_criteria from the brief
+        skillRef: greybox-and-feel
+      - id: feel-latency
+        label: Feel latency budget
+        verification: Input-to-feedback path meets feel_priorities from the brief
+        skillRef: greybox-and-feel
+      - id: asset-gate
+        label: Asset pipeline gate
+        verification: No paid/slow ai-asset-pipeline jobs started before stage 3 user sign-off
+        skillRef: ai-asset-pipeline
+plan:
+  handoffCommand: /z-spec-create
+  executionHandoffCommand: /z-spec-execute
+  briefArtifact: artifacts/d20-inception-brief.md
+  planArtifact: artifacts/d20-inception-plan.md
+  specHint: >-
+    Name the engineering spec after the game slug. Subtasks align with game-director stages 2–8
+    (stage 1 captured here); link artifacts/d20-inception-brief.md in the spec overview.

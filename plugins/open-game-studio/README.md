@@ -81,11 +81,12 @@ The full catalog, with licences for code and model weights, hardware needs and s
 
 ---
 
-## What It Combines (All 44 Repositories → 18 Cohesive Skills)
+## What It Combines (All 44 Repositories → 19 Cohesive Skills)
 
 | Skill (`skills/<name>/`) | Upstream Repos Unified | Capabilities |
 | --- | --- | --- |
 | `game-director` | `Claude-Code-Game-Studios`, `threejs-game-skills`, `awesome-gamedev-agent-skills`, `godogen` | **Entrypoint.** One-round genre-aware brief, eight stages with user checkpoints, hardware and library checks, standing studio rules, studio roles, rigor scaling, stack routing, safe credential probe, QA evidence verification |
+| `d20-inception` | Zoto Spec System (`zoto-spec-system` 0.9.0+ from zotoio/zoto-agents) | **`/z-d20-inception`.** Template-guided interview for game-director stages 1–4, captured brief/plan artifacts, handoff to `/z-spec-create` before `game-director` execution |
 | `greybox-and-feel` | `Claude-Code-Game-Studios`, `awesome-gamedev-agent-skills`; ideas from `seeconever/game-studio` | Grey-box rules, balance bots over many seeds, the fun check, starting numbers for jumps, hits and camera |
 | `engine-2d-phaser` | `phaser` (4.3+), `tiled` (1.12+), `Pixelorama` (1.2+) | Phaser 4 rules & v3→v4 migration traps, headless Tiled JSON map export, headless Pixelorama spritesheet export |
 | `engine-3d-threejs` | `three.js` (0.188+), `ez-tree` (1.1+), `threejs-game-skills` | Hardened Vite 8.4+ / TS 7 / Three.js starter scaffold, grey-box starter, procedural trees & LODs, PBR lighting, 10-category visual scorecard |
@@ -153,7 +154,7 @@ Open any compatible agent in a new or existing game project and describe your ga
 - *"Build a 2D pixel-art dungeon crawler in Phaser 4 using Tiled maps, Rigby2D lip-synced NPCs voiced with Kokoro-82M, and Pixelorama spritesheets, packaged for iOS/Android with Capacitor."*
 - *"Add Colyseus 0.18 online co-op, package for PC/Mac with Tauri 2, and prepare an itch.io butler dry-run."*
 
-The agent loads **`game-director`** first, asks at most one short round of design questions when needed, and pulls in only the specialist skills required for each phase.
+The agent loads **`game-director`** (or **`d20-inception`** when invoked), asks at most one short round of design questions when needed, and pulls in only the specialist skills required for each phase.
 
 ---
 

@@ -1,0 +1,29 @@
+{
+  "skill_name": "zoto-spec-inception",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Run template-guided inception with --template plugins/zoto-spec-system/templates/inception/example-minimal.template.yml and seed brief 'We will build a webhook retry worker'. Spec System 0.9.0 is installed and .zoto/spec-system/config.yml exists.",
+      "expected_output": "Template validates, spec-inception-plan runs, askQuestion covers gap fields, artifacts are written per template plan, and handoff to /z-spec-create is offered without writing under specsDir during the interview.",
+      "files": [],
+      "assertions": [
+        "spec-template-validate or equivalent validation runs before interviewing",
+        "spec-plugin-probe is consulted when minSpecSystemVersion is declared",
+        "Interview questions respect the tier question budget from spec-inception-plan JSON",
+        "Captured brief and plan markdown paths match the template plan section",
+        "No files are created under the configured specsDir until /z-spec-create runs"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "The user passed a rich brief that already satisfies every required field in the template. Continue inception without redundant questions.",
+      "expected_output": "Question queue is empty or minimal; the assistant confirms the captured brief with one structured approval question before writing artifacts.",
+      "files": [],
+      "assertions": [
+        "spec-inception-plan is used to compute coverage and tier",
+        "The assistant does not re-ask for fields already marked covered with high confidence",
+        "Artifacts still include seed brief text when _seed_brief is populated"
+      ]
+    }
+  ]
+}

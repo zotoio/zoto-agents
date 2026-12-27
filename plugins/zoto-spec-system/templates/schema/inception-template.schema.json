@@ -1,0 +1,329 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://zoto.io/schemas/spec-system/inception-template.schema.json",
+  "title": "Spec System inception template",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "apiVersion",
+    "id",
+    "displayName",
+    "description",
+    "minSpecSystemVersion",
+    "complexity",
+    "briefFields",
+    "stages",
+    "plan"
+  ],
+  "properties": {
+    "apiVersion": {
+      "type": "string",
+      "const": "spec-inception-template/v1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,62}[a-z0-9]$"
+    },
+    "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "description": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "minSpecSystemVersion": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+"
+    },
+    "stageSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": { "type": "string" },
+        "docRef": { "type": "string" },
+        "stageIds": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1, "maximum": 32 },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "complexity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tiers"],
+      "properties": {
+        "defaultTier": {
+          "type": "string",
+          "enum": ["simple", "medium", "complex"]
+        },
+        "tiers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["simple", "medium", "complex"],
+          "properties": {
+            "simple": { "$ref": "#/$defs/tierLimits" },
+            "medium": { "$ref": "#/$defs/tierLimits" },
+            "complex": { "$ref": "#/$defs/tierLimits" }
+          }
+        },
+        "signals": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/complexitySignal" }
+        }
+      }
+    },
+    "briefFields": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/briefField" }
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/stage" }
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["handoffCommand", "briefArtifact", "planArtifact"],
+      "properties": {
+        "handoffCommand": { "type": "string", "minLength": 1 },
+        "briefArtifact": { "type": "string", "minLength": 1 },
+        "planArtifact": { "type": "string", "minLength": 1 },
+        "specHint": { "type": "string" },
+        "executionHandoffCommand": { "type": "string", "minLength": 1 }
+      }
+    },
+    "persistence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sessionArtifact": { "type": "string", "minLength": 1 },
+        "handoffRecord": { "type": "string", "minLength": 1 }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "requiresPlanApproval": { "type": "boolean" },
+        "createGuidance": { "$ref": "#/$defs/executionCreateGuidance" },
+        "executeGuidance": { "$ref": "#/$defs/executionExecuteGuidance" }
+      }
+    }
+  },
+  "$defs": {
+    "tierLimits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxQuestions"],
+      "properties": {
+        "maxQuestions": { "type": "integer", "minimum": 1, "maximum": 40 },
+        "minFollowUpsPerStage": { "type": "integer", "minimum": 0, "maximum": 10 }
+      }
+    },
+    "complexitySignal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "tierBump", "patterns"],
+      "properties": {
+        "id": { "type": "string" },
+        "tierBump": {
+          "type": "string",
+          "enum": ["simple", "medium", "complex"]
+        },
+        "patterns": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "briefField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "required"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,48}$"
+        },
+        "label": { "type": "string" },
+        "stageIds": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1 }
+        },
+        "required": { "type": "boolean" },
+        "detectPatterns": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "detectMode": {
+          "type": "string",
+          "enum": ["any", "all", "majority"]
+        },
+        "minEvidenceChars": { "type": "integer", "minimum": 0, "maximum": 2000 }
+      }
+    },
+    "followUpWhen": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "briefPatterns": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "answerPatterns": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "fieldPatterns": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z][a-z0-9_]{0,48}$": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "tiers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["simple", "medium", "complex"]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "answerToQuestionId": { "type": "string" },
+        "capturedAnswerPatterns": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "followUpQuestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "prompt", "mapsTo", "when"],
+      "properties": {
+        "id": { "type": "string" },
+        "prompt": { "type": "string" },
+        "mapsTo": { "type": "string" },
+        "captureAs": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,48}$"
+        },
+        "askWhen": {
+          "type": "string",
+          "enum": ["missing", "always", "gap"]
+        },
+        "priority": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "when": { "$ref": "#/$defs/followUpWhen" }
+      }
+    },
+    "executionCheckpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "verification": { "type": "string" },
+        "skillRef": { "type": "string" }
+      }
+    },
+    "executionStage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "skillRef": { "type": "string" },
+        "stageNumber": { "type": "integer", "minimum": 1 },
+        "checkpoints": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/executionCheckpoint" }
+        }
+      }
+    },
+    "executionCreateGuidance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "skillRef": { "type": "string" },
+        "generatorPreamble": { "type": "string" },
+        "subtaskAlignmentHint": { "type": "string" }
+      }
+    },
+    "executionExecuteGuidance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "skillRef": { "type": "string" },
+        "stages": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/executionStage" }
+        },
+        "verificationCheckpoints": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/executionCheckpoint" }
+        },
+        "assetPipelineAfterStageNumber": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "userStopAfterStages": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1, "maximum": 8 },
+          "uniqueItems": true
+        }
+      }
+    },
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "number", "title", "questions"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,48}$"
+        },
+        "number": { "type": "integer", "minimum": 1 },
+        "title": { "type": "string" },
+        "skillRef": { "type": "string" },
+        "questions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/question" }
+        }
+      }
+    },
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "prompt", "mapsTo", "askWhen"],
+      "properties": {
+        "id": { "type": "string" },
+        "prompt": { "type": "string" },
+        "mapsTo": { "type": "string" },
+        "askWhen": {
+          "type": "string",
+          "enum": ["missing", "always", "gap"]
+        },
+        "tiers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["simple", "medium", "complex"]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "priority": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "followUps": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/followUpQuestion" }
+        }
+      }
+    }
+  }
+}

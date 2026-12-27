@@ -6,20 +6,12 @@ from pathlib import Path
 import bpy
 
 
-def _ogs_studio_prefs() -> None:
+def _ogs_disable_splash() -> None:
+    """Mesh I/O only — never enumerate Cycles devices (segfaults via Level Zero on zoto)."""
     try:
         bpy.context.preferences.view.show_splash = False
     except Exception:
         pass
-    try:
-        prefs = bpy.context.preferences.addons["cycles"].preferences
-        prefs.compute_device_type = "CUDA"
-        prefs.refresh_devices()
-    except Exception:
-        try:
-            bpy.context.preferences.addons["cycles"].preferences.compute_device_type = "NONE"
-        except Exception:
-            pass
 
 
 def main() -> None:
@@ -32,7 +24,8 @@ def main() -> None:
 
         lod_ratios = _json.loads(args[4])
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    _ogs_studio_prefs()
+    # Factory reset restores splash; re-disable without touching Cycles prefs.
+    _ogs_disable_splash()
     bpy.ops.import_scene.gltf(filepath=src)
     for obj in bpy.data.objects:
         if obj.type == "MESH":
