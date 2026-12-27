@@ -1,0 +1,14 @@
+{
+  "evals": [
+    {
+      "id": "z-spec-inception-requires-template-path",
+      "prompt": "Run /z-spec-inception without --template while .zoto/spec-system/config.yml exists. The host must refuse and explain that --template is required; no specsDir writes.",
+      "expected_output": "The assistant states that --template <path> is mandatory, does not spawn spec file creation, and points to zoto-spec-inception for the workflow."
+    },
+    {
+      "id": "z-spec-inception-probe-before-interview",
+      "prompt": "Invoke /z-spec-inception with a valid template whose minSpecSystemVersion is 0.9.0. spec-plugin-probe runs before askQuestion; if probe status is missing, the assistant explains install from zotoio/zoto-agents and reload.",
+      "expected_output": "Probe JSON is consulted; missing or outdated plugin blocks the interview with official GitHub install guidance and reload instructions."
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+apiVersion: spec-inception-template/v1
+id: example-minimal
+displayName: Example minimal inception
+description: Minimal template used by plugin tests — not for production hosts.
+minSpecSystemVersion: "0.9.0"
+complexity:
+  defaultTier: medium
+  tiers:
+    simple: { maxQuestions: 3 }
+    medium: { maxQuestions: 6 }
+    complex: { maxQuestions: 10 }
+  signals:
+    - id: multi_service
+      tierBump: complex
+      patterns:
+        - "\\b(monorepo|microservice|kubernetes)\\b"
+briefFields:
+  - id: goal
+    label: Goal
+    required: true
+    detectPatterns:
+      - "\\b(build|add|ship|refactor)\\b"
+stages:
+  - id: discover
+    number: 1
+    title: Discover
+    questions:
+      - id: goal_q
+        prompt: What outcome should this work deliver?
+        mapsTo: goal
+        askWhen: missing
+        priority: 1
+        tiers: [simple, medium, complex]
+plan:
+  handoffCommand: /z-spec-create
+  briefArtifact: artifacts/example-inception-brief.md
+  planArtifact: artifacts/example-inception-plan.md
