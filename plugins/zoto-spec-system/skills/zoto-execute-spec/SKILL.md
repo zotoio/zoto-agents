@@ -50,9 +50,13 @@ Use this skill when a spec exists under `{specsDir}/` with status **Ready for Re
 
 ### Inception template execution guidance
 
-Use an inception handoff **only** when the user explicitly `@`-references it in the **current** `/z-spec-execute` invocation. Ignore handoff files not cited in the prompt.
+Load inception execution guidance **only** from the active spec directory:
 
-When attached and `executionEnabled: true`:
+1. Read `{specDir}/.zoto/spec-system/inception.spec-binding.json` when present (`spec-inception-spec-binding/v1`).
+2. If missing, **do not** load workspace handoff JSON from disk (no `@` required in later sessions).
+3. Optional: when the user `@`-references a handoff in the same turn, verify it matches `binding.handoffPath` and `binding.templateId`; if it points at a different spec, ignore it.
+
+When the binding exists and `executionEnabled: true`:
 
 1. Follow `executeGuidance.stages` in stage-number order (game-director §4).
 2. Honour `assetPipelineAfterStageNumber`: do not start paid or slow `ai-asset-pipeline` jobs until **fun check (stage 3)** passes (user confirmation).

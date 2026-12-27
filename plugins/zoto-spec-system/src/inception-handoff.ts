@@ -14,8 +14,14 @@ export interface InceptionHandoffRecord {
   briefArtifact: string;
   planArtifact: string;
   planApproved: boolean;
-  /** Only honour this record when the user @-references it in the current spec-create/execute turn. */
-  handoffScope: "explicit_reference_only";
+  /**
+   * `spec_directory_bound`: after bind, only the spec at `boundSpecDirectory` loads execution guidance.
+   * Legacy `explicit_reference_only`: honour only when @-referenced on create; execute uses spec binding file.
+   */
+  handoffScope: "explicit_reference_only" | "spec_directory_bound";
+  /** Repo-relative spec folder once `spec-inception-bind` runs (POSIX-style). */
+  boundSpecDirectory?: string | null;
+  boundAt?: string | null;
   issuedAt: string;
   executionEnabled: boolean;
   handoffCommand: string;
@@ -45,7 +51,9 @@ export function buildHandoffRecord(
     briefArtifact: template.plan.briefArtifact,
     planArtifact: template.plan.planArtifact,
     planApproved,
-    handoffScope: "explicit_reference_only",
+    handoffScope: "spec_directory_bound",
+    boundSpecDirectory: null,
+    boundAt: null,
     issuedAt: new Date().toISOString(),
     executionEnabled,
     handoffCommand: template.plan.handoffCommand,

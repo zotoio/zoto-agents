@@ -18,13 +18,24 @@ If the config file is missing, use defaults for both fields.
 
 ### Inception handoff (template-guided)
 
-Apply an inception handoff **only** when the user explicitly `@`-references that handoff JSON in the **current** `/z-spec-create` invocation (for example `@.zoto/spec-system/inception/d20-game-inception.handoff.json`). **Do not** load stale handoff files from disk for unrelated specs.
+Apply an inception handoff **only** when the user explicitly `@`-references that handoff JSON in the **current** `/z-spec-create` invocation (for example `@.zoto/spec-system/inception/d20-game-inception.handoff.json`). **Do not** scan the workspace for other handoff files.
 
-When a handoff is explicitly attached and `handoffScope` is `explicit_reference_only`:
+When a handoff is attached:
 
 1. Treat `capturedSummary` and `createGuidance.generatorPreamble` as **signed-off requirements** for Step 1 (skip re-interviewing the same fields unless the user edits the brief).
 2. Align subtasks with game-director **eight stages** from the handoff `executeGuidance` (stages 1–4 captured in the brief; engineering work covers stages 2–8 execution).
 3. Link `briefArtifact` from the handoff in the spec overview.
+4. **After** the spec directory exists, bind the handoff to that spec only:
+
+```bash
+pnpm exec tsx plugins/zoto-spec-system/scripts/spec-inception-bind.ts -- \
+  --handoff .zoto/spec-system/inception/<template-id>.handoff.json \
+  --spec-dir {specsDir}/<yyyymmdd>-<feature>
+```
+
+(Game repos: `node <pluginRoot>/scripts/spec-run.mjs spec-inception-bind -- --handoff … --spec-dir …`)
+
+Execution in later sessions reads `{specDir}/.zoto/spec-system/inception.spec-binding.json` — not the global handoff path.
 
 ## When to Use
 
