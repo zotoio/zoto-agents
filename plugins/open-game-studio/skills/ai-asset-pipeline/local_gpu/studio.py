@@ -115,7 +115,13 @@ def blender_user_scripts_dir(install_root: Path) -> Path:
 
 
 def write_blender_startup_no_splash(user_config_dir: Path) -> None:
-    """Studio hosts: no splash, and avoid Cycles OneAPI/Level Zero crashes when the UI enumerates devices."""
+    """Studio hosts: disable splash only. Do not enumerate Cycles devices here.
+
+    Mesh postprocess (import/scale/decimate/export) never needs CUDA/OneAPI device
+    refresh; calling prefs.refresh_devices() after compute_device_type=CUDA segfaults
+    through the Intel Level Zero loader on zoto (Blender 5.2.x). Leave Cycles alone
+    until a real Cycles/EEVEE GPU render path needs it.
+    """
     # BLENDER_USER_SCRIPTS points at the scripts root: …/startup/*.py (not scripts/startup).
     startup = user_config_dir / "startup"
     startup.mkdir(parents=True, exist_ok=True)
@@ -130,23 +136,7 @@ def _ogs_disable_splash():
         pass
 
 
-def _ogs_cycles_safe_devices():
-    try:
-        prefs = bpy.context.preferences.addons["cycles"].preferences
-    except Exception:
-        return
-    try:
-        prefs.compute_device_type = "CUDA"
-        prefs.refresh_devices()
-    except Exception:
-        try:
-            prefs.compute_device_type = "NONE"
-        except Exception:
-            pass
-
-
 _ogs_disable_splash()
-_ogs_cycles_safe_devices()
 """
     if py.is_file() and py.read_text(encoding="utf-8") == desired:
         return

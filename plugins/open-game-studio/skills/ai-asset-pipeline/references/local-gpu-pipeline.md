@@ -25,7 +25,7 @@ python3 skills/ai-asset-pipeline/scripts/setup_local_gpu.py --install trellis2 s
 python3 skills/ai-asset-pipeline/scripts/setup_local_gpu.py --diagnose
 ```
 
-This applies the `ogs_trellis2_path.pth` import hook, `flash-attn==2.7.3` Dao-AILab `cu12` release wheels when available, `transformers==5.20.2` in the TRELLIS.2 venv (with DINOv3 `.layer` shim), and Stable Audio PCM16 export fixes.
+This applies the `ogs_trellis2_path.pth` import hook, `flash-attn==2.7.3` Dao-AILab `cu12` release wheels when available, `transformers==5.27.1` in the TRELLIS.2 venv (with DINOv3 `.layer` shim), and Stable Audio PCM16 export fixes.
 
 ### Agent checklist (from zoto installs)
 
@@ -43,9 +43,9 @@ This applies the `ogs_trellis2_path.pth` import hook, `flash-attn==2.7.3` Dao-AI
 | `--diagnose` red without HF login | gated probes marked as issues | Gated absence → warnings only |
 | `401` downloading gated models into `models/hf_home` | hub looks for token under redirected `HF_HOME` | Pipeline sets `HF_TOKEN_PATH` to `~/.cache/huggingface/token` when logged in |
 | `No module named trellis2` | missing import path | Re-run `--install trellis2` (writes `ogs_trellis2_path.pth`); runtime prepends `src/trellis2` on `PYTHONPATH` |
-| `DINOv3ViTModel` has no `layer` | transformers ≥4.56 layout | Pin `transformers==5.20.2` + runtime `.layer` shim in `trellis2_image_to_3d.py` |
+| `DINOv3ViTModel` has no `layer` | transformers ≥4.56 layout | Pin `transformers==5.27.1` + runtime `.layer` shim in `trellis2_image_to_3d.py` |
 | Stable Audio `invalid_wav` | non-PCM / float WAV | Upstream CLI writes 16-bit PCM WAV; validator allows 16/24/32-bit PCM |
-| Blender 5.2 GUI crash listing Cycles devices | Intel Level Zero / OneAPI | Visible mode omits `--factory-startup`; startup script + postprocess prefs prefer CUDA. Use `studio.blender_force_headless: true` to opt into `-b` |
+| Blender 5.2 segfault in `prefs.refresh_devices()` (visible + headless) | Cycles CUDA enum → Intel Level Zero loader | Mesh postprocess / startup must **not** set `compute_device_type` or call `refresh_devices()` — splash-only prefs. Enumerate Cycles only when a real GPU render needs it. Use `studio.blender_force_headless: true` for `-b` |
 | GLB >30k tris after TRELLIS.2 | decimation default + postprocess quad math | `OGS_TRELLIS2_DECIMATION` follows batch budget; Blender decimates triangle soups correctly |
 
 Full CUDA/extension notes: `trellis-and-material-maker.md` § Installer strategies.
@@ -54,7 +54,7 @@ ComfyUI must listen on `127.0.0.1:8188` only. One GPU job at a time (file lock i
 
 ## Studio visibility (Andrew / zoto)
 
-Set in batch manifest `studio.visible_blender: true`. Blender 5.2.x: disable splash via `$BLENDER_USER_SCRIPTS/startup/ogs_studio_startup.py` (GUI mode must **not** pass `--factory-startup`) and again after `read_factory_settings` inside `postprocess_glb.py`; see `local_gpu/studio.py`. Explicit headless postprocess: `studio.blender_force_headless: true`. Visible launches refocus the prior X11 window with `wmctrl` when available (`OGS_BLENDER_NO_FOCUS=0` to disable).
+Set in batch manifest `studio.visible_blender: true`. Blender 5.2.x: disable splash via `$BLENDER_USER_SCRIPTS/startup/ogs_studio_startup.py` (GUI mode must **not** pass `--factory-startup`) and again after `read_factory_settings` inside `postprocess_glb.py`; see `local_gpu/studio.py`. Do **not** enumerate Cycles devices in those paths — import/scale/decimate/export does not need them, and `refresh_devices()` after CUDA selection can segfault via Level Zero on mixed GPU hosts. Explicit headless postprocess: `studio.blender_force_headless: true`. Visible launches refocus the prior X11 window with `wmctrl` when available (`OGS_BLENDER_NO_FOCUS=0` to disable).
 
 ## Models (pin in reports)
 
@@ -63,7 +63,7 @@ Set in batch manifest `studio.visible_blender: true`. Blender 5.2.x: disable spl
 | Host | ComfyUI | `42fcf290e59d` |
 | Concept / textures | Z-Image-Turbo | `26f23eda626f` |
 | Style edit | FLUX.2 klein 4B | `50fe51627778` |
-| Image→3D default | TRELLIS.2 (`torch==2.6.0+cu124`, `transformers==5.20.2`, `flash-attn==2.7.3+cu12torch2.6`) | repo `75fbf0183001`, weights `af44b45f2e35` |
+| Image→3D default | TRELLIS.2 (`torch==2.6.0+cu124`, `transformers==5.27.1`, `flash-attn==2.7.3+cu12torch2.6`) | repo `75fbf0183001`, weights `af44b45f2e35` |
 | Image→3D opt-in | Hunyuan3D 2.1 | `cb8965df64dd` |
 | Rigging | SkinTokens | `273b691d3598` |
 | Motion | Kimodo / Mesh2Motion CC0 | `e1c219c99b4b` / D20 bundled |

@@ -47,3 +47,5 @@ bpy.ops.export_scene.gltf(
 ```
 
 Note `--factory-startup`: avoids loading arbitrary user Blender addons during automated builds.
+
+**Cycles devices:** mesh-only scripts (GLB import/export, decimate, retarget) must not set `cycles.preferences.compute_device_type` or call `refresh_devices()`. On some hosts (e.g. zoto Blender 5.2.x) that enumeration segfaults through the Intel Level Zero loader even when a CUDA GPU is present. Only refresh Cycles devices when a script actually renders with Cycles/GPU.

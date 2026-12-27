@@ -2,6 +2,28 @@
 
 All notable changes to the Spec System plugin will be documented in this file.
 
+## [0.10.0] - 2026-12-27
+
+### Added
+
+- **Spec plugin install** (`spec-plugin-install`, `ensureSpecPlugin`): install or upgrade from pinned **zotoio/zoto-agents** release tags into host-local plugin directories (Cursor, Claude Code, Codex) without removing marketplace cache copies.
+- **CLI runner** (`scripts/spec-run.mjs`) and bundled `cli/*.mjs` so consuming game workspaces can run inception tools with plain `node` (no `pnpm` in the game repo).
+- **Adaptive follow-up branches** in inception templates (`followUps`, `detectMode`, `minEvidenceChars`) and **save/resume** sessions (`--resume`, `--save-session`, `persistence.sessionArtifact`).
+- **Template-guided execution**: optional template `execution` block and `spec-inception-handoff` carry create/execute guidance through `/z-spec-create` and `/z-spec-execute` after explicit plan approval.
+
+### Changed
+
+- Inception coverage requires substantive evidence (length + pattern modes) so loose keywords no longer skip interview questions.
+- `spec-plugin-probe` scans Cursor, Claude, and Codex plugin roots.
+
+## [0.9.0] - 2026-12-27
+
+### Added
+
+- **Inception templates** (`spec-inception-template/v1`): consuming plugins ship YAML templates that guide interview capture, adaptive question budgets by complexity tier, brief/plan artifacts, and handoff to `/z-spec-create`. Schema: `templates/schema/inception-template.schema.json`.
+- **Deterministic CLIs**: `spec-template-validate`, `spec-inception-plan`, `spec-plugin-probe`.
+- **Skill/command**: `zoto-spec-inception` and `/z-spec-inception`.
+
 ## [0.8.0] - 2026-11-15
 
 ### Added

@@ -48,6 +48,22 @@ If **`<specDir>/status/`** is missing, the executor logs **`"status/ directory a
 
 Use this skill when a spec exists under `{specsDir}/` with status **Ready for Review** (or the user explicitly requests execution of a **Draft** spec). The spec should follow the format produced by the `zoto-create-spec` skill or an equivalent manifest layout.
 
+### Inception template execution guidance
+
+Load inception execution guidance **only** from the active spec directory:
+
+1. Read `{specDir}/.zoto/spec-system/inception.spec-binding.json` when present (`spec-inception-spec-binding/v1`).
+2. If missing, **do not** load workspace handoff JSON from disk (no `@` required in later sessions).
+3. Optional: when the user `@`-references a handoff in the same turn, verify it matches `binding.handoffPath` and `binding.templateId`; if it points at a different spec, ignore it.
+
+When the binding exists and `executionEnabled: true`:
+
+1. Follow `executeGuidance.stages` in stage-number order (game-director §4).
+2. Honour `assetPipelineAfterStageNumber`: do not start paid or slow `ai-asset-pipeline` jobs until **fun check (stage 3)** passes (user confirmation).
+3. Pause for user checkpoints at `userStopAfterStages` (grey box 2, game feel 4, lighting 5).
+4. Verify `verificationCheckpoints` and record outcomes in the execution report.
+5. Do not bypass the normal user approval gate before execution begins.
+
 ## Workflow
 
 ### Step 1: Load Spec and Validate Manifest

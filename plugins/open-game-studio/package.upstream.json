@@ -13,7 +13,8 @@
     "test:skill-chains": "node --test scripts/test-skill-chains.mjs",
     "test:local-gpu": "python3 -m unittest scripts/tests/test_local_gpu_handoff_mcp.py",
     "test:upstream": "python3 -m unittest scripts/tests/test_upstream_interfaces.py",
-    "test": "pnpm run validate && pnpm run test:hooks && pnpm run test:scripts && pnpm run test:skill-chains"
+    "test": "pnpm run validate && pnpm run test:hooks && pnpm run test:scripts && pnpm run test:skill-chains",
+    "test:inception": "node --test scripts/test-d20-inception.mjs"
   },
   "engines": {
     "node": ">=20.0.0"

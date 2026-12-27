@@ -437,7 +437,7 @@ def install_trellis2(dest: Path, py: Path, root: Path, pins: dict[str, Any], hf_
         "easydict",
         "opencv-python-headless",
         "trimesh",
-        "transformers==5.20.2",
+        "transformers==5.27.1",
         "tensorboard",
         "pandas",
         "lpips",
