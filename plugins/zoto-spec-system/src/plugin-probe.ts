@@ -1,6 +1,10 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { homedir } from "node:os";
 import { join, resolve } from "node:path";
+import {
+  claudePluginScanRoots,
+  codexPluginScanRoots,
+  cursorPluginScanRoots,
+} from "./plugin-hosts.js";
 import { compareSemver, parseSemver, semverGte } from "./semver.js";
 
 export const INCEPTION_TEMPLATE_CAPABILITY = "inception-templates";
@@ -109,11 +113,11 @@ export function resolveSpecPluginRoot(
 
   const roots =
     options.cursorPluginsRoots ??
-    [
-      join(homedir(), ".cursor", "plugins"),
-      join(homedir(), ".cursor", "plugins", "cache"),
-      join(homedir(), ".cursor", "plugins", "local"),
-    ];
+  [
+    ...cursorPluginScanRoots(),
+    ...claudePluginScanRoots(),
+    ...codexPluginScanRoots(env),
+  ];
 
   const candidates: string[] = [];
   for (const base of roots) {
