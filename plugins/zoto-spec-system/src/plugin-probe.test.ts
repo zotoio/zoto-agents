@@ -12,9 +12,9 @@ describe("spec plugin probe", () => {
   });
 
   it("reports ok for the in-tree plugin version", () => {
-    const result = probeSpecPlugin("0.9.0", { repoRoot });
+    const result = probeSpecPlugin("0.10.0", { repoRoot });
     expect(result.status).toBe("ok");
-    expect(result.installedVersion).toMatch(/^0\.9\./);
+    expect(result.installedVersion).toMatch(/^0\.10\./);
   });
 
   it("reports outdated when requirement is unrealistically high", () => {

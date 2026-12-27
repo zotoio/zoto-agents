@@ -48,6 +48,14 @@ If **`<specDir>/status/`** is missing, the executor logs **`"status/ directory a
 
 Use this skill when a spec exists under `{specsDir}/` with status **Ready for Review** (or the user explicitly requests execution of a **Draft** spec). The spec should follow the format produced by the `zoto-create-spec` skill or an equivalent manifest layout.
 
+### Inception template execution guidance
+
+When an inception handoff file is present (`.zoto/spec-system/inception/*.handoff.json` with `executionEnabled: true`):
+
+1. Map subtasks and spawn prompts to `executeGuidance.stages` skills where applicable.
+2. After relevant subtasks complete, verify `executeGuidance.verificationCheckpoints` and record outcomes in the execution report.
+3. Do not bypass the normal user approval gate before execution begins.
+
 ## Workflow
 
 ### Step 1: Load Spec and Validate Manifest

@@ -16,6 +16,14 @@ Read `.zoto/spec-system/config.yml` for repository settings (the only supported 
 
 If the config file is missing, use defaults for both fields.
 
+### Inception handoff (template-guided)
+
+When `.zoto/spec-system/inception/*.handoff.json` exists or the user attaches one from a template-guided inception:
+
+1. Treat `capturedSummary` and `createGuidance.generatorPreamble` as **signed-off requirements** for Step 1 (skip re-interviewing the same fields unless the user edits the brief).
+2. Align subtask proposals with `createGuidance.subtaskAlignmentHint` and any `executeGuidance.stages` from the handoff file.
+3. Link `briefArtifact` from the handoff in the spec overview.
+
 ## When to Use
 
 Use this skill when the user wants to plan a new feature, refactor, or multi-step initiative **before** writing code. The output is a set of spec files under `{specsDir}/` that can later be executed via the `zoto-execute-spec` skill.
