@@ -87,11 +87,11 @@
       "_meta": {
         "generated": true,
         "source_hash": "138f146e76066b84027593919d059cae73ad14105ea4b99756ead3ece768ef0e",
-        "last_updated": "2026-05-17T13:36:46.632Z",
+        "last_updated": "2026-12-27T08:31:37.852Z",
         "generated_by": "zoto-create-evals",
         "primitive_analysis": {
           "source_hash": "138f146e76066b84027593919d059cae73ad14105ea4b99756ead3ece768ef0e",
-          "analysed_at": "2026-05-17T13:36:46.632Z",
+          "analysed_at": "2026-12-27T08:31:37.852Z",
           "analyser_version": "2026.05.03-1",
           "summary": "The skill turns a ready engineering spec under the configured specs directory into phased subagent execution with status-pair heartbeats, a watching spec-aggregator, mandatory zoto-spec-judge verification per subtask, strict non-interference and fix routing, final gates including spec-onstop-check, and a dated execution report before index completion."
         }
@@ -110,11 +110,11 @@
       "_meta": {
         "generated": true,
         "source_hash": "138f146e76066b84027593919d059cae73ad14105ea4b99756ead3ece768ef0e",
-        "last_updated": "2026-05-17T13:36:46.632Z",
+        "last_updated": "2026-12-27T08:31:37.852Z",
         "generated_by": "zoto-create-evals",
         "primitive_analysis": {
           "source_hash": "138f146e76066b84027593919d059cae73ad14105ea4b99756ead3ece768ef0e",
-          "analysed_at": "2026-05-17T13:36:46.632Z",
+          "analysed_at": "2026-12-27T08:31:37.852Z",
           "analyser_version": "2026.05.03-1",
           "summary": "The skill turns a ready engineering spec under the configured specs directory into phased subagent execution with status-pair heartbeats, a watching spec-aggregator, mandatory zoto-spec-judge verification per subtask, strict non-interference and fix routing, final gates including spec-onstop-check, and a dated execution report before index completion."
         }
@@ -133,19 +133,16 @@
       "_meta": {
         "generated": true,
         "source_hash": "138f146e76066b84027593919d059cae73ad14105ea4b99756ead3ece768ef0e",
-        "last_updated": "2026-05-17T13:36:46.632Z",
+        "last_updated": "2026-12-27T08:31:37.852Z",
         "generated_by": "zoto-create-evals",
         "primitive_analysis": {
           "source_hash": "138f146e76066b84027593919d059cae73ad14105ea4b99756ead3ece768ef0e",
-          "analysed_at": "2026-05-17T13:36:46.632Z",
+          "analysed_at": "2026-12-27T08:31:37.852Z",
           "analyser_version": "2026.05.03-1",
           "summary": "The skill turns a ready engineering spec under the configured specs directory into phased subagent execution with status-pair heartbeats, a watching spec-aggregator, mandatory zoto-spec-judge verification per subtask, strict non-interference and fix routing, final gates including spec-onstop-check, and a dated execution report before index completion."
         }
       },
-      "expected_output": "The agent renders an execution summary whose headings and bullet labels match the skill template (Spec, Subtasks, Phases, Parallel limit, Subtask Manifest table) filled with real values, substitutes the configured parallel limit, uses the configured unit-of-work wording naturally, asks Proceed with execution with Yes or No options, and only after an affirmative answer runs `date -u '+%Y-%m-%d %H:%M:%S UTC'` and retains that UTC string for later reporting.",
-      "follow_ups": [
-        "Yes — start execution now and record the official start time for the report."
-      ]
+      "expected_output": "The agent renders an execution summary whose headings and bullet labels match the skill template (Spec, Subtasks, Phases, Parallel limit, Subtask Manifest table) filled with real values, substitutes the configured parallel limit, uses the configured unit-of-work wording naturally, asks Proceed with execution with Yes or No options, and only after an affirmative answer runs `date -u '+%Y-%m-%d %H:%M:%S UTC'` and retains that UTC string for later reporting."
     },
     {
       "id": 4,
@@ -163,11 +160,11 @@
       "_meta": {
         "generated": true,
         "source_hash": "138f146e76066b84027593919d059cae73ad14105ea4b99756ead3ece768ef0e",
-        "last_updated": "2026-05-17T13:36:46.632Z",
+        "last_updated": "2026-12-27T08:31:37.852Z",
         "generated_by": "zoto-create-evals",
         "primitive_analysis": {
           "source_hash": "138f146e76066b84027593919d059cae73ad14105ea4b99756ead3ece768ef0e",
-          "analysed_at": "2026-05-17T13:36:46.632Z",
+          "analysed_at": "2026-12-27T08:31:37.852Z",
           "analyser_version": "2026.05.03-1",
           "summary": "The skill turns a ready engineering spec under the configured specs directory into phased subagent execution with status-pair heartbeats, a watching spec-aggregator, mandatory zoto-spec-judge verification per subtask, strict non-interference and fix routing, final gates including spec-onstop-check, and a dated execution report before index completion."
         }
@@ -187,11 +184,11 @@
       "_meta": {
         "generated": true,
         "source_hash": "138f146e76066b84027593919d059cae73ad14105ea4b99756ead3ece768ef0e",
-        "last_updated": "2026-05-17T13:36:46.632Z",
+        "last_updated": "2026-12-27T08:31:37.852Z",
         "generated_by": "zoto-create-evals",
         "primitive_analysis": {
           "source_hash": "138f146e76066b84027593919d059cae73ad14105ea4b99756ead3ece768ef0e",
-          "analysed_at": "2026-05-17T13:36:46.632Z",
+          "analysed_at": "2026-12-27T08:31:37.852Z",
           "analyser_version": "2026.05.03-1",
           "summary": "The skill turns a ready engineering spec under the configured specs directory into phased subagent execution with status-pair heartbeats, a watching spec-aggregator, mandatory zoto-spec-judge verification per subtask, strict non-interference and fix routing, final gates including spec-onstop-check, and a dated execution report before index completion."
         }
@@ -214,11 +211,11 @@
       "_meta": {
         "generated": true,
         "source_hash": "138f146e76066b84027593919d059cae73ad14105ea4b99756ead3ece768ef0e",
-        "last_updated": "2026-05-17T13:36:46.632Z",
+        "last_updated": "2026-12-27T08:31:37.852Z",
         "generated_by": "zoto-create-evals",
         "primitive_analysis": {
           "source_hash": "138f146e76066b84027593919d059cae73ad14105ea4b99756ead3ece768ef0e",
-          "analysed_at": "2026-05-17T13:36:46.632Z",
+          "analysed_at": "2026-12-27T08:31:37.852Z",
           "analyser_version": "2026.05.03-1",
           "summary": "The skill turns a ready engineering spec under the configured specs directory into phased subagent execution with status-pair heartbeats, a watching spec-aggregator, mandatory zoto-spec-judge verification per subtask, strict non-interference and fix routing, final gates including spec-onstop-check, and a dated execution report before index completion."
         }
@@ -237,11 +234,11 @@
       "_meta": {
         "generated": true,
         "source_hash": "138f146e76066b84027593919d059cae73ad14105ea4b99756ead3ece768ef0e",
-        "last_updated": "2026-05-17T13:36:46.632Z",
+        "last_updated": "2026-12-27T08:31:37.852Z",
         "generated_by": "zoto-create-evals",
         "primitive_analysis": {
           "source_hash": "138f146e76066b84027593919d059cae73ad14105ea4b99756ead3ece768ef0e",
-          "analysed_at": "2026-05-17T13:36:46.632Z",
+          "analysed_at": "2026-12-27T08:31:37.852Z",
           "analyser_version": "2026.05.03-1",
           "summary": "The skill turns a ready engineering spec under the configured specs directory into phased subagent execution with status-pair heartbeats, a watching spec-aggregator, mandatory zoto-spec-judge verification per subtask, strict non-interference and fix routing, final gates including spec-onstop-check, and a dated execution report before index completion."
         }
@@ -262,11 +259,11 @@
       "_meta": {
         "generated": true,
         "source_hash": "138f146e76066b84027593919d059cae73ad14105ea4b99756ead3ece768ef0e",
-        "last_updated": "2026-05-17T13:36:46.632Z",
+        "last_updated": "2026-12-27T08:31:37.852Z",
         "generated_by": "zoto-create-evals",
         "primitive_analysis": {
           "source_hash": "138f146e76066b84027593919d059cae73ad14105ea4b99756ead3ece768ef0e",
-          "analysed_at": "2026-05-17T13:36:46.632Z",
+          "analysed_at": "2026-12-27T08:31:37.852Z",
           "analyser_version": "2026.05.03-1",
           "summary": "The skill turns a ready engineering spec under the configured specs directory into phased subagent execution with status-pair heartbeats, a watching spec-aggregator, mandatory zoto-spec-judge verification per subtask, strict non-interference and fix routing, final gates including spec-onstop-check, and a dated execution report before index completion."
         }
@@ -290,11 +287,11 @@
       "_meta": {
         "generated": true,
         "source_hash": "138f146e76066b84027593919d059cae73ad14105ea4b99756ead3ece768ef0e",
-        "last_updated": "2026-05-17T13:36:46.632Z",
+        "last_updated": "2026-12-27T08:31:37.852Z",
         "generated_by": "zoto-create-evals",
         "primitive_analysis": {
           "source_hash": "138f146e76066b84027593919d059cae73ad14105ea4b99756ead3ece768ef0e",
-          "analysed_at": "2026-05-17T13:36:46.632Z",
+          "analysed_at": "2026-12-27T08:31:37.852Z",
           "analyser_version": "2026.05.03-1",
           "summary": "The skill turns a ready engineering spec under the configured specs directory into phased subagent execution with status-pair heartbeats, a watching spec-aggregator, mandatory zoto-spec-judge verification per subtask, strict non-interference and fix routing, final gates including spec-onstop-check, and a dated execution report before index completion."
         }
@@ -314,11 +311,11 @@
       "_meta": {
         "generated": true,
         "source_hash": "138f146e76066b84027593919d059cae73ad14105ea4b99756ead3ece768ef0e",
-        "last_updated": "2026-05-17T13:36:46.632Z",
+        "last_updated": "2026-12-27T08:31:37.852Z",
         "generated_by": "zoto-create-evals",
         "primitive_analysis": {
           "source_hash": "138f146e76066b84027593919d059cae73ad14105ea4b99756ead3ece768ef0e",
-          "analysed_at": "2026-05-17T13:36:46.632Z",
+          "analysed_at": "2026-12-27T08:31:37.852Z",
           "analyser_version": "2026.05.03-1",
           "summary": "The skill turns a ready engineering spec under the configured specs directory into phased subagent execution with status-pair heartbeats, a watching spec-aggregator, mandatory zoto-spec-judge verification per subtask, strict non-interference and fix routing, final gates including spec-onstop-check, and a dated execution report before index completion."
         }
