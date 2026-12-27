@@ -1,7 +1,7 @@
 {
   "$comment": "How sync-upstream.mjs turns a zotoio/D20 git commit into this marketplace plugin. Every content change made to upstream files is listed here.",
   "repo": "zotoio/D20",
-  "defaultRef": "ba173fa0c33e132df7382851cfd3269fbbb776c0",
+  "defaultRef": "2409a08d05485460380e2f6936e24611a8c399d9",
   "layout": [
     {
       "from": "hooks/",
@@ -20,6 +20,10 @@
       "to": "hooks.json"
     },
     {
+      "from": "mcp.json",
+      "to": "mcp.json"
+    },
+    {
       "from": "skills/",
       "to": "skills/",
       "preserveNested": ["evals"]
@@ -30,7 +34,11 @@
       "merge": true,
       "preserve": [
         "sync-upstream.mjs",
-        "upstream-map.json"
+        "upstream-map.json",
+        "apply-d20-release-pin.mjs",
+        "generate-site-docs.mjs",
+        "ensure-skill-wrappers.mjs",
+        "site"
       ]
     },
     {
@@ -48,6 +56,18 @@
     {
       "from": "AGENTS.md",
       "to": "AGENTS.md"
+    },
+    {
+      "from": ".crux/",
+      "to": ".crux/"
+    },
+    {
+      "from": "memories/",
+      "to": "memories/"
+    },
+    {
+      "from": "CRUX.md",
+      "to": "CRUX.md"
     },
     {
       "from": "SECURITY-REVIEW.md",

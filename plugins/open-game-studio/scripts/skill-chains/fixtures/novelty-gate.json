@@ -1,0 +1,27 @@
+{
+  "model": "jev-1.13.0",
+  "answers": {
+    "clone_risk": {
+      "type": "noul",
+      "noul": 0.18,
+      "confidence": 0.86
+    },
+    "novelty_path": {
+      "type": "choice",
+      "choice": "novel_variant",
+      "probabilities": {
+        "novel_variant": 0.58,
+        "complete_break": 0.27,
+        "hostile_homage": 0.15
+      },
+      "confidence": 0.79
+    },
+    "break_strength": {
+      "type": "score",
+      "score": 2.4,
+      "probabilities": { "0": 0.04, "1": 0.14, "2": 0.52, "3": 0.3 },
+      "confidence": 0.8
+    }
+  },
+  "usage": { "input_tokens": 280, "output_tokens": 28 }
+}

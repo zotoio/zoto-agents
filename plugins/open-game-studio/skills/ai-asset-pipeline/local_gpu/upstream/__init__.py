@@ -1,0 +1,1 @@
+"""Pinned upstream command builders (verified interfaces)."""

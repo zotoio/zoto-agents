@@ -1,0 +1,58 @@
+{
+  "review_date": "2026-12-27",
+  "note": "global_pins apply to every tool at finalize. Per-tool keys override globals. Do not put transformers/opencv/gradio in global_pins — each tool has incompatible upstream ranges.",
+  "global_pins": {
+    "urllib3": "2.8.1",
+    "filelock": "4.7.0",
+    "huggingface-hub": "2.8.0",
+    "python-multipart": "0.0.37",
+    "setuptools": "84.1.0",
+    "pillow": "13.0.0"
+  },
+  "per_tool": {
+    "trellis2": {
+      "gradio": "6.33.1",
+      "opencv-python-headless": "4.10.0.84",
+      "transformers": "5.27.1"
+    },
+    "comfyui": {
+      "transformers": "5.27.1"
+    },
+    "skintokens": {
+      "numpy": "1.26.4",
+      "opencv-python-headless": "4.10.0.84",
+      "gradio": "6.33.1"
+    },
+    "kimodo": {
+      "transformers": "5.27.1"
+    },
+    "qwen3_tts": {
+      "transformers": "5.27.1"
+    },
+    "stable_audio_3": {
+      "transformers": "5.27.1"
+    },
+    "hunyuan3d_21": {
+      "transformers": "5.27.1",
+      "gradio": "6.33.1",
+      "fastapi": "0.168.5",
+      "starlette": "1.11.2",
+      "uvicorn": "0.34.3",
+      "opencv-python": "4.10.0.84"
+    },
+    "ace_step": {
+      "transformers": "5.27.1",
+      "gradio": "6.33.1",
+      "python-multipart": "0.0.37"
+    }
+  },
+  "bundled_scan": {
+    "mesh2motion": {
+      "ecosystem": "npm",
+      "repo": "https://github.com/Mesh2Motion/mesh2motion-app.git",
+      "commit": "342da14956893dab0d2a4687588c2ce09f423e01",
+      "root_package": "package.json",
+      "note": "Browser rigging app (CC0 motion); not installed by local_gpu. Scan documents vite dev-server pin."
+    }
+  }
+}

@@ -2,6 +2,8 @@
 
 Use this reference during the one-round brief to ask sharper questions and supply proven first-minute defaults without showing raw internal labels as a menu. Always let the user's explicit words and **Avoid** removals override defaults.
 
+**Novelty first:** these rows are scaffolding (camera, verb, feel staples) — not a recipe to ship another stock clone. After matching a genre, read `novelty-and-tropes.md` and commit to a **novel variant**, **complete break**, or **hostile homage**. Saturated clusters (survivors XP-gem clocks, soulslike parry stacks, cozy craft loops, franchise reskins) require an explicit break in the brief before grey-box spend.
+
 ## Core Genre Patterns
 
 | Genre | Typical Camera | Core Verb & First-Minute Loop | Signature Feel & Staples | First-Slice Enemy / Hazard Floor |
@@ -47,3 +49,4 @@ When combining two genres (e.g., *roguelite + tower defense*, *stealth + platfor
 - Failure happens without a readable telegraph or explanation.
 - Rewards change only a counter instead of feel, capability, or strategy.
 - Restart takes more than one click or one keypress.
+- The pitch is a named-IP reskin, "X but with Y skin," or an unaltered trope sandwich (escalate via novelty gate / qualitative review).

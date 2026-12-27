@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "notes": "prototype/web defaults (~30k tris) are for fast iteration; uhd_production raises desktop ceilings and emits LODs for web/mobile demos.",
+  "presets": {
+    "prototype": {
+      "character_max_tris": 30000,
+      "prop_max_tris": 12000,
+      "texture_max_px": 1024,
+      "generate_lods": false,
+      "postprocess": "light"
+    },
+    "standard": {
+      "character_max_tris": 60000,
+      "prop_max_tris": 24000,
+      "texture_max_px": 1024,
+      "generate_lods": true,
+      "lod_ratios": [1.0, 0.5],
+      "postprocess": "normal"
+    },
+    "uhd_production": {
+      "character_max_tris": 180000,
+      "prop_max_tris": 80000,
+      "texture_max_px": 2048,
+      "generate_lods": true,
+      "lod_ratios": [1.0, 0.45, 0.2],
+      "postprocess": "full"
+    }
+  },
+  "platform_caps": {
+    "web": { "character_max_tris": 30000, "texture_max_px": 1024, "lod_index": 2 },
+    "mobile": { "character_max_tris": 25000, "texture_max_px": 1024, "lod_index": 2 },
+    "desktop_uhd": { "character_max_tris": null, "texture_max_px": null, "lod_index": 0 }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-game-studio.dev/schemas/production-handoff.json",
+  "title": "Design-to-production handoff (AI scaffold → deterministic UHD tools)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "phase", "approved_design", "quality", "asset_requests"],
+  "properties": {
+    "version": { "const": 1 },
+    "phase": { "const": "production_handoff" },
+    "approved_design": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["brief_path", "approved_at"],
+      "properties": {
+        "brief_path": { "type": "string" },
+        "progress_path": { "type": "string" },
+        "approved_at": { "type": "string", "format": "date-time" },
+        "notes": { "type": "string" }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["preset", "platforms"],
+      "properties": {
+        "preset": {
+          "type": "string",
+          "enum": ["prototype", "standard", "uhd_production"]
+        },
+        "platforms": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "enum": ["web", "mobile", "desktop_uhd"] }
+        },
+        "seed": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "output_dir": { "type": "string" },
+    "asset_requests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$" },
+          "kind": {
+            "type": "string",
+            "enum": ["character", "prop", "texture", "concept", "voice", "sfx", "music"]
+          },
+          "existing": { "type": "object" },
+          "prompts": { "type": "object" },
+          "style_ref": { "type": "string" },
+          "scale_meters": { "type": "number" },
+          "stages": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

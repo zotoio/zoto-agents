@@ -273,6 +273,51 @@ function validateSkills() {
   console.log(`Validated ${dirs.length} skills under skills/.`);
 }
 
+function validateMcpJson() {
+  const mcpPath = path.join(ROOT, "mcp.json");
+  if (!existsSync(mcpPath) || !lstatSync(mcpPath).isFile()) {
+    fail("Missing root mcp.json (Agent Plugins v1.1.0 §6 — client MCP discovery)");
+    return;
+  }
+  let doc;
+  try {
+    doc = JSON.parse(readFileSync(mcpPath, "utf8"));
+  } catch (err) {
+    fail(`mcp.json is not valid JSON: ${err.message}`);
+    return;
+  }
+  if (doc.$schema !== "https://agent-plugins.org/schemas/1.1.0/mcp.schema.json") {
+    fail(`mcp.json $schema must be Agent Plugins 1.1.0 MCP schema URI`);
+  }
+  const servers = doc.mcpServers;
+  if (!servers || typeof servers !== "object" || !Object.keys(servers).length) {
+    fail("mcp.json must define at least one mcpServers entry");
+    return;
+  }
+  for (const [name, srv] of Object.entries(servers)) {
+    if (srv.type !== "stdio") {
+      fail(`mcpServers.${name}.type must be stdio`);
+    }
+    if (!srv.command) {
+      fail(`mcpServers.${name} missing command`);
+    }
+    const args = srv.args || [];
+    const joined = args.join(" ");
+    if (!joined.includes("${PLUGIN_ROOT}")) {
+      fail(`mcpServers.${name} args must use ${"${PLUGIN_ROOT}"} for plugin-relative paths`);
+    }
+    if (srv.env && (Object.prototype.hasOwnProperty.call(srv.env, "PLUGIN_ROOT") || Object.prototype.hasOwnProperty.call(srv.env, "PLUGIN_DATA"))) {
+      fail(`mcpServers.${name}.env must not define PLUGIN_ROOT or PLUGIN_DATA keys`);
+    }
+    if (srv.env && Object.prototype.hasOwnProperty.call(srv.env, "OGS_LOCAL_GPU_ROOT")) {
+      fail(
+        `mcpServers.${name}.env must not set OGS_LOCAL_GPU_ROOT — use the shared default ~/.local/share/ogs-local-gpu so MCP matches the manual installer`,
+      );
+    }
+  }
+  console.log("Validated root mcp.json for MCP discovery.");
+}
+
 function markdownUnder(dir) {
   return readdirSync(dir, { recursive: true, withFileTypes: true })
     .filter((e) => e.isFile() && e.name.endsWith(".md"))
@@ -318,7 +363,11 @@ function validateCatalog() {
     for (const v of new Set(values.filter((x, i) => values.indexOf(x) !== i))) fail(`library-catalog.json repeats ${key} ${v}`);
   }
   for (const lib of libraries) {
-    if (!notices.includes(`\`${lib.repo}\``) || !notices.includes(lib.commit)) fail(`THIRD_PARTY_NOTICES.md is missing ${lib.repo} at ${lib.commit}`);
+    // Require backtick-wrapped commit tokens so a longer optional-install SHA
+    // (e.g. `e1c219c99b4b`) cannot satisfy a short catalog pin (`e1c219c9`).
+    if (!notices.includes(`\`${lib.repo}\``) || !notices.includes(`\`${lib.commit}\``)) {
+      fail(`THIRD_PARTY_NOTICES.md is missing ${lib.repo} at ${lib.commit}`);
+    }
     if (!review.includes(lib.repo) || !review.includes(lib.commit)) fail(`SECURITY-REVIEW.md is missing ${lib.repo} at ${lib.commit}`);
     if (lib.kind === "model" && !lib.license.weights) fail(`library-catalog.json ${lib.id} is a model without a weights licence`);
     if (lib.commercial.status === "check" && !lib.commercial.note) fail(`library-catalog.json ${lib.id} needs a commercial note`);
@@ -345,13 +394,44 @@ function validateCatalog() {
   console.log(`Validated ${libraries.length} catalog entries against the schema, notices, security review and skills.`);
 }
 
+function validateSecurityHygiene() {
+  const HIDDEN_UNICODE_RE = /[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\u00ad\ufeff\u{E0000}-\u{E007F}]/u;
+  const LIVE_SECRET_RE = /\b(hf_[A-Za-z0-9]{20,}|sk-(?:proj-|ant-[A-Za-z0-9]+-)?[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16})\b/;
+  const TEXT_EXT = new Set([".md", ".mdc", ".mjs", ".cjs", ".js", ".ts", ".tsx", ".py", ".sh", ".bash", ".json", ".yml", ".yaml", ".txt", ".toml", ".html"]);
+
+  function walk(dir) {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === ".git" || entry.name === "node_modules" || entry.name === "__pycache__" || entry.name === ".venv") continue;
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+        continue;
+      }
+      if (!entry.isFile()) continue;
+      const ext = path.extname(entry.name).toLowerCase();
+      if (!TEXT_EXT.has(ext) && !["hooks.json", "AGENTS.md", "mcp.json"].includes(entry.name)) continue;
+      const rel = path.relative(ROOT, full);
+      const raw = readFileSync(full, "utf8");
+      if (HIDDEN_UNICODE_RE.test(raw)) fail(`${rel} contains hidden/bidi Unicode characters`);
+      if (LIVE_SECRET_RE.test(raw) && !rel.startsWith(`scripts${path.sep}tests`) && rel !== path.join("scripts", "test-hooks.mjs")) {
+        fail(`${rel} contains an embedded credential-like token`);
+      }
+    }
+  }
+
+  walk(ROOT);
+  console.log("Validated repo-wide hidden Unicode and embedded credential hygiene.");
+}
+
 checkContainment(ROOT);
 validateManifest();
+validateMcpJson();
 validateRootAssets();
 validateHooks();
 validateSkills();
 validateCrossSkillPaths();
 validateCatalog();
+validateSecurityHygiene();
 
 for (const w of warnings) console.warn(`WARN  ${w}`);
 for (const e of errors) console.error(`FAIL  ${e}`);

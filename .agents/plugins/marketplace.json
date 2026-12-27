@@ -79,8 +79,10 @@
     {
       "name": "open-game-studio",
       "source": {
-        "source": "local",
-        "path": "./plugins/open-game-studio"
+        "source": "url",
+        "url": "https://github.com/zotoio/D20.git",
+        "ref": "v1.2.0",
+        "sha": "2409a08d05485460380e2f6936e24611a8c399d9"
       },
       "policy": {
         "installation": "AVAILABLE",

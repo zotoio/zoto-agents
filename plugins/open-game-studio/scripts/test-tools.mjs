@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -266,12 +266,21 @@ test("validator catches a repository whose catalog, documents and skills disagre
     assert.ok(text.includes(from), `${file} no longer contains ${from}`);
     writeFileSync(target, text.replaceAll(from, to));
   };
+  const currentVersion = json(path.join(ROOT, "plugin.json")).version;
+  const mismatchedVersion = currentVersion === "9.9.9" ? "9.9.8" : "9.9.9";
+  const setPluginVersion = (version) => (dir) => {
+    const target = path.join(dir, "plugin.json");
+    const doc = json(target);
+    assert.notEqual(doc.version, version, `plugin.json already has version ${version}`);
+    doc.version = version;
+    writeFileSync(target, `${JSON.stringify(doc, null, 2)}\n`);
+  };
   const cases = [
     [() => {}, null],
     [edit("THIRD_PARTY_NOTICES.md", "`e1c219c9`", "`00000000`"), /THIRD_PARTY_NOTICES\.md is missing nv-tlabs\/kimodo/],
     [edit("SECURITY-REVIEW.md", "VAST-AI-Research/UniRig", "removed"), /SECURITY-REVIEW\.md is missing VAST-AI-Research\/UniRig/],
     [edit("README.md", "`gesture-controls`", "`removed`"), /README\.md does not list skill gesture-controls/],
-    [edit("plugin.json", '"version": "1.1.0"', '"version": "9.9.9"'), /expected 9\.9\.9/],
+    [setPluginVersion(mismatchedVersion), new RegExp(`expected ${mismatchedVersion.replaceAll(".", "\\.")}`)],
     [edit("skills/game-director/references/library-catalog.json", '"commit": "ed60f22a"', '"commit": "latest"'), /must match/],
     [edit("skills/game-director/SKILL.md", "inspect_canvas.mjs", "missing_file.mjs"), /missing_file\.mjs/],
   ];
@@ -288,4 +297,106 @@ test("validator catches a repository whose catalog, documents and skills disagre
       }
     });
   }
+});
+
+test("release --apply commits version and changelog edits before pinning marketplace and tagging", () => {
+  const gitIn = (cwd, ...args) => {
+    const res = spawnSync("git", args, { cwd, encoding: "utf8" });
+    assert.equal(res.status, 0, `git ${args.join(" ")} failed: ${res.stderr || res.stdout}`);
+    return (res.stdout || "").trim();
+  };
+
+  withTempDir((dir) => {
+    const repo = path.join(dir, "repo");
+    const zoto = path.join(dir, "zoto-agents");
+    const pluginDir = path.join(zoto, "plugins", "open-game-studio");
+    cpSync(ROOT, repo, {
+      recursive: true,
+      filter: (from) => ![".git", "node_modules", "artifacts"].includes(path.basename(from)),
+    });
+
+    gitIn(repo, "init");
+    gitIn(repo, "config", "user.name", "Test Bot");
+    gitIn(repo, "config", "user.email", "test@example.com");
+    gitIn(repo, "add", "-A");
+    gitIn(repo, "commit", "-m", "init");
+    const initialHead = gitIn(repo, "rev-parse", "HEAD").toLowerCase();
+
+    mkdirSync(path.join(zoto, ".cursor-plugin"), { recursive: true });
+    mkdirSync(path.join(zoto, "scripts"), { recursive: true });
+    mkdirSync(path.join(pluginDir, "scripts"), { recursive: true });
+    writeFileSync(path.join(zoto, ".cursor-plugin", "marketplace.json"), "{}\n");
+    writeFileSync(
+      path.join(pluginDir, "package.json"),
+      `${JSON.stringify({ name: "ogs-marketplace-stub", version: "1.0.0", scripts: { test: 'node -e ""' } }, null, 2)}\n`,
+    );
+    writeFileSync(path.join(pluginDir, "plugin.json"), `${JSON.stringify({ version: "1.0.0" }, null, 2)}\n`);
+    const syncRefLog = path.join(zoto, "sync-ref.txt");
+    writeFileSync(
+      path.join(pluginDir, "scripts", "sync-upstream.mjs"),
+      `import { writeFileSync } from "node:fs";\nconst idx = process.argv.indexOf("--ref");\nwriteFileSync(${JSON.stringify(syncRefLog)}, idx === -1 ? "" : process.argv[idx + 1]);\n`,
+    );
+    for (const stub of ["apply-d20-release-pin.mjs", "generate-site-docs.mjs", "ensure-skill-wrappers.mjs"]) {
+      writeFileSync(path.join(pluginDir, "scripts", stub), "");
+    }
+    writeFileSync(path.join(zoto, "scripts", "validate-template.mjs"), "");
+
+    const current = json(path.join(repo, "plugin.json")).version;
+    const [maj, min, pat] = current.split(".").map(Number);
+    const nextVersion = `${maj}.${min}.${pat + 1}`;
+    const tag = `v${nextVersion}`;
+
+    const applyRes = spawnSync(
+      process.execPath,
+      [
+        path.join(repo, "scripts/release.mjs"),
+        "--version",
+        nextVersion,
+        "--apply",
+        "--skip-tests",
+        "--notes",
+        "- Patch release test",
+        "--zoto-agents-dir",
+        zoto,
+      ],
+      { cwd: repo, encoding: "utf8" },
+    );
+    assert.equal(applyRes.status, 0, applyRes.stdout + applyRes.stderr);
+
+    assert.equal(gitIn(repo, "status", "--porcelain"), "");
+    const releaseHead = gitIn(repo, "rev-parse", "HEAD").toLowerCase();
+    assert.notEqual(releaseHead, initialHead);
+    assert.equal(gitIn(repo, "rev-parse", `${tag}^{commit}`).toLowerCase(), releaseHead);
+    assert.equal(JSON.parse(gitIn(repo, "show", `${tag}:plugin.json`)).version, nextVersion);
+    assert.match(gitIn(repo, "show", `${tag}:CHANGELOG.md`), new RegExp(`^## ${nextVersion.replaceAll(".", "\\.")}$`, "m"));
+
+    const pin = json(path.join(pluginDir, "d20-release-pin.json"));
+    assert.equal(pin.version, nextVersion);
+    assert.equal(pin.tag, tag);
+    assert.equal(pin.commit, releaseHead);
+    assert.equal(pin.claude.sha, releaseHead);
+    assert.equal(pin.codex.sha, releaseHead);
+    assert.equal(readFileSync(syncRefLog, "utf8"), releaseHead);
+
+    // Re-running --apply on the already-tagged release commit is idempotent (supports follow-up --apply --push).
+    const rerunRes = spawnSync(
+      process.execPath,
+      [path.join(repo, "scripts/release.mjs"), "--version", nextVersion, "--apply", "--skip-tests", "--zoto-agents-dir", zoto],
+      { cwd: repo, encoding: "utf8" },
+    );
+    assert.equal(rerunRes.status, 0, rerunRes.stdout + rerunRes.stderr);
+    assert.equal(gitIn(repo, "rev-parse", "HEAD").toLowerCase(), releaseHead);
+
+    // Moving HEAD past the existing tag causes --apply for the same version to fail instead of reusing a stale tag.
+    writeFileSync(path.join(repo, "README.md"), `${readFileSync(path.join(repo, "README.md"), "utf8")}\n`);
+    gitIn(repo, "add", "README.md");
+    gitIn(repo, "commit", "-m", "post-tag commit");
+    const staleRes = spawnSync(
+      process.execPath,
+      [path.join(repo, "scripts/release.mjs"), "--version", nextVersion, "--apply", "--skip-tests"],
+      { cwd: repo, encoding: "utf8" },
+    );
+    assert.notEqual(staleRes.status, 0);
+    assert.match(staleRes.stderr, /already exists/);
+  });
 });

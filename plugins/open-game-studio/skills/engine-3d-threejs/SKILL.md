@@ -4,7 +4,7 @@ description: Build 3D browser games and interactive worlds with Three.js (0.188+
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.1.0"
+  version: "1.2.0"
   repos: mrdoob/three.js, dgreenheck/ez-tree, majidmanzarpour/threejs-game-skills
 ---
 
