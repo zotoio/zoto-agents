@@ -300,9 +300,6 @@ test("validator catches a repository whose catalog, documents and skills disagre
 });
 
 test("release --apply commits version and changelog edits before pinning marketplace and tagging", () => {
-  if (!existsSync(path.join(ROOT, "scripts/release.mjs"))) {
-    return;
-  }
   const gitIn = (cwd, ...args) => {
     const res = spawnSync("git", args, { cwd, encoding: "utf8" });
     assert.equal(res.status, 0, `git ${args.join(" ")} failed: ${res.stderr || res.stdout}`);

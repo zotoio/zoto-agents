@@ -50,7 +50,11 @@
     "blender",
     "procedural-generation",
     "mediapipe",
-    "postprocessing"
+    "postprocessing",
+    "jev",
+    "typesafe",
+    "skill-chains",
+    "design-graph"
   ],
   "extensions": {
     "com.openai": {

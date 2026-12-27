@@ -8,12 +8,13 @@
     "release": "node scripts/release.mjs",
     "scan-secrets": "node scripts/scan-secrets.mjs",
     "validate": "node scripts/validate-plugin.mjs",
+    "scan:agent-surface": "python3 scripts/scan_agent_surface.py",
     "test:hooks": "node --test scripts/test-hooks.mjs",
     "test:scripts": "python3 -m unittest discover -s scripts/tests -p 'test_*.py' && node --test scripts/test-tools.mjs",
     "test:skill-chains": "node --test scripts/test-skill-chains.mjs",
     "test:local-gpu": "python3 -m unittest scripts/tests/test_local_gpu_handoff_mcp.py",
     "test:upstream": "python3 -m unittest scripts/tests/test_upstream_interfaces.py",
-    "test": "pnpm run validate && pnpm run test:hooks && pnpm run test:scripts && pnpm run test:skill-chains",
+    "test": "pnpm run validate && pnpm run scan:agent-surface && pnpm run test:hooks && pnpm run test:scripts && pnpm run test:skill-chains",
     "test:inception": "node --test scripts/test-d20-inception.mjs"
   },
   "engines": {

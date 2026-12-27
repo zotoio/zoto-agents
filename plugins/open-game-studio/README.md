@@ -19,13 +19,13 @@ Maintainers with read access to `zotoio/D20` can refresh this package:
 
 ```bash
 # From a local checkout of D20 at the desired commit:
-pnpm -C plugins/open-game-studio sync-upstream -- --dir /path/to/D20 --ref <sha>
+pnpm -C plugins/open-game-studio sync-upstream --dir /path/to/D20 --ref <sha>
 
-# Or clone by ref (requires git credentials for the private repo):
-pnpm -C plugins/open-game-studio sync-upstream -- --ref <sha>
+# Or clone by ref from public zotoio/D20:
+pnpm -C plugins/open-game-studio sync-upstream --ref <sha>
 
 # Idempotency gate (exit 0 when already in sync):
-pnpm -C plugins/open-game-studio check-upstream -- --dir /path/to/D20 --ref <sha>
+pnpm -C plugins/open-game-studio check-upstream --dir /path/to/D20 --ref <sha>
 ```
 
 The sync copies distributable skills, hooks, scripts, assets, and notices; marketplace-owned files (`plugin.json`, Cursor/Claude manifests, `/z-*` commands, Cursor hook adapters, sync tooling) are preserved. Source commit is recorded in `upstream.json`.
@@ -167,9 +167,13 @@ pnpm test
 ```
 
 This runs:
-- `pnpm run validate` — validates `plugin.json`, `hooks.json`, `assets/`, path containment, all 16 `skills/*/SKILL.md` frontmatter and local links, all 44 catalog entries against their schema, notices, security review and skills, and verifies zero Claude-only lock-in or hidden Unicode characters.
+- `pnpm run validate` — validates `plugin.json`, `hooks.json`, `assets/`, path containment, all 19 `skills/*/SKILL.md` frontmatter and local links, all 44 catalog entries against their schema, notices, security review and skills, and verifies zero Claude-only lock-in or hidden Unicode/embedded credential issues.
+- `pnpm run scan:agent-surface` — scans for prompt injection, env-var dumps, access-token reads, and embedded secrets.
 - `pnpm run test:hooks` — tests all 3 portable hooks (`SessionStart`, `PreToolUse`, `PostToolUse`) against Agent Plugins v1.1.0 event inputs and outputs.
-- `pnpm run test:scripts` — unit-tests the bundled Python and Node scripts: assets, music, evidence, credentials, hardware, library checks, level solver, bots, scaffold and playtest options.
+- `pnpm run test:scripts` — unit-tests the bundled Python and Node scripts: assets, music, evidence, credentials, hardware, library checks, local-GPU security and installer checks, level solver, bots, scaffold and playtest options.
+- `pnpm run test:skill-chains` — tests the fixture-first skill-chain runtime, model router, Jev headers, and 1024-node design graph.
+- `pnpm run test:inception` — tests the `d20-inception` template, spec-system bootstrap, and handoff binding.
+- `pnpm run test:sync` — tests `sync-upstream.mjs` metadata, preservation rules, dotenv exclusion, and idempotency.
 
 ---
 

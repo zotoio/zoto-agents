@@ -16,7 +16,7 @@ SKILL = ROOT / "skills/ai-asset-pipeline"
 sys.path.insert(0, str(SKILL))
 
 from local_gpu.install import core  # noqa: E402
-from local_gpu.install.hf_auth import augment_hf_env, resolve_hf_token_path  # noqa: E402
+from local_gpu.install.hf_auth import augment_hf_env, inference_env, resolve_hf_token_path  # noqa: E402
 from local_gpu.studio import blender_argv  # noqa: E402
 from local_gpu.upstream.stable_audio_util import stable_audio_sample_rate  # noqa: E402
 from local_gpu.upstream.trellis2_runtime import (  # noqa: E402
@@ -70,16 +70,24 @@ class HfAuthTests(unittest.TestCase):
         ):
             self.assertIsNone(resolve_hf_token_path())
 
+    def test_inference_env_does_not_inherit_hf_token(self) -> None:
+        with mock.patch.dict(os.environ, {"HF_TOKEN": "must-not-leak", "PATH": "/usr/bin"}, clear=False):
+            env = inference_env({"OGS_LOCAL_GPU_ROOT": "/tmp/ogs"})
+        self.assertNotIn("HF_TOKEN", env)
+        self.assertNotIn("HF_TOKEN_PATH", env)
+
 
 class FlashAttnWheelTests(unittest.TestCase):
     def test_cu124_maps_to_cu12_release_wheel(self) -> None:
-        urls = core.flash_attn_release_wheel_urls("2.7.3", "2.6", "cu124", "cp310")
-        self.assertTrue(any("+cu12torch2.6" in u for u in urls))
-        self.assertTrue(any("+cu124torch2.6" in u for u in urls))
+        urls = core.flash_attn_release_wheel_urls("2.8.3.post2", "2.8", "cu126", "cp310")
+        self.assertTrue(any("2.8.3.post2" in u and "+cu12torch2.8" in u for u in urls))
+        legacy = core.flash_attn_release_wheel_urls("2.8.3.post2", "2.6", "cu124", "cp310")
+        self.assertTrue(any("+cu12torch2.6" in u for u in legacy))
+        self.assertTrue(any("+cu124torch2.6" in u for u in legacy))
 
     def test_skintokens_wheel_version_uses_same_cuda_tags(self) -> None:
-        urls = core.flash_attn_release_wheel_urls("2.7.4.post1", "2.7", "cu128", "cp311")
-        self.assertTrue(any("2.7.4.post1" in u and "+cu12torch2.7" in u for u in urls))
+        urls = core.flash_attn_release_wheel_urls("2.8.3.post2", "2.8", "cu128", "cp311")
+        self.assertTrue(any("2.8.3.post2" in u and "+cu12torch2.8" in u for u in urls))
 
 
 class BlenderStudioTests(unittest.TestCase):

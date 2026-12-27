@@ -41,6 +41,17 @@ class UpstreamCommandContractTests(unittest.TestCase):
         self.assertIn("nvdiffrast", pins["nvidia_deps"])
         self.assertIn("commit", pins["nvidia_deps"]["nvdiffrast"])
 
+    def test_pins_include_pytorch_stacks(self):
+        pins = json.loads((SKILL / "references/upstream-pins.json").read_text(encoding="utf-8"))
+        trellis = pins["trellis2_python_stack"]
+        self.assertEqual(trellis["torch"], "2.14.1")
+        self.assertEqual(trellis["flash_attn"], "2.8.3.post2")
+        self.assertEqual(trellis["transformers"], "5.27.1")
+        self.assertIn("pytorch_index", trellis)
+        comfy = pins["comfyui_python_stack"]
+        self.assertEqual(comfy["torch"], "2.16.0")
+        self.assertNotEqual(comfy["torch"], "2.8.0")
+
     def test_repo_commits_are_full_shas(self):
         pins = json.loads((SKILL / "references/upstream-pins.json").read_text(encoding="utf-8"))
         for tool, meta in (pins.get("repos") or {}).items():

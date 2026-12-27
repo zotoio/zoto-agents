@@ -11,6 +11,8 @@ import time
 from pathlib import Path
 from typing import Sequence
 
+from .install.hf_auth import strip_secret_env
+
 
 def find_blender(explicit: str | None) -> str | None:
     if explicit and Path(explicit).is_file():
@@ -40,6 +42,7 @@ def blender_env_for_studio(
     base: dict[str, str] | None = None, *, user_scripts_dir: Path | None = None
 ) -> dict[str, str]:
     env = os.environ.copy() if base is None else dict(base)
+    env = strip_secret_env(env, keep_hf_auth=False)
     if user_scripts_dir is not None:
         env["BLENDER_USER_SCRIPTS"] = str(user_scripts_dir)
     return env
