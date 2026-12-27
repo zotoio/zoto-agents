@@ -1,18 +1,39 @@
 // _meta.generated: true
-// Unified Vitest config: LLM JSON evals for commands/agents/hooks (skill evals.json → pytest).
-import { dirname, resolve } from "node:path";
+/**
+ * Vitest configuration for the zoto-eval-system static backend.
+ *
+ * Stamped at `<host-repo>/evals/vitest.config.ts` by
+ * `plugins/zoto-eval-system/scripts/eval-stamp.ts#stampVitestPerPrimitive` (subtask 07) when
+ * `static.framework === "vitest"`.
+ *
+ * Wires:
+ *   - the bundled custom reporter at `<host-repo>/evals/reporters/zoto-eval-reporter.ts`
+ *     which writes the per-run `evals/_runs/<ts>/static.yml` document
+ *     validated against `templates/schema/result.schema.json` (subtask 01).
+ *   - `<host-repo>/evals/setup.ts` for `dotenv/config` + per-case sandbox
+ *     preparation.
+ *
+ * Path-resolution note: `root` is pinned to the directory containing this
+ * config so `include` / `setupFiles` / `reporters` are unambiguous regardless
+ * of which working directory the user invokes vitest from. The reporter's
+ * default output path (`evals/_runs/<ts>/static.yml`) stays relative to
+ * `process.cwd()` (the host repo root), which is where pnpm scripts run.
+ *
+ * Switching the static framework is a destructive operation: re-running
+ * `/z-eval-configure` invokes the cleanup engine (subtask 03) which
+ * removes vitest assets when the user picks jest, and vice versa.
+ */
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { defineConfig } from "vitest/config";
 
-import { evalEngineRoot, repoRoot } from "./_zoto/plugin-root.js";
-import { evalJsonLoader } from "./llm/_shared/vitest-json-loader.js";
+import { evalEngineRoot } from "./_zoto/plugin-root.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
-  root: repoRoot,
-  plugins: [evalJsonLoader()],
+  root: __dirname,
   resolve: {
     alias: {
       "#eval-engine": evalEngineRoot,
@@ -20,40 +41,22 @@ export default defineConfig({
   },
   test: {
     globals: false,
-    include: [
-      ".cursor/commands/evals/*.json",
-      ".cursor/agents/evals/*.json",
-      ".cursor/hooks/evals/*.json",
-      "plugins/*/commands/evals/*.json",
-      "plugins/*/agents/evals/*.json",
-      "plugins/*/hooks/evals/*.json",
-      "evals/smoke-static-eval.test.ts",
-      "evals/scenarios/*.test.ts",
-    ],
+    include: ["**/*.test.ts"],
     exclude: [
       "**/node_modules/**",
       "**/fixtures/**",
-      "**/__fixtures__/**",
       "**/_runs/**",
-      "**/.zoto/**",
-      "**/cache/**",
-      "**/skills/**/evals/evals.json",
-      "**/evals/llm/_shared/**",
       "**/evals/scenarios/_*",
       "**/_llm/**",
     ],
-    setupFiles: [
-      resolve(__dirname, "_zoto/stamp-trust-setup.ts"),
-      resolve(__dirname, "setup.ts"),
-      resolve(__dirname, "llm/_shared/setup.ts"),
-    ],
+    setupFiles: ["./setup.ts"],
     reporters: [
       "default",
-      [resolve(__dirname, "reporters/zoto-eval-reporter.ts"), {}],
-      [resolve(__dirname, "llm/_shared/zoto-llm-reporter.ts"), {}],
+      ["./reporters/zoto-eval-reporter.ts", {}],
     ],
-    testTimeout: 300_000,
-    hookTimeout: 300_000,
-    pool: "forks",
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
+    /* Static evals are I/O bound + read-only; threads pool keeps wall time low. */
+    pool: "threads",
   },
 });
