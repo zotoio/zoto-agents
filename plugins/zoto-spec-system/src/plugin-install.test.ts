@@ -3,7 +3,11 @@ import { join } from "node:path";
 import { homedir } from "node:os";
 import { afterEach, describe, expect, it } from "vitest";
 import { existsSync, rmSync } from "node:fs";
-import { installSpecPlugin, readJsonFile } from "./plugin-install.js";
+import {
+  assertTarballEntryPathsSafe,
+  installSpecPlugin,
+  readJsonFile,
+} from "./plugin-install.js";
 import { detectAgentHost } from "./plugin-hosts.js";
 
 const source = join(import.meta.dirname, "..");
@@ -18,6 +22,14 @@ describe("spec plugin install", () => {
     });
     expect(result.action).toBe("none");
     expect(result.probe.status).toBe("ok");
+  });
+
+  it("rejects tarball listings with path traversal", () => {
+    expect(() => assertTarballEntryPathsSafe(["safe/pkg/file.txt"])).not.toThrow();
+    expect(() => assertTarballEntryPathsSafe(["evil/../../../etc/passwd"])).toThrow(
+      /path traversal/i,
+    );
+    expect(() => assertTarballEntryPathsSafe(["/etc/passwd"])).toThrow(/absolute path/i);
   });
 
   it("readJsonFile reports parse errors instead of empty object", () => {
