@@ -50,11 +50,15 @@ Use this skill when a spec exists under `{specsDir}/` with status **Ready for Re
 
 ### Inception template execution guidance
 
-When an inception handoff file is present (`.zoto/spec-system/inception/*.handoff.json` with `executionEnabled: true`):
+Use an inception handoff **only** when the user explicitly `@`-references it in the **current** `/z-spec-execute` invocation. Ignore handoff files not cited in the prompt.
 
-1. Map subtasks and spawn prompts to `executeGuidance.stages` skills where applicable.
-2. After relevant subtasks complete, verify `executeGuidance.verificationCheckpoints` and record outcomes in the execution report.
-3. Do not bypass the normal user approval gate before execution begins.
+When attached and `executionEnabled: true`:
+
+1. Follow `executeGuidance.stages` in stage-number order (game-director §4).
+2. Honour `assetPipelineAfterStageNumber`: do not start paid or slow `ai-asset-pipeline` jobs until **fun check (stage 3)** passes (user confirmation).
+3. Pause for user checkpoints at `userStopAfterStages` (grey box 2, game feel 4, lighting 5).
+4. Verify `verificationCheckpoints` and record outcomes in the execution report.
+5. Do not bypass the normal user approval gate before execution begins.
 
 ## Workflow
 

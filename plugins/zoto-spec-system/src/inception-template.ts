@@ -16,12 +16,15 @@ export interface FollowUpWhen {
   answerPatterns?: string[];
   fieldPatterns?: Record<string, string[]>;
   tiers?: ComplexityTier[];
+  answerToQuestionId?: string;
+  capturedAnswerPatterns?: string[];
 }
 
 export interface FollowUpQuestion {
   id: string;
   prompt: string;
   mapsTo: string;
+  captureAs?: string;
   askWhen?: AskWhen;
   priority?: number;
   when: FollowUpWhen;
@@ -103,6 +106,8 @@ export interface InceptionTemplate {
       skillRef?: string;
       stages?: ExecutionStage[];
       verificationCheckpoints?: ExecutionCheckpoint[];
+      assetPipelineAfterStageNumber?: number;
+      userStopAfterStages?: number[];
     };
   };
 }

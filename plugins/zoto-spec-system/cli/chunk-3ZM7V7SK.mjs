@@ -86,15 +86,23 @@ function shouldAskQuestion(askWhen, mapsTo, coverageByField) {
   if (askWhen === "gap") return cov?.confidence === "low" || !cov?.covered;
   return true;
 }
-function followUpMatches(followUp, tier, briefText, captured) {
+function followUpMatches(followUp, tier, briefText, captured, answersByQuestionId) {
   const when = followUp.when;
   if (when.tiers?.length && !when.tiers.includes(tier)) return false;
   const corpus = [briefText, ...Object.entries(captured).map(([k, v]) => `${k}: ${v}`)].join("\n");
+  if (when.answerToQuestionId) {
+    const ans = answersByQuestionId[when.answerToQuestionId]?.trim() ?? "";
+    if (!ans) return false;
+    const patterns = (when.capturedAnswerPatterns ?? when.answerPatterns ?? []).map(
+      (p) => new RegExp(p, "i")
+    );
+    if (patterns.length && !patterns.some((re) => re.test(ans))) return false;
+  }
   if (when.briefPatterns?.length) {
     const res = when.briefPatterns.map((p) => new RegExp(p, "i"));
     if (!res.some((re) => re.test(corpus))) return false;
   }
-  if (when.answerPatterns?.length) {
+  if (when.answerPatterns?.length && !when.answerToQuestionId) {
     const res = when.answerPatterns.map((p) => new RegExp(p, "i"));
     if (!res.some((re) => re.test(corpus))) return false;
   }
@@ -105,20 +113,56 @@ function followUpMatches(followUp, tier, briefText, captured) {
       if (!res.some((re) => re.test(val))) return false;
     }
   }
-  if (!when.briefPatterns?.length && !when.answerPatterns?.length && !when.fieldPatterns) {
-    return false;
-  }
+  const hasTrigger = Boolean(when.answerToQuestionId) || Boolean(when.briefPatterns?.length) || Boolean(when.answerPatterns?.length) || Boolean(when.fieldPatterns);
+  if (!hasTrigger) return false;
   return true;
 }
-function expandFollowUps(template, tier, briefText, captured, coverageByField, answered) {
+function extractBriefFieldsFromText(briefText, template) {
+  const out = {};
+  const sentences = briefText.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).filter((s) => s.length > 8);
+  if (sentences.length === 0) return out;
+  for (const field of template.briefFields) {
+    if (!field.detectPatterns?.length) continue;
+    const patterns = field.detectPatterns.map((p) => new RegExp(p, "i"));
+    const mode = field.detectMode ?? "majority";
+    const minLen = field.minEvidenceChars ?? 20;
+    for (const sent of sentences) {
+      if (sent.length < minLen) continue;
+      const hits = patterns.filter((re) => re.test(sent)).length;
+      let ok = false;
+      if (mode === "all") ok = hits === patterns.length;
+      else if (mode === "any") ok = hits > 0;
+      else ok = hits >= Math.max(1, Math.ceil(patterns.length / 2));
+      if (!ok && field.id === "pitch_sentence" && /\byou\s+(play|pilot|drive|fight|build|survive|explore|manage)\b/i.test(sent)) {
+        ok = sent.length >= minLen;
+      }
+      if (ok) {
+        out[field.id] = sent;
+        break;
+      }
+    }
+  }
+  return out;
+}
+function getAnswersByQuestionId(captured) {
+  if (!captured._answersByQuestionId) return {};
+  try {
+    return JSON.parse(captured._answersByQuestionId);
+  } catch {
+    return {};
+  }
+}
+function expandFollowUps(template, tier, briefText, captured, coverageByField, answered, answersByQuestionId) {
   const out = [];
   for (const stage of template.stages) {
     for (const parent of stage.questions) {
       for (const fu of parent.followUps ?? []) {
         if (answered.has(fu.id)) continue;
-        if (!followUpMatches(fu, tier, briefText, captured)) continue;
+        if (!followUpMatches(fu, tier, briefText, captured, answersByQuestionId)) continue;
+        const captureKey = fu.captureAs ?? fu.mapsTo;
         const askWhen = fu.askWhen ?? "missing";
-        if (!shouldAskQuestion(askWhen, fu.mapsTo, coverageByField)) continue;
+        if (!shouldAskQuestion(askWhen, captureKey, coverageByField)) continue;
+        if (fu.captureAs && captured[fu.captureAs]?.trim()) continue;
         out.push({
           stageId: stage.id,
           stageNumber: stage.number,
@@ -126,6 +170,7 @@ function expandFollowUps(template, tier, briefText, captured, coverageByField, a
           questionId: fu.id,
           prompt: fu.prompt,
           mapsTo: fu.mapsTo,
+          captureAs: fu.captureAs,
           askWhen,
           reason: `follow_up:${parent.id}`,
           isFollowUp: true,
@@ -137,7 +182,13 @@ function expandFollowUps(template, tier, briefText, captured, coverageByField, a
   return out;
 }
 function buildInterviewPlan(briefText, template, context = {}) {
-  const captured = context.captured ?? {};
+  const seed = context.seedBrief ?? briefText;
+  const extracted = extractBriefFieldsFromText(seed, template);
+  const captured = { ...extracted, ...context.captured ?? {} };
+  const answersByQuestionId = {
+    ...getAnswersByQuestionId(captured),
+    ...context.answersByQuestionId ?? {}
+  };
   const answered = new Set(context.answeredQuestionIds ?? []);
   const { tier, reasons } = inferComplexityTier(briefText, template, captured);
   const limits = template.complexity.tiers[tier];
@@ -163,7 +214,17 @@ function buildInterviewPlan(briefText, template, context = {}) {
       });
     }
   }
-  candidates.push(...expandFollowUps(template, tier, briefText, captured, coverageByField, answered));
+  candidates.push(
+    ...expandFollowUps(
+      template,
+      tier,
+      briefText,
+      captured,
+      coverageByField,
+      answered,
+      answersByQuestionId
+    )
+  );
   const priorityFor = (questionId) => {
     for (const stage of template.stages) {
       const direct = stage.questions.find((q) => q.id === questionId);
