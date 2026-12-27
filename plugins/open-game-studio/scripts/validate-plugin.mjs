@@ -273,6 +273,51 @@ function validateSkills() {
   console.log(`Validated ${dirs.length} skills under skills/.`);
 }
 
+function validateMcpJson() {
+  const mcpPath = path.join(ROOT, "mcp.json");
+  if (!existsSync(mcpPath) || !lstatSync(mcpPath).isFile()) {
+    fail("Missing root mcp.json (Agent Plugins v1.1.0 §6 — client MCP discovery)");
+    return;
+  }
+  let doc;
+  try {
+    doc = JSON.parse(readFileSync(mcpPath, "utf8"));
+  } catch (err) {
+    fail(`mcp.json is not valid JSON: ${err.message}`);
+    return;
+  }
+  if (doc.$schema !== "https://agent-plugins.org/schemas/1.1.0/mcp.schema.json") {
+    fail(`mcp.json $schema must be Agent Plugins 1.1.0 MCP schema URI`);
+  }
+  const servers = doc.mcpServers;
+  if (!servers || typeof servers !== "object" || !Object.keys(servers).length) {
+    fail("mcp.json must define at least one mcpServers entry");
+    return;
+  }
+  for (const [name, srv] of Object.entries(servers)) {
+    if (srv.type !== "stdio") {
+      fail(`mcpServers.${name}.type must be stdio`);
+    }
+    if (!srv.command) {
+      fail(`mcpServers.${name} missing command`);
+    }
+    const args = srv.args || [];
+    const joined = args.join(" ");
+    if (!joined.includes("${PLUGIN_ROOT}")) {
+      fail(`mcpServers.${name} args must use ${"${PLUGIN_ROOT}"} for plugin-relative paths`);
+    }
+    if (srv.env && (Object.prototype.hasOwnProperty.call(srv.env, "PLUGIN_ROOT") || Object.prototype.hasOwnProperty.call(srv.env, "PLUGIN_DATA"))) {
+      fail(`mcpServers.${name}.env must not define PLUGIN_ROOT or PLUGIN_DATA keys`);
+    }
+    if (srv.env && Object.prototype.hasOwnProperty.call(srv.env, "OGS_LOCAL_GPU_ROOT")) {
+      fail(
+        `mcpServers.${name}.env must not set OGS_LOCAL_GPU_ROOT — use the shared default ~/.local/share/ogs-local-gpu so MCP matches the manual installer`,
+      );
+    }
+  }
+  console.log("Validated root mcp.json for MCP discovery.");
+}
+
 function markdownUnder(dir) {
   return readdirSync(dir, { recursive: true, withFileTypes: true })
     .filter((e) => e.isFile() && e.name.endsWith(".md"))
@@ -318,7 +363,11 @@ function validateCatalog() {
     for (const v of new Set(values.filter((x, i) => values.indexOf(x) !== i))) fail(`library-catalog.json repeats ${key} ${v}`);
   }
   for (const lib of libraries) {
-    if (!notices.includes(`\`${lib.repo}\``) || !notices.includes(lib.commit)) fail(`THIRD_PARTY_NOTICES.md is missing ${lib.repo} at ${lib.commit}`);
+    // Require backtick-wrapped commit tokens so a longer optional-install SHA
+    // (e.g. `e1c219c99b4b`) cannot satisfy a short catalog pin (`e1c219c9`).
+    if (!notices.includes(`\`${lib.repo}\``) || !notices.includes(`\`${lib.commit}\``)) {
+      fail(`THIRD_PARTY_NOTICES.md is missing ${lib.repo} at ${lib.commit}`);
+    }
     if (!review.includes(lib.repo) || !review.includes(lib.commit)) fail(`SECURITY-REVIEW.md is missing ${lib.repo} at ${lib.commit}`);
     if (lib.kind === "model" && !lib.license.weights) fail(`library-catalog.json ${lib.id} is a model without a weights licence`);
     if (lib.commercial.status === "check" && !lib.commercial.note) fail(`library-catalog.json ${lib.id} needs a commercial note`);
@@ -347,6 +396,7 @@ function validateCatalog() {
 
 checkContainment(ROOT);
 validateManifest();
+validateMcpJson();
 validateRootAssets();
 validateHooks();
 validateSkills();

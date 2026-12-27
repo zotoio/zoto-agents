@@ -1,0 +1,213 @@
+{
+  "review_date": "2026-12-26",
+  "defaults": {
+    "comfyui_host": "127.0.0.1",
+    "comfyui_port": 8188,
+    "gpu_jobs_serial": true,
+    "character_max_tris_prototype": 30000,
+    "texture_max_px": 1024,
+    "install_root": "~/.local/share/ogs-local-gpu",
+    "install_root_note": "Override only with OGS_LOCAL_GPU_ROOT; plugin MCP uses the same default (shared across demo repos)."
+  },
+  "runtime_python": {
+    "comfyui": "3.11",
+    "trellis2": "3.10",
+    "skintokens": "3.11",
+    "kimodo": "3.10",
+    "qwen3_tts": "3.12",
+    "stable_audio_3": "3.11",
+    "hunyuan3d_21": "3.10"
+  },
+  "hf_client": {
+    "huggingface_hub": "0.36.2",
+    "note": "Installer, ogs_tool, and MCP batch subprocesses set HF_TOKEN_PATH to ~/.cache/huggingface/token when present; HF_HOME stays under <install_root>/models/hf_home."
+  },
+  "trellis2_python_stack": {
+    "torch": "2.6.0+cu124",
+    "transformers": "5.20.2",
+    "flash_attn": "2.7.3",
+    "flash_attn_wheel_cuda_tag": "cu12",
+    "note": "Dao-AILab release wheels use cu12torch2.6…, not cu124."
+  },
+  "stable_audio_3_python_stack": {
+    "torch": "2.7.1+cu126",
+    "model_id": "stabilityai/stable-audio-3-small-sfx",
+    "weights_revision": "05ca3857881c94a2b84026b1111c537d78f5f9f0"
+  },
+  "nvidia_deps": {
+    "nvdiffrast": {
+      "repo": "https://github.com/NVlabs/nvdiffrast.git",
+      "commit": "253ac4fcea7de5f396371124af597e6cc957bfae",
+      "license": "NVIDIA Source Code License",
+      "note": "TRELLIS.2 setup.sh clones tag v0.4.0 and pip installs with --no-build-isolation"
+    },
+    "nvdiffrec": {
+      "repo": "https://github.com/JeffreyXiang/nvdiffrec.git",
+      "commit": "b296927cc7fd01c2ac1087c8065c4d7248f72da4",
+      "license": "NVIDIA Source Code License",
+      "note": "TRELLIS.2 setup.sh uses JeffreyXiang/nvdiffrec@renderutils (package nvdiffrec_render); NVlabs/nvdiffrec is the training tree, not pip-installable"
+    }
+  },
+  "trellis_extensions": {
+    "cumesh": {
+      "url": "https://github.com/JeffreyXiang/CuMesh.git",
+      "commit": "12289e1062f0603f2f0d0771b02e1395d247f26f"
+    },
+    "flexgemm": {
+      "url": "https://github.com/JeffreyXiang/FlexGEMM.git",
+      "commit": "6dd94a859c26ee8246888502eada3dd8ad85532e"
+    },
+    "o_voxel": { "from_trellis_subdir": "o-voxel" }
+  },
+  "models": {
+    "z_image_turbo": {
+      "hf_repo": "Comfy-Org/Z-Image-Turbo",
+      "revision": "6fc90a3b1b653e935a0d175e260736de25b84df5",
+      "clip_type": "qwen_image",
+      "assets": [
+        {
+          "hf_path": "split_files/diffusion_models/z_image_turbo_bf16.safetensors",
+          "comfy_folder": "diffusion_models",
+          "local_name": "z_image_turbo_bf16.safetensors"
+        },
+        {
+          "hf_path": "split_files/text_encoders/qwen_3_4b.safetensors",
+          "comfy_folder": "text_encoders",
+          "local_name": "qwen_3_4b.safetensors"
+        },
+        {
+          "hf_path": "split_files/vae/ae.safetensors",
+          "comfy_folder": "vae",
+          "local_name": "ae.safetensors"
+        }
+      ]
+    },
+    "flux2_klein": {
+      "hf_repo": "Comfy-Org/Flux-2-Klein-4B",
+      "revision": "5b3abca5c0dc1ecd4eaf3340868d09063fc1c965",
+      "clip_type": "flux2",
+      "assets": [
+        {
+          "hf_path": "split_files/diffusion_models/flux-2-klein-4b.safetensors",
+          "comfy_folder": "diffusion_models",
+          "local_name": "flux-2-klein-4b.safetensors"
+        },
+        {
+          "hf_path": "split_files/text_encoders/qwen_3_4b.safetensors",
+          "comfy_folder": "text_encoders",
+          "local_name": "qwen_3_4b.safetensors"
+        },
+        {
+          "hf_path": "split_files/vae/flux2-vae.safetensors",
+          "comfy_folder": "vae",
+          "local_name": "flux2-vae.safetensors"
+        }
+      ]
+    },
+    "trellis2": {
+      "hf_repo": "microsoft/TRELLIS.2-4B",
+      "revision": "af44b45f2e35a493886929c6d786e563ec68364d",
+      "local_subdir": "trellis2/TRELLIS.2-4B",
+      "companion": {
+        "hf_repo": "microsoft/TRELLIS-image-large",
+        "revision": "25e0d31ffbebe4b5a97464dd851910efc3002d96",
+        "hf_paths": [
+          "ckpts/ss_dec_conv3d_16l8_fp16.json",
+          "ckpts/ss_dec_conv3d_16l8_fp16.safetensors"
+        ],
+        "runtime_prefix": "microsoft/TRELLIS-image-large",
+        "note": "pipeline.json names microsoft/TRELLIS-image-large/ckpts/...; Trellis2ImageTo3DPipeline.from_pretrained first probes <model_dir>/<that path>.{json,safetensors}"
+      },
+      "gated_runtime": [
+        {
+          "hf_repo": "facebook/dinov3-vitl16-pretrain-lvd1689m",
+          "revision": "ea8dc2863c51be0a264bab82070e3e8836b02d51",
+          "gated": "manual",
+          "probe_file": "config.json",
+          "accept_url": "https://huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m"
+        },
+        {
+          "hf_repo": "briaai/RMBG-2.0",
+          "revision": "6a88d6a65119856a743be87ec1e6bee6f08e1f93",
+          "gated": "auto",
+          "probe_file": "config.json",
+          "accept_url": "https://huggingface.co/briaai/RMBG-2.0"
+        }
+      ]
+    },
+    "skintokens_weights": {
+      "hf_repo": "VAST-AI/SkinTokens",
+      "revision": "79736cad0fd84de384d5eede659b4ebd24effe33"
+    },
+    "kimodo": {
+      "hf_repo": "nvidia/Kimodo-SOMA-RP-v1.2",
+      "revision": "0e3c89024d896064b6851201373f7834784a386b",
+      "local_subdir": "kimodo/Kimodo-SOMA-RP-v1.2",
+      "checkpoint_dir_name": "Kimodo-SOMA-RP-v1.2"
+    },
+    "qwen3_tts": {
+      "hf_repo": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "revision": "85e237c12c027371202489a0ec509ded67b5e4b5",
+      "local_subdir": "qwen3_tts/Qwen3-TTS-12Hz-0.6B-CustomVoice"
+    },
+    "stable_audio_3_sfx": {
+      "hf_repo": "stabilityai/stable-audio-3-small-sfx",
+      "revision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "local_subdir": "stable_audio_3/small-sfx",
+      "files": ["model_config.json", "model.safetensors"]
+    },
+    "hunyuan3d_21": {
+      "hf_repo": "tencent/Hunyuan3D-2.1",
+      "revision": "main",
+      "local_subdir": "hunyuan3d_21/Hunyuan3D-2.1",
+      "opt_in_required": true
+    }
+  },
+  "repos": {
+    "comfyui": {
+      "url": "https://github.com/Comfy-Org/ComfyUI.git",
+      "commit": "42fcf290e59d10fc02f0ffeda9a2be8232402b88",
+      "license": "GPL-3.0"
+    },
+    "trellis2": {
+      "url": "https://github.com/microsoft/TRELLIS.2.git",
+      "commit": "75fbf0183001ed9876c8dbb35de6b68552ee08bd",
+      "license": "MIT"
+    },
+    "hunyuan3d_21": {
+      "url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1.git",
+      "commit": "cb8965df64dd1b462fd77cbe86d7728e6b2e23ef",
+      "opt_in_required": true
+    },
+    "skintokens": {
+      "url": "https://github.com/VAST-AI-Research/SkinTokens.git",
+      "commit": "273b691d35989d71cd17ff2895fdc735097b92d1",
+      "license": "Apache-2.0"
+    },
+    "kimodo": {
+      "url": "https://github.com/nv-tlabs/kimodo.git",
+      "commit": "e1c219c99b4b94ba48be1fb6a1cbc64ecee4c954",
+      "license": "NVIDIA Source Code License"
+    },
+    "qwen3_tts": {
+      "url": "https://github.com/QwenLM/Qwen3-TTS.git",
+      "commit": "022e286b98fbec7e1e916cb940cdf532cd9f488e",
+      "license": "Apache-2.0"
+    },
+    "stable_audio_3": {
+      "url": "https://github.com/Stability-AI/stable-audio-3.git",
+      "commit": "4007b6f2987bcb760626c2b4ae3e3541753984e9",
+      "license": "Stability AI Community License"
+    },
+    "gltf_transform": {
+      "npm": "@gltf-transform/cli@4.5.1"
+    }
+  },
+  "bundled_d20": {
+    "ace_step": { "commit": "2e59c9d00d62c86ddb3d3b779203a20663f001f7" },
+    "mesh2motion": {
+      "commit": "342da14956893dab0d2a4687588c2ce09f423e01",
+      "animation_license": "CC0-1.0"
+    }
+  }
+}

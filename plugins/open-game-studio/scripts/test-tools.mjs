@@ -271,7 +271,7 @@ test("validator catches a repository whose catalog, documents and skills disagre
     [edit("THIRD_PARTY_NOTICES.md", "`e1c219c9`", "`00000000`"), /THIRD_PARTY_NOTICES\.md is missing nv-tlabs\/kimodo/],
     [edit("SECURITY-REVIEW.md", "VAST-AI-Research/UniRig", "removed"), /SECURITY-REVIEW\.md is missing VAST-AI-Research\/UniRig/],
     [edit("README.md", "`gesture-controls`", "`removed`"), /README\.md does not list skill gesture-controls/],
-    [edit("plugin.json", '"version": "1.1.0"', '"version": "9.9.9"'), /expected 9\.9\.9/],
+    [edit("plugin.json", '"version": "1.2.0"', '"version": "9.9.9"'), /expected 9\.9\.9/],
     [edit("skills/game-director/references/library-catalog.json", '"commit": "ed60f22a"', '"commit": "latest"'), /must match/],
     [edit("skills/game-director/SKILL.md", "inspect_canvas.mjs", "missing_file.mjs"), /missing_file\.mjs/],
   ];

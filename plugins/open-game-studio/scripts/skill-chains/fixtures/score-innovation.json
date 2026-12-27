@@ -1,0 +1,12 @@
+{
+  "model": "jev-1.13.0",
+  "answers": {
+    "innovation_fit": {
+      "type": "score",
+      "score": 2.1,
+      "probabilities": { "0": 0.05, "1": 0.2, "2": 0.55, "3": 0.2 },
+      "confidence": 0.78
+    }
+  },
+  "usage": { "input_tokens": 310, "output_tokens": 18 }
+}

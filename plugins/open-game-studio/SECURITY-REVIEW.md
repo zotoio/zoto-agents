@@ -77,6 +77,20 @@ We installed all 19 published JavaScript/WASM packages from these repositories t
 
 ---
 
+## Local-GPU Asset Pipeline & D20 MCP (Added 2026-12-26)
+
+| Component | Risk | Mitigations in D20 |
+| --- | --- | --- |
+| **ComfyUI** (`Comfy-Org/ComfyUI` @ `42fcf290e59d`, GPL-3.0) | Network exposure of workflow API | `http_loopback.py` + `hooks/security-guard.mjs` patterns; bind `127.0.0.1:8188` only |
+| **TRELLIS.2** (`microsoft/TRELLIS.2` @ `75fbf0183001`) + **nvdiffrast** (`NVlabs/nvdiffrast` @ `253ac4fcea7d`) / **nvdiffrec** (`JeffreyXiang/nvdiffrec` @ `b296927cc7fd`, `nvdiffrec_render`) | NVIDIA Source Code licences | **Normal install** on studio hosts (Andrew-approved): pinned in `upstream-pins.json` and installed by `setup_local_gpu.py` with `--no-build-isolation`; recorded in `THIRD_PARTY_NOTICES.md` |
+| **Hunyuan3D 2.1** (`Tencent-Hunyuan/Hunyuan3D-2.1` @ `cb8965df64dd`) | Licence excludes EU/UK/KR | `allow_hunyuan3d_21` + `OGS_ALLOW_HUNYUAN3D=1` gates; not default |
+| **Kimodo** (`nv-tlabs/kimodo` @ `e1c219c99b4b`) | NVIDIA source licence | Opt-in via installer list; commercial review required |
+| **Stable Audio 3** | Community licence terms | Local venv only; no paid Stability API from plugin |
+| **D20 MCP server** (`skills/ai-asset-pipeline/mcp/d20_mcp_server.py`) | Privilege bridge if unscoped | Stdio-only; paths confined to `project_root`; external skills denied unless admitted JSON registry; does not modify hooks |
+| **Setup script** | Supply-chain / RCE via `curl \| sh` | `setup_local_gpu.py` uses `git clone` + pinned commit + venv only; `--dry-run` default planning |
+
+---
+
 ## Security Verification of `open-game-studio` Itself
 
 - `pnpm test` (`scripts/validate-plugin.mjs` + `scripts/test-hooks.mjs` + `scripts/tests/test_scripts.py`): **All passed**
@@ -211,3 +225,16 @@ Tested `jsfxr@1.4.1` alone and paired with `kokoro-js@1.2.1` using `pnpm install
 - Part 3 was performed via static code inspection, automated scanners (`gitleaks`, `osv-scanner`, `zizmor`, `semgrep`), and npm registry/consumer lockfile audits; GPU model inference for `TRELLIS`, `TRELLIS.2`, `HY-Motion-1.0`, and `Kokoro` was not executed on this CPU-only VM.
 - Semgrep reported 79 parse errors on large C++/TypeScript files inside `ChiR24/Unreal_mcp`; its native transport, capability-authorization, consent-ledger, remote-access, and console-policy files were audited manually.
 - Findings apply strictly to the pinned 8-character commits listed above.
+
+---
+
+## Addendum — Skill-chain Jev client (no new npm dependency)
+
+`scripts/skill-chains/` talks to TypeSafe System One with a **raw HTTPS client** (Node `fetch`) or offline fixtures. It does **not** add `@typesafe-ai/sdk` (that package’s 0.7.x line requires Node >= 22; this plugin stays on Node >= 20 with zero runtime npm deps).
+
+| Control | Mitigation |
+| --- | --- |
+| Secrets | `TYPESAFE_API_KEY` / `JEV_API_KEY` via env only; `probe_credentials.mjs` prints `SET`/`MISSING`; memory JSON refuses `api_key` / `sk-` shaped payloads |
+| Images / Box | Opt-in header `TypeSafe-Danger-Zone-Images: true` only when assets or Box questions are present; upstream marks the feature dreamer-ready |
+| Spend | Fixture mode default; confirm before live calls |
+| Model policy | High-end model ids rejected for token-heavy feed roles in `model-router.mjs` |

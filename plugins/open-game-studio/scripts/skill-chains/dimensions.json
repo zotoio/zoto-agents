@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "name": "d20-game-design-matrix-v1",
+  "description": "First design graph: 16 gameplay × 8 aesthetics × 8 features = 1024 nodes. Fractal clusters are power-of-two groupings along each axis.",
+  "targetNodes": 1024,
+  "axes": {
+    "gameplay": {
+      "id": "gameplay",
+      "label": "Gameplay types",
+      "size": 16,
+      "values": [
+        "platformer",
+        "metroidvania",
+        "survivors_horde",
+        "twin_stick_arena",
+        "fps_tps",
+        "action_roguelite",
+        "arcade_racer",
+        "tower_defense",
+        "physics_puzzle",
+        "boss_rush",
+        "stealth_chase",
+        "rhythm",
+        "card_deckbuilder",
+        "cozy_farming",
+        "adventure_explore",
+        "sports_sim"
+      ]
+    },
+    "aesthetics": {
+      "id": "aesthetics",
+      "label": "Aesthetics",
+      "size": 8,
+      "values": [
+        "pixel_crisp",
+        "lowpoly_stylized",
+        "pbr_grounded",
+        "neon_synth",
+        "handpainted_painterly",
+        "noir_high_contrast",
+        "cozy_soft",
+        "abstract_procedural"
+      ]
+    },
+    "features": {
+      "id": "features",
+      "label": "Features",
+      "size": 8,
+      "values": [
+        "solo_campaign",
+        "procedural_runs",
+        "local_coop",
+        "online_multiplayer",
+        "creative_sandbox",
+        "narrative_branching",
+        "competitive_ladder",
+        "tool_assisted_creative"
+      ]
+    }
+  },
+  "fractal": {
+    "clusterDepths": { "gameplay": 4, "aesthetics": 3, "features": 3 },
+    "neighborRadii": { "gameplay": 1, "aesthetics": 1, "features": 1 },
+    "entropyTemperature": 1.0
+  }
+}

@@ -4,7 +4,7 @@ description: Entrypoint and orchestrator for designing, building, upgrading, pol
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.1.0"
+  version: "1.2.0"
   repos: Donchitos/Claude-Code-Game-Studios, majidmanzarpour/threejs-game-skills, gamedev-skills/awesome-gamedev-agent-skills, seeconever/game-studio (workflow ideas)
 ---
 
@@ -25,14 +25,16 @@ The user's own words set the bar:
 
 When starting a new game from an open-ended prompt ("make me a game", "a survivors-like", "a 3D racer"):
 
-1. Read `references/genre-catalog.md` to match the genre(s) and pull sensible defaults (camera, core loop, feel variants, enemy variety floor, and mashup lead rules).
+1. Read `references/genre-catalog.md` and `references/novelty-and-tropes.md` — match genre scaffolding, then **steer to a novel variant or complete break** (never a stock clone or pop-culture reskin). Genre shorthand is not a license to clone.
 2. Ask **at most one round** of concise questions covering only what the user's prompt left open (defaults marked `(usual)`):
-   - Core hook / feel variant (or 2–3 one-line pitches if the prompt had no hook yet)
+   - Core hook / feel variant (or 2–3 **novel** one-line pitches if the prompt had no hook yet — never three stock genre clones)
+   - Optional novelty probe: what should feel unfamiliar in the first 30s (controls, goal, or tone)?
    - Engine / target surface (browser 2D, browser 3D, desktop native Godot/Bevy, mobile, or multiplayer)
    - Visual direction (camera, mood, art pipeline: procedural, pixel art, or AI-generated assets — and budget/local-only preference)
    - Win/loss rhythm and whether they want a playable slice or a single-mechanic spike
 3. Record the result concisely in `design/game-brief.md` with:
    - **Player promise** (1 sentence)
+   - **Novelty path:** variant | break | hostile homage — plus trope debts kept on purpose and staples inverted/removed
    - **Core loop contract**: `Player does [verb] to achieve [objective] while [pressure] creates risk; success gives [reward], failure causes [cost/retry].`
    - **Level / encounter plan** (camera view, first 30s decision, escalation, recovery beats)
    - **Art & audio direction** (palette roles, silhouettes, signature detail, audio mood)
@@ -75,6 +77,8 @@ Match the brief to the right specialist skills — **load them phase-by-phase as
 | Autonomous enemies (vision, memory, chase, NavMesh) | `game-ai-yuka` | Yuka |
 | Procedural synths, arcade SFX, AI music, local voice acting | `audio-and-music` | Tone.js, ACE-Step 1.5/v1, jsfxr, Kokoro-82M |
 | Generated 2D sprites, PBR textures, 3D GLBs, Blender | `ai-asset-pipeline` | Local GPU / TRELLIS & TRELLIS.2 / Material Maker / Blender MCP / img2threejs / paid APIs |
+| UHD production handoff & deterministic GPU batches | `d20-orchestrator` | Production handoff contract, skill compose, D20 MCP |
+| Jev skill chains, design-graph steering, token-optimised routing | `skill-chain-orchestrator` | TypeSafe Jev (+ Box/images), 1024-node matrix, high-end review only |
 | Authoritative online multiplayer & rooms | `multiplayer-colyseus` | Colyseus 0.18 |
 | QA captures, intro videos, profiling, PC/Mac/iOS/Android/itch.io | `package-and-ship` | Canvas inspector, `zoto` intro video pipeline, Genex Desktop, Tauri 2, Capacitor 9, butler |
 

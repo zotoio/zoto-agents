@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+- Sync from public `zotoio/D20` @ `250a54afccedcd387376e242f55ceccf66a772fd` (pre-tag; `v1.2.0` tag lands after merge): MCP (`mcp.json`), local GPU pipeline, `d20-orchestrator` and `skill-chain-orchestrator` skills, skill-chains scripts.
+- Federated marketplace install: Claude Code and Codex fetch pinned D20 releases (`d20-release-pin.json`); Cursor keeps the synced copy under `plugins/open-game-studio/`.
+- Add `apply-d20-release-pin.mjs`, `generate-site-docs.mjs`, and `ensure-skill-wrappers.mjs`; generated `site/open-game-studio/` docs from upstream README.
+- `/z-d20-orchestrator` and `/z-skill-chain-orchestrator` command wrappers and evals.
+
 ## 1.1.0
 
 - First marketplace packaging of Open Game Studio from `zotoio/D20` commit `ba173fa0c33e132df7382851cfd3269fbbb776c0` (branch `cursor/expand-studio-library-b9eb`).

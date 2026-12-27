@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Sync open-game-studio plugin content from the private zotoio/D20 repository.
+ * Sync open-game-studio plugin content from the zotoio/D20 repository (public).
  *
  * Usage:
  *   node scripts/sync-upstream.mjs --ref <git-sha-or-ref>
@@ -8,8 +8,7 @@
  *   node scripts/sync-upstream.mjs --check --ref <sha>
  *   node scripts/sync-upstream.mjs --check --dir /path/to/D20-checkout
  *
- * --dir uses an existing checkout (no network). Prefer this when credentials
- * for the private repo are unavailable. --ref alone clones via HTTPS into a
+ * --dir uses an existing checkout (no network). --ref alone clones via HTTPS into a
  * temp directory (requires git credentials that can read zotoio/D20).
  *
  * --check exits 0 when the working tree already matches the mapped layout for

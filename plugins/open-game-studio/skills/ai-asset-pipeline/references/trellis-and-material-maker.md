@@ -16,8 +16,29 @@ Run `game-director/scripts/check_stack.mjs trellis-2 material-maker --commercial
 ### Critical Commercial License Check (Read Before Selling a Game!)
 Although Microsoft releases **TRELLIS** and **TRELLIS.2** core code and model weights under the **MIT License**, their `setup.sh` CUDA extensions carry **separate, stricter licenses**:
 - **TRELLIS** installs `NVlabs/nvdiffrast` (NVIDIA Source Code License — **non-commercial research only**), `JeffreyXiang/diffoctreerast` (derived from Inria `diff-gaussian-rasterization` — **non-commercial research only**), and modified `nv-tlabs/FlexiCubes` (NVIDIA Source Code License — **non-commercial**).
-- **TRELLIS.2** installs `NVlabs/nvdiffrast` and `nvdiffrec` (both NVIDIA Source Code License — **non-commercial**; `trellis2_texturing.py` imports `nvdiffrast.torch` directly), and its Hugging Face pipeline references Meta's gated **DINOv3** vision encoder (Meta DINOv3 License).
+- **TRELLIS.2** installs `NVlabs/nvdiffrast` and **`JeffreyXiang/nvdiffrec` `renderutils`** (package `nvdiffrec_render` — not the NVlabs training tree) under the NVIDIA Source Code License (**non-commercial**; `trellis2_texturing.py` / `pbr_mesh_renderer.py` import `nvdiffrast.torch` and `nvdiffrec_render.light`), and its Hugging Face pipeline references Meta's gated **DINOv3** vision encoder (Meta DINOv3 License).
 - **Rule:** Show the user these sub-dependency terms before installing (`check_stack.mjs` flags `model-license` and `commercial: check`). For commercial titles, verify your export path avoids non-commercial renderers or obtain commercial licensing, and decimate/re-bake meshes in Blender before shipping (`<= 30,000` tris for heroes, `<= 5,000` tris for props, `1024x1024` textures).
+
+### Installer strategies (zoto / RTX 4090 lessons)
+
+Use `scripts/setup_local_gpu.py` with pins in `references/upstream-pins.json`. Shared root: `~/.local/share/ogs-local-gpu` (override only via `OGS_LOCAL_GPU_ROOT`).
+
+1. **Match upstream CUDA install flags.** TRELLIS.2 `setup.sh` clones extensions into a work dir and runs `pip install <path> --no-build-isolation` so the in-venv torch is visible. Never `pip install git+…` for `nvdiffrast` / `nvdiffrec_render` without that flag — setup.py exits with "Cannot compile … --no-build-isolation".
+2. **Pre-install CUDA build deps** (`ninja`, `psutil`, `packaging`, `setuptools`, `wheel`) before any `--no-build-isolation` extension or `flash-attn`. Missing `psutil` fails metadata generation; missing ninja warns during the wheel build. Prefer a prebuilt flash-attn wheel (`pip install … --only-binary=:all:`) before compiling.
+3. **Keep large builds off `/tmp` tmpfs.** On hosts where `/tmp` is RAM-backed, pip hardlinking a built wheel into `~/.cache/pip` raises `[Errno 18] Invalid cross-device link`. Point `TMPDIR`/`TEMP`/`TMP` at `<install_root>/.build-tmp` (same filesystem as the pip cache / home).
+4. **Pin the renderutils fork for nvdiffrec.** `NVlabs/nvdiffrec` is the training repo (no installable CUDA package). TRELLIS.2 imports `nvdiffrec_render` from `JeffreyXiang/nvdiffrec` @ `renderutils` (pinned in `upstream-pins.json`).
+5. **Provide cmake via pip for Kimodo.** Do not require system `cmake`. `pip install cmake ninja` into the tool venv. Prefer the **native** binary at `site-packages/cmake/data/bin` on `PATH` (ahead of `venv/bin/cmake`, which is a Python console script that breaks under pip build isolation). Also install Kimodo with `--no-build-isolation` after preinstalling `setuptools`/`pybind11`. Build PATH with `Path(py).absolute().parent` (**never** `resolve()`): uv-managed venvs symlink `bin/python` to a shared cpython. MotionCorrection further needs a system C++17 compiler (`g++`/`c++`) and Python development headers — warn if missing; do not sudo-install them.
+6. **Companion sparse decoder path.** `pipeline.json` names `microsoft/TRELLIS-image-large/ckpts/ss_dec_conv3d_16l8_fp16`. `Trellis2ImageTo3DPipeline.from_pretrained` first probes `<model_dir>/<that path>.{json,safetensors}` and only then hits Hugging Face. Installer must place files under `models/trellis2/TRELLIS.2-4B/microsoft/TRELLIS-image-large/ckpts/…`. `--diagnose` must check that runtime path (not only a flat `ckpts/` drop).
+7. **Resume without destruction.** Reuse existing venvs when Python **X.Y** matches (do not compare absolute interpreter paths — uv vs system both report 3.11). Never delete user venvs/models. `OGS_INSTALL_FORCE=1` means "reuse anyway", not "wipe and recreate".
+8. **Isolate independent tools.** A TRELLIS.2 / SkinTokens / Kimodo failure must not abort the others; JSON result lists `failed` and the process exits non-zero. Gated HF models (DINOv3, RMBG-2.0, Stable Audio 3 small-sfx) without `HF_TOKEN` are **warnings**, not hard stops — do not accept licences on the user's behalf.
+9. **Sibling CUDA CLIs need torch first.** Kimodo's pyproject omits torch (NVIDIA container base supplies it); Qwen3-TTS / Stable Audio 3 expect CUDA wheels before editable install. TRELLIS.2 pins `transformers==5.20.2` (DINOv3), installs `flash-attn==2.7.3` from Dao-AILab `cu12torch…` release wheels, and writes `ogs_trellis2_path.pth` (upstream has no packaging metadata). SkinTokens uses the same flash-attn wheel matcher for `2.7.4.post1`.
+
+Resume a partial install on an existing tree:
+
+```bash
+python3 skills/ai-asset-pipeline/scripts/setup_local_gpu.py --install trellis2 skintokens kimodo qwen3_tts stable_audio_3
+python3 skills/ai-asset-pipeline/scripts/setup_local_gpu.py --diagnose
+```
 
 ### Security Guardrails (From Audit)
 - **Loopback Gradio only:** Run `GRADIO_SERVER_NAME=127.0.0.1 python3 app.py` and never pass `--share` (enforced by `hooks/security-guard.mjs`).

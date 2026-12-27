@@ -4,7 +4,7 @@ description: Add webcam hand, face or body control to a browser game with MediaP
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.1.0"
+  version: "1.2.0"
   repos: google-ai-edge/mediapipe
 ---
 

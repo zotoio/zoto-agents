@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "notes": "Agents cannot append rows here. Human/security review adds admitted external skills with pinned commits.",
+  "controls": [
+    "must_pass_d20_external_skill_check",
+    "cannot_override_hooks",
+    "no_curl_to_shell",
+    "loopback_gpu_only"
+  ],
+  "admitted": []
+}

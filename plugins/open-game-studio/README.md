@@ -4,7 +4,7 @@ Marketplace packaging of the [D20 Open Game Studio](https://d20.zoto.io) Agent P
 
 | | |
 |---|---|
-| **Upstream** | [`zotoio/D20`](https://github.com/zotoio/D20) (private) |
+| **Upstream** | [`zotoio/D20`](https://github.com/zotoio/D20) (public — source of truth) |
 | **Pinned commit** | See `upstream.json` |
 | **Plugin id** | `open-game-studio` |
 | **License** | MIT |
@@ -81,7 +81,7 @@ The full catalog, with licences for code and model weights, hardware needs and s
 
 ---
 
-## What It Combines (All 44 Repositories → 16 Cohesive Skills)
+## What It Combines (All 44 Repositories → 18 Cohesive Skills)
 
 | Skill (`skills/<name>/`) | Upstream Repos Unified | Capabilities |
 | --- | --- | --- |
@@ -99,6 +99,8 @@ The full catalog, with licences for code and model weights, hardware needs and s
 | `game-ai-yuka` | `yuka` (0.7.8), `Claude-Code-Game-Studios` | Autonomous enemy steering, `Vision` sightlines, `MemorySystem`, `NavMesh` pathfinding, FSMs, TypeScript declaration shim |
 | `audio-and-music` | `Tone.js` (15+), `ACE-Step-1.5`, `ACE-Step` (v1), `jsfxr` (1.4+), `kokoro` (82M), `godogen` | **4-pillar adaptive audio stack:** real-time Tone.js adaptive layering & FFT reactivity, local ACE-Step AI music & equal-power loops, zero-dep public-domain `jsfxr` arcade SFX, local Apache-2.0 Kokoro-82M voice acting & lip-sync handoff, intro-video mastering |
 | `ai-asset-pipeline` | `godogen`, `threejs-game-skills`, `mcp-for-blender`, `img2threejs`, `TRELLIS`, `TRELLIS.2`, `material-maker` | Local GPU 3D GLB/O-Voxel PBR generation (TRELLIS & TRELLIS.2), procedural PBR textures (Material Maker), headless Blender `bpy`, live Blender MCP, img2threejs, paid APIs with cost confirmation, safe `grid_slice.py` & `find_loop_frame.py` |
+| `d20-orchestrator` | Open Game Studio handoff + D20 MCP | Production handoff contract, skill composition, and local stdio MCP for deterministic UHD GPU batches after design approval |
+| `skill-chain-orchestrator` | TypeSafe Jev + design graph | Deterministic evolving skill chains; Jev bulk decisions; LLM feed only; seeded design graph with human steering |
 | `multiplayer-colyseus` | `colyseus` (0.18+), `Claude-Code-Game-Studios` | Authoritative rooms, `@colyseus/schema` v5, `@colyseus/sdk`, Zod input validation, fail-closed `JWT_SECRET` & monitor hardening |
 | `package-and-ship` | `tauri` (2.13+), `capacitor` (9.2+), `butler`, `genex-desktop`, `threejs-game-skills` | Playwright canvas QA inspector, four-round playtest script, `zoto` GPU intro video production & README embed, Genex Desktop companion, Tauri 2 (strict CSP), Capacitor 9 (`CVE-2026-103922`-safe), itch.io `butler` dry-run release gate |
 

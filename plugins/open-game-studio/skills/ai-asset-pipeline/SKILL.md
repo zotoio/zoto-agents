@@ -4,7 +4,7 @@ description: Source, generate, slice, and validate 2D sprites, procedural PBR te
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.1.0"
+  version: "1.2.0"
   repos: htdt/godogen, majidmanzarpour/threejs-game-skills, ahujasid/mcp-for-blender, img2threejs/img2threejs, microsoft/TRELLIS, microsoft/TRELLIS.2, RodZill4/material-maker
 ---
 
@@ -26,8 +26,14 @@ Pick the asset source from the user's constraints (**"free / local only"**, a **
 - **Blender headless (`blender -b -P make_prop.py`):** Best for mechanical/articulated 3D assets (turrets, vehicles, snap-together level kits, clean collision proxies, decimating or re-pivoting generated GLBs), exported with `bpy.ops.export_scene.gltf(filepath=..., export_format='GLB')`.
 - **Live Blender (Blender MCP) and picture-to-code (img2threejs):** read `references/blender-mcp-and-img2threejs.md`. Use a headless script when one will do; it can be repeated and gives the agent less control over the computer.
 - **Procedural kits:** Repeated props, decals, skyboxes, foliage (`engine-3d-threejs` + `@dgreenheck/ez-tree`), particle textures (`vfx-and-particles`), and `Tone.js` SFX (`audio-and-music`).
-- **Local GPU generators (`microsoft/TRELLIS`, `microsoft/TRELLIS.2`, `godogen_assets`):** Read `references/trellis-and-material-maker.md` before installing. **TRELLIS** (16 GB NVIDIA VRAM, Linux) and **TRELLIS.2** (24 GB NVIDIA VRAM — ideal on `zoto` RTX 4090 — native PBR O-Voxel meshes) generate high-craft 3D GLBs locally. Core code/weights are MIT, **but check sub-dependency licenses first** (`nvdiffrast`/`nvdiffrec`/`diffoctreerast`/`FlexiCubes` carry non-commercial research terms; TRELLIS.2 also loads `BiRefNet` with `trust_remote_code=True` and references Meta's gated DINOv3). Run one GPU job at a time, keep Gradio on `127.0.0.1`, and budget game characters around `<= 30,000` triangles and `1024x1024` textures.
+- **Local GPU generators (`microsoft/TRELLIS`, `microsoft/TRELLIS.2`, `godogen_assets`):** Read `references/trellis-and-material-maker.md` before installing (includes **Installer strategies** from zoto). **TRELLIS** (16 GB NVIDIA VRAM, Linux) and **TRELLIS.2** (24 GB NVIDIA VRAM — ideal on `zoto` RTX 4090 — native PBR O-Voxel meshes) generate high-craft 3D GLBs locally. Core code/weights are MIT, **but check sub-dependency licenses first** (`nvdiffrast` / JeffreyXiang `nvdiffrec_render` / `diffoctreerast` / `FlexiCubes` carry non-commercial research terms; TRELLIS.2 also loads `BiRefNet` with `trust_remote_code=True` and references Meta's gated DINOv3). Install via `scripts/setup_local_gpu.py` into the shared `~/.local/share/ogs-local-gpu` root — resume partial installs in place (never delete venvs); CUDA extensions need `--no-build-isolation` + build deps; companion decoder must sit under `microsoft/TRELLIS-image-large/ckpts/` for local loads. Run one GPU job at a time, keep Gradio on `127.0.0.1`, and budget game characters around `<= 30,000` triangles and `1024x1024` textures.
+- **Local GPU batch (deterministic):** After user-approved `production-handoff.json`, run one manifest end-to-end:
+  ```bash
+  python3 skills/ai-asset-pipeline/scripts/ogs_asset_batch.py --project . --manifest .ogs-cache/batch.json --mock
+  ```
+  Or use **D20 MCP** (`mcp/d20_mcp_server.py`) for `d20_handoff_compile` → `d20_batch_await`. Read `references/mcp-local-setup.md` and `references/quality-presets.json` (prototype/web ≈30k tris; `uhd_production` desktop LOD0 can be much higher with LODs for web/mobile). Install via `scripts/setup_local_gpu.py` at pins in `references/upstream-pins.json`.
 - **Procedural PBR textures & 3D painting (`RodZill4/material-maker`, MIT):** Author seamless `.ptex` procedural PBR materials (albedo/normal/roughness/metallic/AO) and batch-export headlessly via `material_maker --export`. Open trusted `.ptex` graphs only; see `references/trellis-and-material-maker.md`.
+- **ACE-Step 1.5 music** integrates via the batch `music` stage (loopback client in `audio-and-music`).
 
 ## 2. Sprite Kits & Animation Loops (Bundled Scripts)
 

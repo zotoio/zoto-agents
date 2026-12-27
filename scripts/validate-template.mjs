@@ -494,25 +494,68 @@ async function validateClientManifests(entryName, pluginDir, cursorManifest) {
   }
 }
 
-/** The Claude Code and Codex marketplaces list exactly the Cursor marketplace's plugins and paths. */
+const FEDERATED_PLUGIN = "open-game-studio";
+
+async function readD20ReleasePin() {
+  const pinPath = path.join(repoRoot, "plugins/open-game-studio/d20-release-pin.json");
+  if (!(await pathExists(pinPath))) return null;
+  return readJsonFile(pinPath, "d20-release-pin.json");
+}
+
+function jsonEqual(a, b) {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+/** The Claude Code and Codex marketplaces list the same plugins as Cursor (local path or federated D20 pin). */
 async function validateClientMarketplaces(cursorEntries) {
-  const expected = new Map(cursorEntries.map(entry => [entry.name, `./${String(entry.source).replace(/^\.\//, "")}`]));
+  const expected = new Map(
+    cursorEntries.map((entry) => [entry.name, `./${String(entry.source).replace(/^\.\//, "")}`]),
+  );
+  const pin = await readD20ReleasePin();
   const clients = [
-    [".claude-plugin/marketplace.json", "Claude Code marketplace", entry => entry.source],
-    [".agents/plugins/marketplace.json", "Codex marketplace", entry => typeof entry.source === "string" ? entry.source : entry.source?.path],
+    [".claude-plugin/marketplace.json", "Claude Code marketplace"],
+    [".agents/plugins/marketplace.json", "Codex marketplace"],
   ];
-  for (const [file, label, sourceOf] of clients) {
+  for (const [file, label] of clients) {
     const marketplace = await readJsonFile(path.join(repoRoot, file), label);
     if (!marketplace) continue;
     const entries = Array.isArray(marketplace.plugins) ? marketplace.plugins : [];
-    const names = entries.map(entry => entry.name);
+    const names = entries.map((entry) => entry.name);
     for (const [name, source] of expected) {
-      const entry = entries.find(candidate => candidate.name === name);
+      const entry = entries.find((candidate) => candidate.name === name);
       if (!entry) addError(`${label} (${file}) is missing plugin "${name}"`);
-      else if (sourceOf(entry) !== source) addError(`${label} (${file}): "${name}" source must be "${source}"`);
-      if (file.startsWith(".agents") && entry && typeof entry.category !== "string") addError(`${label} (${file}): "${name}" needs a category`);
+      else if (name === FEDERATED_PLUGIN && pin) {
+        const want =
+          file.includes(".claude-plugin")
+            ? { source: "github", repo: pin.claude.repo, ref: pin.claude.ref, sha: pin.claude.sha }
+            : {
+                source: pin.codex.source,
+                url: pin.codex.url,
+                ref: pin.codex.ref,
+                sha: pin.codex.sha,
+              };
+        const got = typeof entry.source === "object" ? entry.source : null;
+        if (!got || !jsonEqual(got, want)) {
+          addError(
+            `${label} (${file}): "${name}" must match plugins/open-game-studio/d20-release-pin.json (run apply-d20-release-pin.mjs)`,
+          );
+        }
+      } else {
+        const sourceOf =
+          file.includes(".agents") && typeof entry.source === "object"
+            ? entry.source?.path
+            : typeof entry.source === "string"
+              ? entry.source
+              : entry.source?.path;
+        if (sourceOf !== source) addError(`${label} (${file}): "${name}" source must be "${source}"`);
+      }
+      if (file.startsWith(".agents") && entry && typeof entry.category !== "string") {
+        addError(`${label} (${file}): "${name}" needs a category`);
+      }
     }
-    for (const name of names) if (!expected.has(name)) addError(`${label} (${file}) lists "${name}", which is not in .cursor-plugin/marketplace.json`);
+    for (const name of names) {
+      if (!expected.has(name)) addError(`${label} (${file}) lists "${name}", which is not in .cursor-plugin/marketplace.json`);
+    }
   }
 }
 

@@ -4,7 +4,7 @@ description: Prove a game is fun with flat boxes before spending effort on art, 
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.1.0"
+  version: "1.2.0"
   repos: seeconever/game-studio (workflow ideas), Donchitos/Claude-Code-Game-Studios
 ---
 

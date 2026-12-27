@@ -1,0 +1,44 @@
+# Commit-pinned upstream tooling for the local-GPU asset pipeline.
+# Update only after SECURITY-REVIEW.md / THIRD_PARTY_NOTICES.md are refreshed.
+review_date: "2026-12-26"
+
+repos:
+  comfyui:
+    url: https://github.com/Comfy-Org/ComfyUI
+    commit: 42fcf290e59d10fc02f0ffeda9a2be8232402b88
+    license: GPL-3.0
+  z_image:
+    url: https://github.com/Tongyi-MAI/Z-Image
+    commit: 26f23eda626ffadda020b04ff79488e1d72004cd
+    license: Apache-2.0
+  flux2_klein:
+    url: https://github.com/black-forest-labs/flux2
+    commit: 50fe5162777813d869182b139e83b10743caef15
+    license: Apache-2.0
+  trellis2:
+    url: https://github.com/microsoft/TRELLIS.2
+    commit: 75fbf0183001ed9876c8dbb35de6b68552ee08bd
+    license: MIT
+  hunyuan3d_21:
+    url: https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1
+    commit: cb8965df64dd1b462fd77cbe86d7728e6b2e23ef
+    opt_in_required: true
+    geo_restrictions: [EU, UK, KR]
+  skintokens:
+    url: https://github.com/VAST-AI-Research/SkinTokens
+    commit: 273b691d35989d71cd17ff2895fdc735097b92d1
+    license: Apache-2.0
+  kimodo:
+    url: https://github.com/nv-tlabs/kimodo
+    commit: e1c219c99b4b94ba48be1fb6a1cbc64ecee4c954
+  qwen3_tts:
+    url: https://github.com/QwenLM/Qwen3-TTS
+    commit: 022e286b98fbec7e1e916cb940cdf532cd9f488e
+  stable_audio_3:
+    url: https://github.com/Stability-AI/stable-audio-3
+    commit: 4007b6f2987bcb760626c2b4ae3e3541753984e9
+
+defaults:
+  comfyui_host: 127.0.0.1
+  comfyui_port: 8188
+  install_root: ~/.local/share/ogs-local-gpu
