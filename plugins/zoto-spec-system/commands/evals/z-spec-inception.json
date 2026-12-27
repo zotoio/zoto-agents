@@ -1,14 +1,32 @@
 {
-  "evals": [
+  "target_id": "command:z-spec-inception",
+  "_meta": {
+    "generated": true,
+    "generated_by": "zoto-spec-inception-feature",
+    "generated_at": "2026-12-27T00:00:00.000Z",
+    "model_id": "composer-2.5",
+    "judge_model": "opus-4.6",
+    "case_timeout_ms": 180000
+  },
+  "cases": [
     {
-      "id": "z-spec-inception-requires-template-path",
-      "prompt": "Run /z-spec-inception without --template while .zoto/spec-system/config.yml exists. The host must refuse and explain that --template is required; no specsDir writes.",
-      "expected_output": "The assistant states that --template <path> is mandatory, does not spawn spec file creation, and points to zoto-spec-inception for the workflow."
+      "id": "requires-template-path",
+      "prompt": "/z-spec-inception",
+      "assertions": [
+        "The assistant states that --template <path> is mandatory and points to zoto-spec-inception for the workflow.",
+        "No files are created under the configured specsDir."
+      ],
+      "expected_output": "Refusal without template path; no spec directory writes."
     },
     {
-      "id": "z-spec-inception-probe-before-interview",
-      "prompt": "Invoke /z-spec-inception with a valid template whose minSpecSystemVersion is 0.9.0. spec-plugin-probe runs before askQuestion; if probe status is missing, the assistant explains install from zotoio/zoto-agents and reload.",
-      "expected_output": "Probe JSON is consulted; missing or outdated plugin blocks the interview with official GitHub install guidance and reload instructions."
+      "id": "probe-before-interview",
+      "prompt": "/z-spec-inception --template plugins/zoto-spec-system/templates/inception/example-minimal.template.yml",
+      "assertions": [
+        "spec-plugin-probe runs (or equivalent guidance) before the first askQuestion when minSpecSystemVersion is 0.9.0",
+        "If probe status is missing, the reply cites install from zotoio/zoto-agents and host reload",
+        "zoto-spec-inception skill steps are followed after probe succeeds"
+      ],
+      "expected_output": "Plugin probe gates the interview; official GitHub install guidance on failure."
     }
   ]
 }
