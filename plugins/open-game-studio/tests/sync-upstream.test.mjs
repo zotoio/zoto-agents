@@ -91,6 +91,10 @@ function writeFixtureCheckout(root, { envLeak = false } = {}) {
   mkdirSync(join(root, "assets"), { recursive: true });
   writeFileSync(join(root, "plugin.json"), '{"name":"open-game-studio"}\n');
   writeFileSync(join(root, "hooks.json"), "{}\n");
+  writeFileSync(
+    join(root, "mcp.json"),
+    '{"$schema":"https://agent-plugins.org/schemas/1.1.0/mcp.schema.json","mcpServers":{}}\n',
+  );
   writeFileSync(join(root, "LICENSE"), "MIT\n");
   writeFileSync(join(root, "README.md"), "fixture\n");
   writeFileSync(join(root, "AGENTS.md"), "fixture\n");

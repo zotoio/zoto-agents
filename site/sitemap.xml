@@ -57,6 +57,10 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://zotoio.github.io/zoto-agents/open-game-studio/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://zotoio.github.io/zoto-agents/404.html</loc>
     <priority>0.1</priority>
   </url>

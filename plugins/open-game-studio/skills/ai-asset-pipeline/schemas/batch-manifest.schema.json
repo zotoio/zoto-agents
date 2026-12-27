@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-game-studio.dev/schemas/local-gpu-batch-manifest.json",
+  "title": "Local GPU asset batch manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "seed", "output_dir", "items"],
+  "properties": {
+    "version": { "const": 1 },
+    "seed": { "type": "integer", "minimum": 0 },
+    "output_dir": { "type": "string", "minLength": 1 },
+    "cache_dir": { "type": "string" },
+    "dry_run": { "type": "boolean", "default": false },
+    "quality_preset": {
+      "type": "string",
+      "enum": ["prototype", "standard", "uhd_production"]
+    },
+    "platforms": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["web", "mobile", "desktop_uhd"] }
+    },
+    "handoff": {
+      "type": "object",
+      "properties": {
+        "brief_path": { "type": "string" },
+        "approved_at": { "type": "string" }
+      }
+    },
+    "studio": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "visible_blender": { "type": "boolean", "default": false },
+        "blender_force_headless": {
+          "type": "boolean",
+          "default": false,
+          "description": "When true, postprocess uses blender -b even if visible_blender is set (explicit headless opt-in)."
+        },
+        "visible_terminals": { "type": "boolean", "default": false },
+        "blender_binary": { "type": "string" }
+      }
+    },
+    "preferences": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "prefer_existing_assets": { "type": "boolean", "default": true },
+        "prefer_procedural": { "type": "boolean", "default": true },
+        "prefer_mesh2motion_cc0_motion": { "type": "boolean", "default": true },
+        "image_to_3d_backend": {
+          "type": "string",
+          "enum": ["trellis2", "hunyuan3d_21"],
+          "default": "trellis2"
+        },
+        "allow_hunyuan3d_21": { "type": "boolean", "default": false }
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "character_max_tris": { "type": "integer", "maximum": 250000, "default": 30000 },
+        "prop_max_tris": { "type": "integer", "maximum": 120000, "default": 12000 },
+        "texture_max_px": { "type": "integer", "maximum": 4096, "default": 1024 },
+        "target_lufs": { "type": "number", "default": -14 },
+        "generate_lods": { "type": "boolean", "default": false },
+        "lod_ratios": { "type": "array", "items": { "type": "number" } },
+        "postprocess_level": { "type": "string" },
+        "quality_preset": { "type": "string" },
+        "platforms": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/item" }
+    }
+  },
+  "$defs": {
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$" },
+        "kind": {
+          "type": "string",
+          "enum": ["character", "prop", "texture", "concept", "voice", "sfx", "music"]
+        },
+        "existing": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "glb": { "type": "string" },
+            "image": { "type": "string" },
+            "audio": { "type": "string" },
+            "animation_clip": { "type": "string" }
+          }
+        },
+        "prompts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "concept": { "type": "string" },
+            "negative": { "type": "string" },
+            "voice": { "type": "string" },
+            "sfx": { "type": "string" },
+            "music": { "type": "string" }
+          }
+        },
+        "style_ref": { "type": "string", "description": "Hero style anchor image path" },
+        "scale_meters": { "type": "number", "minimum": 0.01 },
+        "stages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "concept_art",
+              "texture_refine",
+              "image_to_3d",
+              "rig",
+              "motion",
+              "voice",
+              "sfx",
+              "music",
+              "postprocess"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

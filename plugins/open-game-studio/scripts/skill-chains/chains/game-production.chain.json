@@ -1,0 +1,115 @@
+{
+  "id": "game-production",
+  "version": "1.2.0",
+  "description": "D20 skill chain: high-end original design (short) → novelty steer → LLM Jev feed (cached) → graph branch → stage gates → specialist load → visual QA. Novelty-first. Jev decides; cheap LLMs feed; high-end authors design and reviews — never token-heavy generation.",
+  "feedMode": "auto",
+  "llm": {
+    "mode": "auto"
+  },
+  "graph": {
+    "seed": "d20-graph-v1",
+    "preferNovelStart": true,
+    "start": {
+      "gameplay": "rhythm",
+      "aesthetics": "noir_high_contrast",
+      "features": "narrative_branching"
+    }
+  },
+  "steps": [
+    {
+      "id": "S01_route_models",
+      "type": "deterministic",
+      "role": "scaffold",
+      "action": "route_policy_banner"
+    },
+    {
+      "id": "S02_graph_orient",
+      "type": "deterministic",
+      "role": "scaffold",
+      "action": "resolve_graph_node"
+    },
+    {
+      "id": "S02a_original_design",
+      "type": "llm",
+      "role": "original_design",
+      "action": "original_design",
+      "note": "High-end short authorship only — novel variant / complete break seed for downstream Jev feeds"
+    },
+    {
+      "id": "S02b_novelty_gate",
+      "type": "jev",
+      "role": "decision",
+      "jevKind": "novelty_gate",
+      "feedRole": "feed_generation",
+      "fixture": "novelty-gate",
+      "instructions": "Force novelty path; deny stock clones and pop-culture reskins."
+    },
+    {
+      "id": "S03_branch_choice",
+      "type": "jev",
+      "role": "skill_select",
+      "jevKind": "choice",
+      "feedRole": "candidate_gen",
+      "answerKey": "branch",
+      "fixture": "choice-branch",
+      "choiceLimit": 6,
+      "instructions": "Which neighboring design node best advances a novel variant or complete break given intent, innovation, and focus?",
+      "onAct": "advance_graph",
+      "gate": { "act": 0.75, "askHuman": 0.5, "deny": 0.3 }
+    },
+    {
+      "id": "S04_innovation_score",
+      "type": "jev",
+      "role": "score",
+      "jevKind": "score",
+      "feedRole": "rubric_draft",
+      "answerKey": "innovation_fit",
+      "fixture": "score-innovation",
+      "instructions": "Score break from stock genre and pop culture (also reused as token budget multiplier).",
+      "scoreCriteria": ["Stock clone", "Light twist", "Clear break", "Hostile or unprecedented"]
+    },
+    {
+      "id": "S05_stage_batch",
+      "type": "jev",
+      "role": "stage_gate",
+      "jevKind": "batch_stage_gate",
+      "feedRole": "feed_generation",
+      "fixture": "batch-stage-gate",
+      "criteria": {
+        "greybox_and_feel": "Grey box fun and feel before art",
+        "engine_3d_threejs": "Browser 3D scaffold and lookdev",
+        "engine_2d_phaser": "Browser 2D / pixel pipeline",
+        "worlds_and_atmosphere": "Lighting, sky, water, terrain",
+        "audio_and_music": "Adaptive soundtrack",
+        "package_and_ship": "QA, intro video, ship",
+        "other": "Another specialist"
+      }
+    },
+    {
+      "id": "S06_visual_box",
+      "type": "jev",
+      "role": "visual_qa",
+      "jevKind": "box",
+      "feedRole": "feed_generation",
+      "fixture": "box-focus",
+      "answerKey": "focus_box",
+      "optional": true,
+      "requiresImages": true,
+      "instructions": "the region of `capture` that most needs lookdev attention given focus"
+    },
+    {
+      "id": "S07_reuse_and_evolve",
+      "type": "deterministic",
+      "role": "scaffold",
+      "action": "apply_reuse_and_optimize"
+    },
+    {
+      "id": "S08_qualitative_escalation",
+      "type": "conditional",
+      "role": "qualitative_review",
+      "when": "escalateQualitativeReview",
+      "action": "request_high_end_review",
+      "note": "Opus/Astra/high-end only — no token-heavy generation"
+    }
+  ]
+}

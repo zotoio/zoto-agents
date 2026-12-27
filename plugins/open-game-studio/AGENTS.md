@@ -6,13 +6,15 @@ This repository is a vendor-neutral **Agent Plugin (v1.1.0)** combining security
 
 These studio-wide quality and architecture rules apply to **every** game built with this plugin:
 
-1. **All games must have creative and engaging intro videos, rendered on `zoto`.**
+1. **Always steer to novel variants or complete breaks from existing games and pop culture.**
+   Genre labels and tropes are scaffolding, not a license to clone. Prefer a novel variant (keep one verb; invert at least two staples), a complete break (refuse the cluster's expected win condition), or a hostile homage (looks familiar for ~10s, then reveals a different contract). Do not recreate named franchises, mascots, or "X but with Y skin." Extract mechanical feeling from references, invent new fiction + verb sets. See `skills/game-director/references/novelty-and-tropes.md` and the novelty gate in `skills/skill-chain-orchestrator/SKILL.md`. User **Avoid** lists and explicit homage requests override — otherwise novelty wins.
+2. **All games must have creative and engaging intro videos, rendered on `zoto`.**
    Capture every game's intro video on real GPU hardware (`zoto` RTX 4090) with real mixed audio (never a silent software-rendered clip), embed it in the game's `README.md` with a clickable poster fallback image for GitHub, and optionally wire it as a skippable in-game title/attract sequence (see `skills/package-and-ship/SKILL.md`).
-2. **All intros and games must have an adaptive soundtrack.**
+3. **All intros and games must have an adaptive soundtrack.**
    Every game **and** its `zoto`-rendered intro video must feature an adaptive soundtrack that dynamically responds to gameplay state, intensity, speed, transitions, and beats — never silent and never a flat static loop (see the 4-pillar audio stack in `skills/audio-and-music/SKILL.md`: Tone.js + ACE-Step + jsfxr + Kokoro).
-3. **Engine sounds, shooting, and other action sounds must become part of the music during play, and the music must adapt to player actions while still owning its overall track-specific music seed.**
+4. **Engine sounds, shooting, and other action sounds must become part of the music during play, and the music must adapt to player actions while still owning its overall track-specific music seed.**
    Each track/level/biome owns a deterministic `MusicSeed` (BPM, root key, scale/mode, chord progression, motif, timbre). Build continuous engines as multi-layered bassy synths (sub-bass root/fifth foundation + resonant detuned Reese/analog mid-bass opening with RPM/throttle/load + fifth/octave shimmer & boost/slipstream texture), tune and micro-quantize weapon/action SFX to the active chord and groove pocket, capture player action sequences (accelerate/brake/shoot) into a rolling 1–2 bar `ActionPhraseLooper` ostinato whose groove score charges the boost meter and cranks a tension build into an Ultra-Bass Drop on boost/overdrive activation, and feed player action telemetry back into fills, ducking, and filter sweeps without losing the track's seed identity (`skills/audio-and-music/references/sfx-and-voice-pipeline.md`).
-4. **Promote reusable game subsystems into shared monorepo packages (`packages/*`).**
+5. **Promote reusable game subsystems into shared monorepo packages (`packages/*`).**
    When generating multiple games or demos in a workspace, extract shared subsystems — adaptive audio & musical SFX (`@demos/audio`), NaN-safe HDR rendering/post-processing and procedural PBR/terrain/water shaders (`@demos/render`), and `zoto` GPU filming pipelines (`@demos/film`) — into shared `packages/*` libraries rather than duplicating them inside individual `games/*` folders.
 
 ## Entrypoint
@@ -36,7 +38,9 @@ For any request to design, build, upgrade, polish, or ship a game, start with **
 | Characters & animation | `skills/characters-and-animation/SKILL.md` | Mesh2Motion, three-vrm, Rigby2D, UniRig, Kimodo, HY-Motion-1.0 |
 | Autonomous enemies & AI | `skills/game-ai-yuka/SKILL.md` | Yuka steering, vision, memory, NavMesh, FSM |
 | Adaptive audio, music, SFX & voice | `skills/audio-and-music/SKILL.md` | Tone.js, ACE-Step 1.5/v1, jsfxr, Kokoro-82M voice & lip-sync |
-| AI art, PBR & 3D assets | `skills/ai-asset-pipeline/SKILL.md` | Local GPU (TRELLIS & TRELLIS.2), Material Maker, Blender MCP, img2threejs, paid APIs |
+| AI art, PBR & 3D assets | `skills/ai-asset-pipeline/SKILL.md` | Local GPU batch (TRELLIS & TRELLIS.2, ComfyUI), Material Maker, Blender MCP, img2threejs, paid APIs |
+| UHD orchestration & MCP | `skills/d20-orchestrator/SKILL.md` | Handoff contract, skill compose, local D20 MCP GPU control |
+| Jev skill chains & 1024-node design graph | `skills/skill-chain-orchestrator/SKILL.md` | Deterministic evolving chains; Jev (Box + images) decisions; LLM feed only; entropy fractal graph + human steering |
 | Online multiplayer | `skills/multiplayer-colyseus/SKILL.md` | Colyseus 0.18 authoritative rooms & schema |
 | QA, intro videos, packaging & release | `skills/package-and-ship/SKILL.md` | Canvas QA, playtest rounds, `zoto` intro videos, Genex Desktop, Tauri 2, Capacitor 9, itch.io butler |
 

@@ -1,0 +1,27 @@
+{
+  "note": "Heuristic SOMA BVH → humanoid rig (SkinTokens-style). Tune per asset on zoto.",
+  "bone_map": {
+    "pelvis": "Hips",
+    "spine_01": "Spine",
+    "spine_02": "Spine1",
+    "spine_03": "Spine2",
+    "neck_01": "Neck",
+    "head": "Head",
+    "clavicle_l": "LeftShoulder",
+    "upperarm_l": "LeftArm",
+    "lowerarm_l": "LeftForeArm",
+    "hand_l": "LeftHand",
+    "clavicle_r": "RightShoulder",
+    "upperarm_r": "RightArm",
+    "lowerarm_r": "RightForeArm",
+    "hand_r": "RightHand",
+    "thigh_l": "LeftUpLeg",
+    "calf_l": "LeftLeg",
+    "foot_l": "LeftFoot",
+    "ball_l": "LeftToeBase",
+    "thigh_r": "RightUpLeg",
+    "calf_r": "RightLeg",
+    "foot_r": "RightFoot",
+    "ball_r": "RightToeBase"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "repo": "zotoio/D20",
+  "version": "1.2.0",
+  "tag": "v1.2.0",
+  "commit": "250a54afccedcd387376e242f55ceccf66a772fd",
+  "claude": {
+    "source": "github",
+    "repo": "zotoio/D20",
+    "ref": "v1.2.0",
+    "sha": "250a54afccedcd387376e242f55ceccf66a772fd"
+  },
+  "codex": {
+    "source": "url",
+    "url": "https://github.com/zotoio/D20.git",
+    "ref": "v1.2.0",
+    "sha": "250a54afccedcd387376e242f55ceccf66a772fd"
+  },
+  "cursor": {
+    "source": "local",
+    "path": "plugins/open-game-studio"
+  }
+}

@@ -7,6 +7,7 @@
 
 const KEYS = [
   "OPENAI_API_KEY",
+  "D20_LLM_API_KEY",
   "GEMINI_API_KEY",
   "GOOGLE_API_KEY",
   "XAI_API_KEY",
@@ -14,6 +15,8 @@ const KEYS = [
   "ELEVENLABS_API_KEY",
   "ACESTEP_API_KEY",
   "BUTLER_API_KEY",
+  "TYPESAFE_API_KEY",
+  "JEV_API_KEY",
 ];
 
 for (const key of KEYS) {
