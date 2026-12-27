@@ -1,5 +1,5 @@
 {
-  "review_date": "2026-12-26",
+  "review_date": "2026-12-27",
   "defaults": {
     "comfyui_host": "127.0.0.1",
     "comfyui_port": 8188,
@@ -11,28 +11,77 @@
   },
   "runtime_python": {
     "comfyui": "3.11",
-    "trellis2": "3.10",
+    "trellis2": "3.11",
     "skintokens": "3.11",
-    "kimodo": "3.10",
+    "kimodo": "3.11",
     "qwen3_tts": "3.12",
     "stable_audio_3": "3.11",
-    "hunyuan3d_21": "3.10"
+    "hunyuan3d_21": "3.11"
   },
   "hf_client": {
-    "huggingface_hub": "0.36.2",
-    "note": "Installer, ogs_tool, and MCP batch subprocesses set HF_TOKEN_PATH to ~/.cache/huggingface/token when present; HF_HOME stays under <install_root>/models/hf_home."
+    "huggingface_hub": "2.8.0",
+    "note": "Download subprocesses set HF_TOKEN_PATH to ~/.cache/huggingface/token when present; HF_HOME stays under <install_root>/models/hf_home. Inference, ComfyUI, Blender, and ogs_tool children strip host tokens."
   },
   "trellis2_python_stack": {
-    "torch": "2.6.0+cu124",
+    "pytorch_index": "https://download.pytorch.org/whl/cu126",
+    "torch": "2.14.1",
+    "torchvision": "0.29.1",
     "transformers": "5.27.1",
-    "flash_attn": "2.7.3",
+    "flash_attn": "2.8.3.post2",
+    "flash_attn_policy": "try",
+    "attention_backend": "sdpa",
     "flash_attn_wheel_cuda_tag": "cu12",
-    "note": "Dao-AILab release wheels use cu12torch2.6…, not cu124."
+    "note": "Microsoft setup.sh pins torch 2.6.0 / flash-attn 2.7.3. D20 uses OSV-clean torch 2.14.1+cu126; flash-attn is best-effort (Dao wheel up to torch 2.8) then PyTorch SDPA. Rebuild CUDA extensions after torch upgrades."
+  },
+  "comfyui_python_stack": {
+    "pytorch_index": "https://pypi.org/simple",
+    "pytorch_extra_index": "https://download.pytorch.org/whl/cu126",
+    "torch": "2.16.0",
+    "torchvision": "0.29.2",
+    "note": "zoto ComfyUI already runs torch 2.16.0 (OSV-clean). Do not downgrade to older CUDA-index-only pins. Wheels from PyPI; cu126 extra-index for nvidia-* companion wheels."
+  },
+  "skintokens_python_stack": {
+    "pytorch_index": "https://download.pytorch.org/whl/cu126",
+    "torch": "2.14.1",
+    "torchvision": "0.29.1",
+    "flash_attn": "2.8.3.post2",
+    "flash_attn_policy": "try",
+    "attention_backend": "sdpa"
+  },
+  "kimodo_python_stack": {
+    "pytorch_index": "https://download.pytorch.org/whl/cu126",
+    "torch": "2.14.1",
+    "torchvision": "0.29.1",
+    "transformers": "5.27.1",
+    "note": "Editable --no-deps; D20 patches pyproject metadata and pins transformers==5.27.1 (OSV-clean)."
+  },
+  "qwen3_tts_python_stack": {
+    "pytorch_index": "https://download.pytorch.org/whl/cu126",
+    "torch": "2.14.1",
+    "torchaudio": "2.11.0",
+    "transformers": "5.27.1",
+    "note": "Editable --no-deps; patch @check_model_inputs for transformers 5.x. cu126 torchaudio 2.11.0 for torch 2.14."
   },
   "stable_audio_3_python_stack": {
-    "torch": "2.7.1+cu126",
+    "pytorch_index": "https://download.pytorch.org/whl/cu126",
+    "torch": "2.14.1",
+    "torchaudio": "2.11.0",
+    "transformers": "5.27.1",
     "model_id": "stabilityai/stable-audio-3-small-sfx",
-    "weights_revision": "05ca3857881c94a2b84026b1111c537d78f5f9f0"
+    "weights_revision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+    "note": "Upstream pyproject pins torch 2.7.1 (OSV); D20 patches metadata + stack torch 2.14.1+cu126."
+  },
+  "hunyuan3d_21_python_stack": {
+    "pytorch_index": "https://download.pytorch.org/whl/cu126",
+    "torch": "2.14.1",
+    "torchvision": "0.29.1"
+  },
+  "ace_step_python_stack": {
+    "pytorch_index": "https://download.pytorch.org/whl/cu126",
+    "torch": "2.14.1",
+    "torchvision": "0.29.1",
+    "torchaudio": "2.11.0",
+    "note": "ACE-Step 1.5 bundled at bundled_d20.ace_step; separate venv on zoto (not ogs-local-gpu tool key). OSV scan + constraints align Linux x86_64 CUDA."
   },
   "nvidia_deps": {
     "nvdiffrast": {
@@ -204,10 +253,14 @@
     }
   },
   "bundled_d20": {
-    "ace_step": { "commit": "2e59c9d00d62c86ddb3d3b779203a20663f001f7" },
+    "ace_step": {
+      "commit": "2e59c9d00d62c86ddb3d3b779203a20663f001f7",
+      "repo": "https://github.com/ACE-Step/ACE-Step-1.5.git"
+    },
     "mesh2motion": {
       "commit": "342da14956893dab0d2a4687588c2ce09f423e01",
-      "animation_license": "CC0-1.0"
+      "animation_license": "CC0-1.0",
+      "repo": "https://github.com/Mesh2Motion/mesh2motion-app.git"
     }
   }
 }

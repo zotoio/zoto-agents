@@ -9,6 +9,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+from ..install.hf_auth import inference_env
 from ..studio import (
     blender_argv,
     blender_env_for_studio,
@@ -120,7 +121,14 @@ class PostprocessAdapter:
             "--compress",
             "meshopt",
         ]
-        proc = subprocess.run(cmd, capture_output=True, text=True, cwd=str(ctx.project_root), check=False)
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            cwd=str(ctx.project_root),
+            env=inference_env(install_root=ctx.install_root),
+            check=False,
+        )
         if proc.returncode == 0 and tmp.is_file():
             tmp.replace(glb)
             ctx.telemetry.record("gltf_transform_ok", file=str(glb))

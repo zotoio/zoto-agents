@@ -10,7 +10,8 @@ from pathlib import Path
 from typing import Iterator
 
 from .http_loopback import request_json
-from .upstream.paths import comfyui_dir, venv_python
+from .install.hf_auth import inference_env
+from .upstream.paths import comfyui_dir, install_root, venv_python
 
 
 def _base(host: str, port: int) -> str:
@@ -46,7 +47,7 @@ def comfyui_server(host: str = "127.0.0.1", port: int = 8188) -> Iterator[None]:
     if not py.is_file() or not (root / "main.py").is_file():
         raise FileNotFoundError("ComfyUI venv or main.py missing — run setup_local_gpu.py --install comfyui")
 
-    env = os.environ.copy()
+    env = inference_env(install_root=install_root())
     env.setdefault("COMFYUI_HOST", host)
     env.setdefault("COMFYUI_PORT", str(port))
     log_path = root.parent.parent / "logs" / "comfyui.log"

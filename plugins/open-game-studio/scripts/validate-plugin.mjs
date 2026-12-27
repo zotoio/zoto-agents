@@ -394,6 +394,35 @@ function validateCatalog() {
   console.log(`Validated ${libraries.length} catalog entries against the schema, notices, security review and skills.`);
 }
 
+function validateSecurityHygiene() {
+  const HIDDEN_UNICODE_RE = /[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\u00ad\ufeff\u{E0000}-\u{E007F}]/u;
+  const LIVE_SECRET_RE = /\b(hf_[A-Za-z0-9]{20,}|sk-(?:proj-|ant-[A-Za-z0-9]+-)?[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16})\b/;
+  const TEXT_EXT = new Set([".md", ".mdc", ".mjs", ".cjs", ".js", ".ts", ".tsx", ".py", ".sh", ".bash", ".json", ".yml", ".yaml", ".txt", ".toml", ".html"]);
+
+  function walk(dir) {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === ".git" || entry.name === "node_modules" || entry.name === "__pycache__" || entry.name === ".venv") continue;
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+        continue;
+      }
+      if (!entry.isFile()) continue;
+      const ext = path.extname(entry.name).toLowerCase();
+      if (!TEXT_EXT.has(ext) && !["hooks.json", "AGENTS.md", "mcp.json"].includes(entry.name)) continue;
+      const rel = path.relative(ROOT, full);
+      const raw = readFileSync(full, "utf8");
+      if (HIDDEN_UNICODE_RE.test(raw)) fail(`${rel} contains hidden/bidi Unicode characters`);
+      if (LIVE_SECRET_RE.test(raw) && !rel.startsWith(`scripts${path.sep}tests`) && rel !== path.join("scripts", "test-hooks.mjs")) {
+        fail(`${rel} contains an embedded credential-like token`);
+      }
+    }
+  }
+
+  walk(ROOT);
+  console.log("Validated repo-wide hidden Unicode and embedded credential hygiene.");
+}
+
 checkContainment(ROOT);
 validateManifest();
 validateMcpJson();
@@ -402,6 +431,7 @@ validateHooks();
 validateSkills();
 validateCrossSkillPaths();
 validateCatalog();
+validateSecurityHygiene();
 
 for (const w of warnings) console.warn(`WARN  ${w}`);
 for (const e of errors) console.error(`FAIL  ${e}`);

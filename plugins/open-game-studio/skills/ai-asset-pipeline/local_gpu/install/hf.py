@@ -1,21 +1,27 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
 from typing import Any
 
-from .hf_auth import augment_hf_env
+from .hf_auth import augment_hf_env, strip_secret_env
 
 # Pin hub client; modern releases expose the `hf` console script (not huggingface-cli).
-HF_HUB_PIN = "huggingface_hub==0.36.2"
+HF_HUB_PIN = "huggingface_hub==2.8.0"
 
 
 def bootstrap_hf_venv(venv_python: Path, hub_pin: str | None = None) -> None:
     pin = hub_pin or HF_HUB_PIN
-    subprocess.run([str(venv_python), "-m", "pip", "install", "-U", "pip", "wheel"], check=True)
-    subprocess.run([str(venv_python), "-m", "pip", "install", f"huggingface_hub=={pin.split('==')[-1]}"], check=True)
+    clean_env = strip_secret_env(os.environ.copy(), keep_hf_auth=False)
+    subprocess.run([str(venv_python), "-m", "pip", "install", "-U", "pip", "wheel"], check=True, env=clean_env)
+    subprocess.run(
+        [str(venv_python), "-m", "pip", "install", f"huggingface_hub=={pin.split('==')[-1]}"],
+        check=True,
+        env=clean_env,
+    )
 
 
 def hf_cli(py: Path) -> list[str]:
