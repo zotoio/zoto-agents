@@ -1,7 +1,7 @@
 schema_version: 1
 created_at: 2026-05-03T07:47:43+00:00
-updated_at: 2026-12-27T07:19:33.846Z
-git_ref: d64e67216c8136a0f6853df5b03fe1ba633f4242
+updated_at: 2026-12-27T08:31:37.857Z
+git_ref: 77e6a8e609dc4454a95133141e66daf3f607e913
 generated_by: zoto-update-evals
 discovery_config:
   discoveryTargets:
@@ -1169,7 +1169,7 @@ targets:
   - id: skill:zoto-create-spec
     kind: skill
     path: plugins/zoto-spec-system/skills/zoto-create-spec/SKILL.md
-    content_hash: d5d8f31ae3c2fc3824ac0cdbaf6bbc4f165994b8696d5cc71bd4327f848016a2
+    content_hash: db311225a08cba57e27ef0f563b14c3c4dcdacf7135274ff5b9b68098234b131
     public_surface:
       frontmatter:
         name: zoto-create-spec
@@ -1183,7 +1183,7 @@ targets:
   - id: skill:zoto-execute-spec
     kind: skill
     path: plugins/zoto-spec-system/skills/zoto-execute-spec/SKILL.md
-    content_hash: 40459613cf2c8a999434b2237d1b3de317bd08f7ca3abf0921c8537934152443
+    content_hash: 20bcd41878c6f3eb5a67f6aed19586ed30f0e4b2668bc94bf69cd68fbaf54a04
     public_surface:
       frontmatter:
         name: zoto-execute-spec
@@ -1207,6 +1207,19 @@ targets:
           or to assess and improve a spec before running zoto-execute-spec.
     eval_files:
       - plugins/zoto-spec-system/skills/zoto-judge-spec/evals/evals.json
+  - id: skill:zoto-spec-inception
+    kind: skill
+    path: plugins/zoto-spec-system/skills/zoto-spec-inception/SKILL.md
+    content_hash: 382ca42a54e1e2f650b43f7d23e8169f55012ddc8894ba101cc0dabf5487731d
+    public_surface:
+      frontmatter:
+        name: zoto-spec-inception
+        description: Template-guided inception interview with adaptive branches,
+          save/resume, plan approval, spec creation, and execution handoff.
+          Consuming plugins supply YAML templates. Use node scripts/spec-run.mjs
+          for CLIs in game repos without pnpm.
+    eval_files:
+      - plugins/zoto-spec-system/skills/zoto-spec-inception/evals/evals.json
   - id: command:z-mcp-swarm-analyse
     kind: command
     path: plugins/botz-mcp-swarm/commands/z-mcp-swarm-analyse.md
@@ -2084,6 +2097,17 @@ targets:
           progress tracking, and completion verification.
     eval_files:
       - plugins/zoto-spec-system/commands/evals/z-spec-execute.json
+  - id: command:z-spec-inception
+    kind: command
+    path: plugins/zoto-spec-system/commands/z-spec-inception.md
+    content_hash: c6dafe209bc620d2c1f691d61c6eeb5d3d4b18a7f493926b423d261ec9b2a2b2
+    public_surface:
+      frontmatter:
+        name: z-spec-inception
+        description: Template-guided inception interview that captures a brief and plan,
+          then hands off to spec creation.
+    eval_files:
+      - plugins/zoto-spec-system/commands/evals/z-spec-inception.json
   - id: command:z-spec-init
     kind: command
     path: plugins/zoto-spec-system/commands/z-spec-init.md
@@ -2555,17 +2579,3 @@ targets:
       workspace: .cursor
     eval_files:
       - .cursor/hooks/evals/hooks.json
-  - id: skill:zoto-spec-inception
-    kind: skill
-    path: plugins/zoto-spec-system/skills/zoto-spec-inception/SKILL.md
-    content_hash: e5d36b12f3c31ebeffe3760f2d2aefc07ab24a92d0bb9f363a27905e65ba3cd5
-    public_surface:
-      frontmatter:
-        name: zoto-spec-inception
-        description: Run a template-guided inception interview that captures a
-          structured brief and plan, then hands off to /z-spec-create. Consuming
-          plugins supply a YAML template; the host runs deterministic planning
-          CLIs and uses askQuestion for gaps. Use when starting a spec-backed
-          initiative with a domain template.
-    eval_files:
-      - plugins/zoto-spec-system/skills/zoto-spec-inception/evals/evals.json

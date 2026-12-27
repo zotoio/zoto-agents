@@ -9,6 +9,51 @@ const SCHEMA_PATH = join(__dirname, "..", "templates", "schema", "inception-temp
 
 export type ComplexityTier = "simple" | "medium" | "complex";
 export type AskWhen = "missing" | "always" | "gap";
+export type DetectMode = "any" | "all" | "majority";
+
+export interface FollowUpWhen {
+  briefPatterns?: string[];
+  answerPatterns?: string[];
+  fieldPatterns?: Record<string, string[]>;
+  tiers?: ComplexityTier[];
+  answerToQuestionId?: string;
+  capturedAnswerPatterns?: string[];
+}
+
+export interface FollowUpQuestion {
+  id: string;
+  prompt: string;
+  mapsTo: string;
+  captureAs?: string;
+  askWhen?: AskWhen;
+  priority?: number;
+  when: FollowUpWhen;
+}
+
+export interface InceptionQuestion {
+  id: string;
+  prompt: string;
+  mapsTo: string;
+  askWhen: AskWhen;
+  tiers?: ComplexityTier[];
+  priority?: number;
+  followUps?: FollowUpQuestion[];
+}
+
+export interface ExecutionCheckpoint {
+  id: string;
+  label: string;
+  verification?: string;
+  skillRef?: string;
+}
+
+export interface ExecutionStage {
+  id: string;
+  title: string;
+  skillRef?: string;
+  stageNumber?: number;
+  checkpoints?: ExecutionCheckpoint[];
+}
 
 export interface InceptionTemplate {
   apiVersion: "spec-inception-template/v1";
@@ -28,26 +73,42 @@ export interface InceptionTemplate {
     stageIds?: number[];
     required: boolean;
     detectPatterns?: string[];
+    detectMode?: DetectMode;
+    minEvidenceChars?: number;
   }>;
   stages: Array<{
     id: string;
     number: number;
     title: string;
     skillRef?: string;
-    questions: Array<{
-      id: string;
-      prompt: string;
-      mapsTo: string;
-      askWhen: AskWhen;
-      tiers?: ComplexityTier[];
-      priority?: number;
-    }>;
+    questions: InceptionQuestion[];
   }>;
   plan: {
     handoffCommand: string;
     briefArtifact: string;
     planArtifact: string;
     specHint?: string;
+    executionHandoffCommand?: string;
+  };
+  persistence?: {
+    sessionArtifact?: string;
+    handoffRecord?: string;
+  };
+  execution?: {
+    enabled: boolean;
+    requiresPlanApproval?: boolean;
+    createGuidance?: {
+      skillRef?: string;
+      generatorPreamble?: string;
+      subtaskAlignmentHint?: string;
+    };
+    executeGuidance?: {
+      skillRef?: string;
+      stages?: ExecutionStage[];
+      verificationCheckpoints?: ExecutionCheckpoint[];
+      assetPipelineAfterStageNumber?: number;
+      userStopAfterStages?: number[];
+    };
   };
 }
 
