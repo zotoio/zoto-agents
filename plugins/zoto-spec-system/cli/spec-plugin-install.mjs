@@ -147,10 +147,34 @@ function findPluginInExtracted(extractRoot) {
   }
   throw new Error(`Extracted archive missing ${PLUGIN_SUBPATH}`);
 }
+function assertTarballEntryPathsSafe(entries) {
+  for (const raw of entries) {
+    const entry = raw.trim().replace(/\/$/, "");
+    if (!entry) continue;
+    if (entry.startsWith("/") || /^[A-Za-z]:[\\/]/.test(entry)) {
+      throw new Error(`Refusing tarball with absolute path entry: ${entry}`);
+    }
+    const segments = entry.split(/[/\\]/);
+    if (segments.some((seg) => seg === "..")) {
+      throw new Error(`Refusing tarball with path traversal entry: ${entry}`);
+    }
+  }
+}
+function listTarballEntries(archivePath) {
+  const listing = execFileSync("tar", ["-tzf", archivePath], {
+    encoding: "utf-8",
+    maxBuffer: 64 * 1024 * 1024
+  });
+  return listing.split("\n");
+}
 async function extractGithubArchive(archivePath, extractRoot) {
+  assertTarballEntryPathsSafe(listTarballEntries(archivePath));
   mkdirSync(extractRoot, { recursive: true });
-  execFileSync("tar", ["-xzf", archivePath, "-C", extractRoot], { stdio: "pipe" });
-  return findPluginInExtracted(extractRoot);
+  const absExtract = resolve(extractRoot);
+  execFileSync("tar", ["-xzf", archivePath, "-C", absExtract, "--no-same-owner"], {
+    stdio: "pipe"
+  });
+  return findPluginInExtracted(absExtract);
 }
 var PLUGIN_DIRS = [
   ".cursor-plugin",
