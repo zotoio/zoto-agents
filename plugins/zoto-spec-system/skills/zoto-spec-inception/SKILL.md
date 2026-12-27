@@ -35,7 +35,7 @@ Do **not** require `pnpm` in the game repo. Always prefer:
 node <pluginRoot>/scripts/spec-run.mjs <script-base> -- [args]
 ```
 
-Scripts: `spec-plugin-probe`, `spec-plugin-install`, `spec-template-validate`, `spec-inception-plan`, `spec-inception-handoff`.
+Scripts: `spec-plugin-probe`, `spec-plugin-install`, `spec-template-validate`, `spec-inception-plan`, `spec-inception-handoff`, `spec-inception-bind`.
 
 ## Workflow
 
@@ -119,9 +119,17 @@ Inception handoff: @.zoto/spec-system/inception/<id>.handoff.json
 
 When `execution.createGuidance.generatorPreamble` is present, prepend it to the generator prompt.
 
+Immediately after the spec directory is created, **bind** the handoff to that spec (required for automatic execution guidance in later sessions):
+
+```bash
+node <pluginRoot>/scripts/spec-run.mjs spec-inception-bind -- \
+  --handoff .zoto/spec-system/inception/<template-id>.handoff.json \
+  --spec-dir <specsDir>/<yyyymmdd>-<feature>
+```
+
 ### Step 8 — Spec execution
 
-After the spec is **Ready for Review** and the user approves execution, run **`plan.executionHandoffCommand`** (usually `/z-spec-execute`). Follow `execution.executeGuidance` stages, skills, and verification checkpoints from the template.
+After the spec is **Ready for Review** and the user approves execution, run **`plan.executionHandoffCommand`** (usually `/z-spec-execute`) targeting **only that spec directory**. The executor loads `inception.spec-binding.json` from inside the spec — **no handoff `@` required** in a new session. Follow bound `executeGuidance` stages, skills, and verification checkpoints.
 
 ## Plugin installation
 

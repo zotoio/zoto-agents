@@ -6,38 +6,14 @@ import {
 import {
   loadInceptionTemplateFile
 } from "./chunk-EK6FC2NX.mjs";
+import {
+  buildHandoffRecord
+} from "./chunk-X6B6PE6M.mjs";
 import "./chunk-DK63AAAM.mjs";
 
 // scripts/spec-inception-handoff.ts
 import { mkdirSync, writeFileSync } from "fs";
 import { dirname } from "path";
-
-// src/inception-handoff.ts
-var INCEPTION_HANDOFF_API = "spec-inception-handoff/v1";
-function buildHandoffRecord(template, templatePath, tier, captured, planApproved) {
-  const executionEnabled = Boolean(template.execution?.enabled);
-  return {
-    apiVersion: INCEPTION_HANDOFF_API,
-    templateId: template.id,
-    templatePath,
-    tier,
-    briefArtifact: template.plan.briefArtifact,
-    planArtifact: template.plan.planArtifact,
-    planApproved,
-    handoffScope: "explicit_reference_only",
-    issuedAt: (/* @__PURE__ */ new Date()).toISOString(),
-    executionEnabled,
-    handoffCommand: template.plan.handoffCommand,
-    executionHandoffCommand: template.plan.executionHandoffCommand ?? (executionEnabled ? "/z-spec-execute" : null),
-    createGuidance: template.execution?.createGuidance ?? null,
-    executeGuidance: template.execution?.executeGuidance ?? null,
-    capturedSummary: Object.fromEntries(
-      Object.entries(captured).filter(([k]) => !k.startsWith("_"))
-    )
-  };
-}
-
-// scripts/spec-inception-handoff.ts
 function main() {
   const tIdx = process.argv.indexOf("--template");
   const tierIdx = process.argv.indexOf("--tier");

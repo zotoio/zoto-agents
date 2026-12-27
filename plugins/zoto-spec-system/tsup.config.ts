@@ -17,6 +17,7 @@ export default defineConfig([
       "spec-template-validate": "scripts/spec-template-validate.ts",
       "spec-inception-plan": "scripts/spec-inception-plan.ts",
       "spec-inception-handoff": "scripts/spec-inception-handoff.ts",
+      "spec-inception-bind": "scripts/spec-inception-bind.ts",
     },
     outDir: "cli",
     format: ["esm"],
