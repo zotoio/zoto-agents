@@ -8,7 +8,7 @@ import {
   parseSemver,
   probeSpecPlugin,
   resolveHostInstallLayout
-} from "./chunk-U2MKW7XP.mjs";
+} from "./chunk-VFGHKRQN.mjs";
 import "./chunk-DK63AAAM.mjs";
 
 // src/plugin-install.ts
@@ -32,17 +32,36 @@ var DEFAULT_SPEC_SYSTEM_RELEASE_REF = "v0.10.0";
 var PLUGIN_SUBPATH = "plugins/zoto-spec-system";
 var PLUGIN_NAME = "zoto-spec-system";
 var PLUGIN_ID = `${PLUGIN_NAME}@local`;
-function loadJson(path) {
-  if (!existsSync(path)) return {};
+var ALLOWED_DOWNLOAD_HOSTS = /* @__PURE__ */ new Set([
+  "github.com",
+  "codeload.github.com",
+  "objects.githubusercontent.com"
+]);
+function readJsonFile(path) {
+  if (!existsSync(path)) {
+    return { ok: true, data: {}, missing: true };
+  }
   try {
-    return JSON.parse(readFileSync(path, "utf-8"));
-  } catch {
-    return {};
+    const raw = readFileSync(path, "utf-8");
+    const data = JSON.parse(raw);
+    if (data === null || typeof data !== "object" || Array.isArray(data)) {
+      return { ok: false, error: "JSON root must be an object", path };
+    }
+    return { ok: true, data, missing: false };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return { ok: false, error: msg, path };
   }
 }
 function registerClaudePlugin(installDir, dryRun) {
   const claudePlugins = join(homedir(), ".claude", "plugins", "installed_plugins.json");
-  const data = loadJson(claudePlugins);
+  const pluginsRead = readJsonFile(claudePlugins);
+  if (!pluginsRead.ok) {
+    throw new Error(
+      `Refusing to install: cannot parse ${pluginsRead.path} (${pluginsRead.error}). Fix the file manually and retry.`
+    );
+  }
+  const data = pluginsRead.data;
   const plugins = data.plugins ?? {};
   const existing = Array.isArray(plugins[PLUGIN_ID]) ? plugins[PLUGIN_ID] : [];
   const filtered = existing.filter(
@@ -56,7 +75,13 @@ function registerClaudePlugin(installDir, dryRun) {
   writeFileSync(claudePlugins, `${JSON.stringify(data, null, 2)}
 `, "utf-8");
   const settingsPath = join(homedir(), ".claude", "settings.json");
-  const settings = loadJson(settingsPath);
+  const settingsRead = readJsonFile(settingsPath);
+  if (!settingsRead.ok) {
+    throw new Error(
+      `Refusing to install: cannot parse ${settingsRead.path} (${settingsRead.error}). Fix the file manually and retry.`
+    );
+  }
+  const settings = settingsRead.data;
   const enabled = settings.enabledPlugins ?? {};
   enabled[PLUGIN_ID] = true;
   settings.enabledPlugins = enabled;
@@ -64,11 +89,28 @@ function registerClaudePlugin(installDir, dryRun) {
   writeFileSync(settingsPath, `${JSON.stringify(settings, null, 2)}
 `, "utf-8");
 }
+function assertAllowedDownloadUrl(currentUrl) {
+  let host;
+  try {
+    host = new URL(currentUrl).hostname.toLowerCase();
+  } catch {
+    throw new Error(`Invalid download URL: ${currentUrl}`);
+  }
+  if (!ALLOWED_DOWNLOAD_HOSTS.has(host)) {
+    throw new Error(`Refusing download from untrusted host: ${host}`);
+  }
+}
 async function downloadFile(url, destFile) {
   await new Promise((resolvePromise, reject) => {
     const fetch = (currentUrl, redirects) => {
       if (redirects > 5) {
         reject(new Error(`Too many redirects for ${url}`));
+        return;
+      }
+      try {
+        assertAllowedDownloadUrl(currentUrl);
+      } catch (err) {
+        reject(err);
         return;
       }
       httpsGet(currentUrl, (res) => {
@@ -78,7 +120,8 @@ async function downloadFile(url, destFile) {
             reject(new Error(`Redirect without location for ${currentUrl}`));
             return;
           }
-          fetch(loc, redirects + 1);
+          const next = new URL(loc, currentUrl).href;
+          fetch(next, redirects + 1);
           return;
         }
         if (res.statusCode !== 200) {
@@ -96,11 +139,11 @@ async function downloadFile(url, destFile) {
 }
 function findPluginInExtracted(extractRoot) {
   const direct = join(extractRoot, PLUGIN_SUBPATH);
-  if (existsSync(direct)) return direct;
+  if (existsSync(direct)) return resolve(direct);
   for (const ent of readdirSync(extractRoot, { withFileTypes: true })) {
     if (!ent.isDirectory()) continue;
     const candidate = join(extractRoot, ent.name, PLUGIN_SUBPATH);
-    if (existsSync(candidate)) return candidate;
+    if (existsSync(candidate)) return resolve(candidate);
   }
   throw new Error(`Extracted archive missing ${PLUGIN_SUBPATH}`);
 }
@@ -111,6 +154,7 @@ async function extractGithubArchive(archivePath, extractRoot) {
 }
 var PLUGIN_DIRS = [
   ".cursor-plugin",
+  ".claude-plugin",
   "agents",
   "commands",
   "docs",
@@ -122,8 +166,16 @@ var PLUGIN_DIRS = [
   "templates",
   "cli"
 ];
-var PLUGIN_FILES = ["CHANGELOG.md", "LICENSE", "README.md", "package.json"];
+var PLUGIN_FILES = [
+  "CHANGELOG.md",
+  "LICENSE",
+  "README.md",
+  "package.json",
+  "plugin.json",
+  "package-lock.json"
+];
 function copyPluginTree(src, dest, dryRun) {
+  const absSrc = resolve(src);
   if (dryRun) return;
   if (existsSync(dest)) {
     const backup = `${dest}.backup-${Date.now()}`;
@@ -132,12 +184,17 @@ function copyPluginTree(src, dest, dryRun) {
   }
   mkdirSync(dest, { recursive: true });
   for (const dir of PLUGIN_DIRS) {
-    const from = join(src, dir);
-    if (existsSync(from)) cpSync(from, join(dest, dir), { recursive: true });
+    const from = join(absSrc, dir);
+    if (existsSync(from)) {
+      const to = join(dest, dir);
+      cpSync(from, to, { recursive: true });
+    }
   }
   for (const file of PLUGIN_FILES) {
-    const from = join(src, file);
-    if (existsSync(from)) cpSync(from, join(dest, file));
+    const from = join(absSrc, file);
+    if (existsSync(from)) {
+      cpSync(from, join(dest, file));
+    }
   }
 }
 function ensurePluginDependencies(installDir, dryRun) {

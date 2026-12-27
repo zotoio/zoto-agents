@@ -2,7 +2,7 @@
 import { createRequire as __specCreateRequire } from "module"; const require = __specCreateRequire(import.meta.url);
 import {
   mergeCapturedBrief
-} from "./chunk-MJPUPLCS.mjs";
+} from "./chunk-3ZM7V7SK.mjs";
 import {
   loadInceptionTemplateFile
 } from "./chunk-EK6FC2NX.mjs";
@@ -24,6 +24,8 @@ function buildHandoffRecord(template, templatePath, tier, captured, planApproved
     briefArtifact: template.plan.briefArtifact,
     planArtifact: template.plan.planArtifact,
     planApproved,
+    handoffScope: "explicit_reference_only",
+    issuedAt: (/* @__PURE__ */ new Date()).toISOString(),
     executionEnabled,
     handoffCommand: template.plan.handoffCommand,
     executionHandoffCommand: template.plan.executionHandoffCommand ?? (executionEnabled ? "/z-spec-execute" : null),

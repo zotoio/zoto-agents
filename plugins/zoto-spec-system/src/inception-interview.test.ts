@@ -3,7 +3,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import YAML from "yaml";
 import type { InceptionTemplate } from "./inception-template.js";
-import { buildInterviewPlan, inferComplexityTier } from "./inception-interview.js";
+import {
+  buildInterviewPlan,
+  extractBriefFieldsFromText,
+  inferComplexityTier,
+} from "./inception-interview.js";
 
 const exampleTemplate = YAML.parse(
   readFileSync(
@@ -55,6 +59,54 @@ describe("adaptive inception interviewing", () => {
     const plan = buildInterviewPlan(weak, d20Template);
     const pitch = plan.coverage.find((c) => c.fieldId === "pitch_sentence");
     expect(pitch?.covered).toBe(false);
+  });
+
+  it("extracts field content from sentences in a detailed brief", () => {
+    const d20Path = join(
+      import.meta.dirname,
+      "..",
+      "..",
+      "..",
+      "D20",
+      "skills",
+      "d20-inception",
+      "templates",
+      "d20-game-inception.template.yml",
+    );
+    if (!existsSync(d20Path)) return;
+    const d20Template = YAML.parse(readFileSync(d20Path, "utf-8")) as InceptionTemplate;
+    const detailed =
+      "You pilot a salvage drone through a collapsing orbital station while power dies. " +
+      "The player should feel clever routing power in the first 30 seconds. Browser 3D with Three.js.";
+    const extracted = extractBriefFieldsFromText(detailed, d20Template);
+    expect(extracted.pitch_sentence).toMatch(/You pilot/i);
+  });
+
+  it("enqueues answer-triggered follow-ups after pitch_core is answered", () => {
+    const d20Path = join(
+      import.meta.dirname,
+      "..",
+      "..",
+      "..",
+      "D20",
+      "skills",
+      "d20-inception",
+      "templates",
+      "d20-game-inception.template.yml",
+    );
+    if (!existsSync(d20Path)) return;
+    const d20Template = YAML.parse(readFileSync(d20Path, "utf-8")) as InceptionTemplate;
+    const seed =
+      "We are planning a browser 3D prototype with full production rigor and multiple biomes later.";
+    const plan = buildInterviewPlan(seed, d20Template, {
+      answeredQuestionIds: ["pitch_core"],
+      answersByQuestionId: {
+        pitch_core: "You dodge debris through a dying station while oxygen ticks down",
+      },
+      captured: { pitch_sentence: "You dodge debris through a dying station while oxygen ticks down" },
+    });
+    expect(["medium", "complex"]).toContain(plan.tier);
+    expect(plan.questions.some((q) => q.questionId === "pitch_stakes")).toBe(true);
   });
 
   it("adds multiplayer follow-up for complex briefs", () => {

@@ -2,7 +2,7 @@
 import { createRequire as __specCreateRequire } from "module"; const require = __specCreateRequire(import.meta.url);
 import {
   probeSpecPlugin
-} from "./chunk-U2MKW7XP.mjs";
+} from "./chunk-VFGHKRQN.mjs";
 import "./chunk-DK63AAAM.mjs";
 
 // scripts/spec-plugin-probe.ts

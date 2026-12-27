@@ -60,7 +60,19 @@ node <pluginRoot>/scripts/spec-run.mjs spec-inception-plan -- \
 
 Parse JSON: `tier`, `coverage`, `questions`, `followUpCount`, `sessionFile`.
 
-Re-run with `--answers-json '{"captured":{"pitch_sentence":"..."},"answeredQuestionIds":["pitch_core"]}'` and `--save-session` after each tranche of user answers to support **save/resume**.
+Re-run with:
+
+```json
+{
+  "captured": { "pitch_sentence": "..." },
+  "answeredQuestionIds": ["pitch_core"],
+  "answersByQuestionId": { "pitch_core": "user answer text" }
+}
+```
+
+Use **`captureAs`** fields from the template so follow-up answers stay in separate brief fields (do not overwrite parent fields). After each answer, replan with `--answers-json` so **answer-triggered follow-ups** enqueue. Save with `--save-session` for **save/resume**.
+
+For a **detailed user brief**, read it for meaning first, map content into `captured` fields (the planner also runs sentence-level `extractBriefFieldsFromText`), then run `spec-inception-plan` again before asking questions.
 
 ### Step 3 — Interview (adaptive branches)
 

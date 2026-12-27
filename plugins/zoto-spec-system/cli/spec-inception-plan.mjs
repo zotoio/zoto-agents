@@ -5,7 +5,7 @@ import {
   mergeCapturedBrief,
   renderBriefMarkdown,
   renderPlanMarkdown
-} from "./chunk-MJPUPLCS.mjs";
+} from "./chunk-3ZM7V7SK.mjs";
 import {
   loadInceptionTemplateFile,
   require_dist

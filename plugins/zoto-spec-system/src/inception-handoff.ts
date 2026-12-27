@@ -14,6 +14,9 @@ export interface InceptionHandoffRecord {
   briefArtifact: string;
   planArtifact: string;
   planApproved: boolean;
+  /** Only honour this record when the user @-references it in the current spec-create/execute turn. */
+  handoffScope: "explicit_reference_only";
+  issuedAt: string;
   executionEnabled: boolean;
   handoffCommand: string;
   executionHandoffCommand: string | null;
@@ -42,6 +45,8 @@ export function buildHandoffRecord(
     briefArtifact: template.plan.briefArtifact,
     planArtifact: template.plan.planArtifact,
     planApproved,
+    handoffScope: "explicit_reference_only",
+    issuedAt: new Date().toISOString(),
     executionEnabled,
     handoffCommand: template.plan.handoffCommand,
     executionHandoffCommand:

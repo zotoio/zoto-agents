@@ -18,10 +18,12 @@ If the config file is missing, use defaults for both fields.
 
 ### Inception handoff (template-guided)
 
-When `.zoto/spec-system/inception/*.handoff.json` exists or the user attaches one from a template-guided inception:
+Apply an inception handoff **only** when the user explicitly `@`-references that handoff JSON in the **current** `/z-spec-create` invocation (for example `@.zoto/spec-system/inception/d20-game-inception.handoff.json`). **Do not** load stale handoff files from disk for unrelated specs.
+
+When a handoff is explicitly attached and `handoffScope` is `explicit_reference_only`:
 
 1. Treat `capturedSummary` and `createGuidance.generatorPreamble` as **signed-off requirements** for Step 1 (skip re-interviewing the same fields unless the user edits the brief).
-2. Align subtask proposals with `createGuidance.subtaskAlignmentHint` and any `executeGuidance.stages` from the handoff file.
+2. Align subtasks with game-director **eight stages** from the handoff `executeGuidance` (stages 1–4 captured in the brief; engineering work covers stages 2–8 execution).
 3. Link `briefArtifact` from the handoff in the spec overview.
 
 ## When to Use
