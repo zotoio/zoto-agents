@@ -6,9 +6,15 @@ export default defineConfig([
     outDir: "hooks",
     format: ["esm"],
     outExtension: () => ({ js: ".mjs" }),
+    splitting: false,
     clean: false,
     sourcemap: false,
     dts: false,
+    platform: "node",
+    banner: {
+      js: 'import { createRequire as __specCreateRequire } from "module"; const require = __specCreateRequire(import.meta.url);',
+    },
+    noExternal: [/^ajv/, /^yaml/, /^\.\//],
   },
   {
     entry: {
