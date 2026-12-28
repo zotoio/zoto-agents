@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -56,6 +58,17 @@ test("package rewrite maps upstream package name to marketplace scope", () => {
   assert.equal(pkgUp.name, "@zoto-agents/open-game-studio");
 });
 
+test("package.json bin CLIs exist and preserve executable mode", () => {
+  const pkg = JSON.parse(readFileSync(join(pluginDir, "package.json"), "utf8"));
+  assert.ok(pkg.bin && typeof pkg.bin === "object", "expected bin entries in package.json");
+  for (const name of ["d20-visual-qa", "d20-hero-asset", "d20-capture-webgl"]) {
+    assert.ok(pkg.bin[name], `missing bin entry ${name}`);
+    const abs = join(pluginDir, pkg.bin[name]);
+    assert.ok(existsSync(abs), `bin target missing: ${pkg.bin[name]}`);
+    assert.notEqual(statSync(abs).mode & 0o111, 0, `bin target must be executable: ${pkg.bin[name]}`);
+  }
+});
+
 test("--check is idempotent against a local D20 checkout when available", () => {
   const dir = process.env.D20_CHECKOUT || "/tmp/d20-upstream";
   if (!existsSync(join(dir, "plugin.json"))) {
@@ -103,6 +116,9 @@ function writeFixtureCheckout(root, { envLeak = false } = {}) {
   writeFileSync(join(root, "package.json"), '{"name":"open-game-studio-plugin"}\n');
   writeFileSync(join(root, "hooks", "security-guard.mjs"), "export {}\n");
   writeFileSync(join(root, "skills", "demo", "SKILL.md"), "---\nname: demo\ndescription: fixture skill for sync tests\n---\n");
+  mkdirSync(join(root, "skills", "demo", "scripts"), { recursive: true });
+  writeFileSync(join(root, "skills", "demo", "scripts", "cli.py"), "#!/usr/bin/env python3\nprint('ok')\n");
+  chmodSync(join(root, "skills", "demo", "scripts", "cli.py"), 0o755);
   writeFileSync(join(root, "scripts", "validate-plugin.mjs"), "export {}\n");
   writeFileSync(join(root, "assets", "icon.svg"), "<svg></svg>\n");
   mkdirSync(join(root, ".crux"), { recursive: true });
@@ -151,6 +167,11 @@ test("sync refuses dotenv files and mismatched --dir revisions", () => {
     );
     assert.equal(existsSync(join(dest, "skills/demo/.env")), false);
     assert.equal(existsSync(join(dest, "skills/demo/SKILL.md")), true);
+    assert.notEqual(
+      statSync(join(dest, "skills/demo/scripts/cli.py")).mode & 0o111,
+      0,
+      "synced executable scripts must preserve +x mode",
+    );
     const record = JSON.parse(readFileSync(join(dest, "upstream.json"), "utf8"));
     assert.equal(record.commit, sha);
 

@@ -68,9 +68,10 @@ This applies the `ogs_trellis2_path.pth` import hook, `flash-attn==2.8.3.post2` 
 | Stable Audio `invalid_wav` | non-PCM / float WAV | Upstream CLI writes 16-bit PCM WAV; validator allows 16/24/32-bit PCM |
 | Blender 5.2 segfault in `prefs.refresh_devices()` (visible + headless) | Cycles CUDA enum → Intel Level Zero loader | Mesh postprocess / startup must **not** set `compute_device_type` or call `refresh_devices()` — splash-only prefs. Enumerate Cycles only when a real GPU render needs it. Use `studio.blender_force_headless: true` for `-b` |
 | Visible Blender **5.2.1 LTS**: `AttributeError: 'Context' object has no attribute 'active_object'` on GLB export | After `read_factory_settings`, GUI `-P` context lacks `active_object`; bundled glTF `export.py` reads it | `postprocess_glb.py` wraps select/apply/export in `temp_override(active_object=…)`; headless `-b` already has the attribute |
+| Visible export: `NoneType` has no `cursor_set` | After factory reset, `context.window` is also None; glTF calls `window.cursor_set('WAIT')` | Override also supplies `window_manager.windows[0]` and its `screen` |
 | Visible Blender stays open after a `-P` error | Missing `--python-exit-code` | `studio.blender_argv` passes `--python-exit-code 1`; script `wm.quit_blender()` when not background |
 | Startup warns: no `register` function | Blender 5.2 treats `BLENDER_USER_SCRIPTS/startup/*.py` as addons | `ogs_studio_startup.py` defines `register()` / `unregister()` (splash-only; no Cycles enum) |
-| Segfault on exit in `wl_egl_window_destroy` (Wayland) | Upstream Blender/GHOST Wayland teardown — also when a wrapper fails before mesh work | **Not fixable in D20 Python.** If LOD GLBs were written, treat the job as OK; or `blender_force_headless` / X11. Track upstream fixes beyond **5.2.1 LTS**. |
+| Segfault on exit in `wl_egl_window_destroy` (Wayland, signal 11) | Upstream Blender/GHOST Wayland teardown — even a probe that only opens/quits | **Not fixable in D20 Python.** Script writes `{out}.glb.ogs_done.json` with per-run id after exports; visible adapter salvages SIGSEGV (`-11`/`139`) only when that marker + fresh valid LODs match the run, then continues compression. Other nonzero exits / missing / stale / bad GLBs still fail. Track upstream fixes beyond **5.2.1 LTS**. |
 | GLB >30k tris after TRELLIS.2 | decimation default + postprocess quad math | Batch budget / `OGS_TRELLIS2_DECIMATION`; Blender decimates triangle soups correctly |
 
 Full CUDA/extension notes: `trellis-and-material-maker.md` § Installer strategies.
@@ -79,7 +80,7 @@ ComfyUI must listen on `127.0.0.1:8188` only. One GPU job at a time (file lock i
 
 ## Studio visibility (Andrew / zoto)
 
-Set in batch manifest `studio.visible_blender: true`. **Blender 5.2.1 LTS** (and other 5.2.x): disable splash via `$BLENDER_USER_SCRIPTS/startup/ogs_studio_startup.py` with `register()`/`unregister()` (GUI mode must **not** pass `--factory-startup`) and again after `read_factory_settings` inside `postprocess_glb.py`; see `local_gpu/studio.py`. Visible launches pass `--python-exit-code 1` and the script quits the GUI when finished so the adapter does not hang. Do **not** enumerate Cycles devices in those paths — import/scale/decimate/export does not need them, and `refresh_devices()` after CUDA selection can segfault via Level Zero on mixed GPU hosts. Explicit headless postprocess: `studio.blender_force_headless: true`. Visible launches refocus the prior X11 window with `wmctrl` when available (`OGS_BLENDER_NO_FOCUS=0` to disable). On Wayland, a post-exit `wl_egl_window_destroy` segfault is an upstream windowing bug — confirm LOD outputs on disk before worrying about the crash text.
+Set in batch manifest `studio.visible_blender: true` (required for Andrew’s studio host — do not force headless there). **Blender 5.2.1 LTS** (and other 5.2.x): disable splash via `$BLENDER_USER_SCRIPTS/startup/ogs_studio_startup.py` with `register()`/`unregister()` (GUI mode must **not** pass `--factory-startup`) and again after `read_factory_settings` inside `postprocess_glb.py`; see `local_gpu/studio.py`. Visible `-P` overrides must include `active_object`, `window` (`windows[0]` when `context.window` is None), and `screen`. Visible launches pass `--python-exit-code 1` and the script quits the GUI when finished so the adapter does not hang. Do **not** enumerate Cycles devices in those paths — import/scale/decimate/export does not need them, and `refresh_devices()` after CUDA selection can segfault via Level Zero on mixed GPU hosts. On Wayland, post-exit `wl_egl_window_destroy` SIGSEGV is upstream: the adapter accepts it only with a matching `{out}.glb.ogs_done.json` run marker plus fresh valid LOD GLBs, then runs glTF-Transform compression.
 
 ## Models (pin in reports)
 
@@ -95,6 +96,11 @@ Set in batch manifest `studio.visible_blender: true`. **Blender 5.2.1 LTS** (and
 | Voice | Qwen3-TTS | `022e286b98fb` |
 | SFX | Stable Audio 3 small-sfx (`torch==2.7.1+cu126`, matches upstream) | repo `4007b6f2987b`, weights `05ca3857881c` |
 | Music | ACE-Step 1.5 | D20 bundled `2e59c9d0` |
+| LoRA training (opt-in) | `ostris/ai-toolkit` (MIT) / `kohya-ss/sd-scripts` (Apache-2.0, v0.13.1) | `0ac1c820c2c5` / `88ff6b5391e8` |
+
+## ComfyUI LoRAs (`.safetensors` only)
+
+Place verified `.safetensors` LoRAs under `<install_root>/src/comfyui/models/loras/` (`setup_local_gpu.py --diagnose` flags any legacy `.ckpt`/`.pt`/`.bin` pickle files). Use `scripts/lora_workflow.py` and see `references/lora-pipeline.md` for single/stacked `LoraLoader` / `LoraLoaderModelOnly` templates (`flux_lora_concept.api.json`, `sdxl_lora_concept.api.json`, `turntable_lora_sheet.api.json`), curated presets (`references/lora-presets.json`), provenance requirements, and bespoke 10–20 frame art-bible training.
 
 ## Evolution
 

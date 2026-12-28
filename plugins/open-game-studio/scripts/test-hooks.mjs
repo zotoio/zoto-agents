@@ -429,5 +429,100 @@ test("PreToolUse guards Unreal capability-token, Unity MCP exposure/safety check
     "python3 -m kokoro -m hexgrad/Kokoro-82M -v af_heart -t 'Hello world' -o out.wav",
     "GRADIO_SERVER_NAME=127.0.0.1 python3 gradio_app.py",
     "cd TRELLIS.2 && GRADIO_SERVER_NAME=127.0.0.1 python3 app.py",
+    "python3 sdxl_train_network.py --save_model_as=safetensors --network_module=networks.lora",
+    "python3 flux_train_network.py --save_model_as safetensors --network_module=networks.lora_flux",
+    "GRADIO_SERVER_NAME=127.0.0.1 python3 kohya_gui.py --listen 127.0.0.1",
   ]);
+});
+
+test("PreToolUse blocks legacy pickle LoRA training saves and network-exposed Kohya GUI", () => {
+  denied([
+    "python3 sdxl_train_network.py --save_model_as=ckpt --network_module=networks.lora",
+    "python3 flux_train_network.py --save_model_as pt --network_module=networks.lora_flux",
+    "python3 train_network.py --save_model_as=bin",
+    "python3 kohya_gui.py --listen 0.0.0.0",
+    "python3 kohya_gui.py --share",
+  ]);
+});
+
+test("PostToolUse flags non-safetensors LoRAs and missing LoRA provenance in workflows and manifests", () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), "ogs-lora-"));
+  try {
+    const badWf = path.join(dir, "bad.api.json");
+    writeFileSync(
+      badWf,
+      JSON.stringify({
+        "50": {
+          class_type: "LoraLoaderModelOnly",
+          inputs: { model: ["1", 0], lora_name: "evil.ckpt", strength_model: 0.8 },
+        },
+      })
+    );
+    const wfOut = runHook("hooks/post-edit-check.mjs", {
+      hook_event_name: "PostToolUse",
+      session_id: "s1",
+      cwd: dir,
+      tool_use_id: "t-lora-1",
+      tool_name: "Write",
+      tool_input: { path: badWf },
+      tool_profile: { name: "file.modify", input: { operations: [{ kind: "write", path: badWf }] } },
+    });
+    assert.ok(wfOut && typeof wfOut.additional_context === "string");
+    assert.match(wfOut.additional_context, /\.safetensors/);
+
+    const badManifest = path.join(dir, "batch.json");
+    writeFileSync(
+      badManifest,
+      JSON.stringify({
+        loras: [
+          {
+            name: "style.safetensors",
+            provenance: { source: "huggingface", hf_repo: "org/repo", revision: "main", base_model_version: "SDXL 1.0", license: "MIT" },
+          },
+        ],
+      })
+    );
+    const manOut = runHook("hooks/post-edit-check.mjs", {
+      hook_event_name: "PostToolUse",
+      session_id: "s1",
+      cwd: dir,
+      tool_use_id: "t-lora-2",
+      tool_name: "Write",
+      tool_input: { path: badManifest },
+      tool_profile: { name: "file.modify", input: { operations: [{ kind: "write", path: badManifest }] } },
+    });
+    assert.ok(manOut && typeof manOut.additional_context === "string");
+    assert.match(manOut.additional_context, /40-char commit SHA/);
+
+    const goodManifest = path.join(dir, "good.json");
+    writeFileSync(
+      goodManifest,
+      JSON.stringify({
+        loras: [
+          {
+            name: "styles/felt.safetensors",
+            provenance: {
+              source: "huggingface",
+              hf_repo: "org/repo",
+              revision: "a".repeat(40),
+              base_model_version: "FLUX.2-klein-4B",
+              license: "Apache-2.0",
+            },
+          },
+        ],
+      })
+    );
+    const goodOut = runHook("hooks/post-edit-check.mjs", {
+      hook_event_name: "PostToolUse",
+      session_id: "s1",
+      cwd: dir,
+      tool_use_id: "t-lora-3",
+      tool_name: "Write",
+      tool_input: { path: goodManifest },
+      tool_profile: { name: "file.modify", input: { operations: [{ kind: "write", path: goodManifest }] } },
+    });
+    assert.equal(goodOut, null);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

@@ -4,7 +4,15 @@
   "private": true,
   "type": "module",
   "description": "Validation and test harness for the Open Game Studio Agent Plugin (v1.2.0).",
+  "bin": {
+    "d20-visual-qa": "skills/ai-asset-pipeline/scripts/visual_qa_jev.py",
+    "d20-hero-asset": "skills/ai-asset-pipeline/scripts/hero_asset_build.py",
+    "d20-capture-webgl": "skills/package-and-ship/scripts/capture_webgl_60fps.mjs"
+  },
   "scripts": {
+    "d20:visual-qa": "python3 skills/ai-asset-pipeline/scripts/visual_qa_jev.py",
+    "d20:hero-asset": "python3 skills/ai-asset-pipeline/scripts/hero_asset_build.py",
+    "d20:capture-webgl": "node skills/package-and-ship/scripts/capture_webgl_60fps.mjs",
     "release": "node scripts/release.mjs",
     "scan-secrets": "node scripts/scan-secrets.mjs",
     "validate": "node scripts/validate-plugin.mjs",

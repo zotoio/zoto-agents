@@ -68,6 +68,8 @@ Not vendored in the plugin. Install via `skills/ai-asset-pipeline/scripts/setup_
 | `QwenLM/Qwen3-TTS` | `022e286b98fb` | Apache-2.0 | Voice |
 | `Stability-AI/stable-audio-3` | `4007b6f2987b` | Stability Community | SFX |
 | `donmccurdy/glTF-Transform` | npm `@gltf-transform/cli` | MIT | GLB compression/LOD |
+| `ostris/ai-toolkit` | `0ac1c820c2c5` | MIT | Optional bespoke LoRA trainer (FLUX.2 / FLUX.1 / SDXL / Z-Image; `.safetensors` only) |
+| `kohya-ss/sd-scripts` | `88ff6b5391e8` | Apache-2.0 | Optional headless LoRA trainer (v0.13.1; SDXL / FLUX / `--run_control` / Post-Hoc EMA; `.safetensors` only) |
 
 ### NVIDIA dependencies (default TRELLIS.2 install on studio hosts)
 

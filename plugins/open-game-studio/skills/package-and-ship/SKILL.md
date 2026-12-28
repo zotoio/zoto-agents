@@ -29,6 +29,27 @@ node <this-skill-dir>/scripts/inspect_canvas.mjs \
 python3 ../game-director/scripts/check_evidence.py . --manifest artifacts/evidence.json
 ```
 
+### Deterministic 60 fps WebGL Gameplay Capture & Jev Visual-QA Gate
+
+Run `scripts/capture_webgl_60fps.mjs` (`d20-capture-webgl`, MCP `d20_capture_webgl`) for deterministic 1080p60 Playwright real-GPU frame stepping (`--enable-gpu`, never SwiftShader), `ffmpeg` H.264/NVENC MP4 encoding (with optional `--tilt-shift`, `--subtitles`, and `--audio --loudnorm` `-14 LUFS` hooks), and automatic 4-keyframe extraction (`hero_closeup`, `wide_shot`, `action_frame`, `hud_frame` + `poster.png`):
+
+```bash
+# Deterministic 1080p60 capture + keyframe extraction + automatic Jev gameplay visual-QA gate
+node <this-skill-dir>/scripts/capture_webgl_60fps.mjs \
+  --url http://127.0.0.1:5188 --out artifacts/capture-60fps \
+  --width 1920 --height 1080 --fps 60 --duration 12 \
+  --tilt-shift --audio artifacts/audio/intro-mix.wav --loudnorm \
+  --style-ref design/org1.jpg --run-qa
+
+# Or run the Jev gameplay visual-QA gate standalone on extracted keyframes (reads JEV_API_KEY from env)
+python3 ../ai-asset-pipeline/scripts/visual_qa_jev.py \
+  --mode gameplay --style-ref design/org1.jpg \
+  --frames-dir artifacts/capture-60fps/keyframes \
+  --fps-report artifacts/capture-60fps/capture-report.json
+```
+
+**Automatic visual checkpoint rule:** Run the cheap Jev visual-QA gate (`d20-visual-qa --mode gameplay` or MCP `d20_visual_qa`) at every live visual checkpoint (lighting lock, hero swap, playtest polish, and intro video) **before** spending frontier tokens or waiting on manual review. Feed any returned `findings` and `fix_instructions` (contact shadows, lighting contrast, foliage density, tilt-shift on wide shots/sweeps, zero UI/title edge clipping, 60 fps errors) straight back into the build loop until `pass: true`. See `ai-asset-pipeline/references/visual-qa-and-workflows.md`.
+
 ### Playtest Rounds (Stage 8)
 
 ```bash

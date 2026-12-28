@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import json
 import os
 import struct
 import sys
 import tempfile
+import time
 import unittest
 import wave
 from pathlib import Path
@@ -148,12 +150,17 @@ class BlenderStudioTests(unittest.TestCase):
         self.assertIn("show_splash = False", text)
 
     def test_postprocess_uses_temp_override_for_export_ops(self) -> None:
-        """Visible Blender 5.2.1: glTF export needs active_object after factory reset."""
+        """Visible Blender 5.2.1: glTF export needs active_object + window/screen."""
         text = (SKILL / "local_gpu/blender_scripts/postprocess_glb.py").read_text(encoding="utf-8")
         self.assertIn("temp_override", text)
         self.assertIn("active_object", text)
+        self.assertIn("window_manager.windows", text)
+        self.assertIn('override["window"]', text)
+        self.assertIn('override["screen"]', text)
         self.assertIn("_ops_override", text)
         self.assertIn("export_scene.gltf", text)
+        self.assertIn("ogs_done.json", text)
+        self.assertIn("_write_completion_marker", text)
         export_pos = text.index("export_scene.gltf")
         # export must sit inside an override (helper used immediately above).
         self.assertLess(text.rindex("_ops_override", 0, export_pos), export_pos)
@@ -167,6 +174,7 @@ class BlenderStudioTests(unittest.TestCase):
         for rel in (
             "local_gpu/blender_scripts/postprocess_glb.py",
             "local_gpu/blender_scripts/retarget_bvh_to_glb.py",
+            "local_gpu/blender_scripts/render_turntable.py",
         ):
             text = (SKILL / rel).read_text(encoding="utf-8")
             self.assertNotIn("refresh_devices", text, msg=rel)
@@ -209,6 +217,9 @@ class BlenderStudioTests(unittest.TestCase):
             self.assertIn("active_object", text)
             self.assertIn("wl_egl_window_destroy", text)
             self.assertIn("temp_override", text)
+            self.assertIn("ogs_done.json", text)
+            self.assertIn("cursor_set", text)
+        self.assertIn("windows[0]", pipeline)
 
     def test_spawn_blender_visible_schedules_refocus_when_wmctrl_present(self) -> None:
         from local_gpu import studio
@@ -962,6 +973,311 @@ class PostprocessBudgetTests(unittest.TestCase):
         self.assertAlmostEqual(ratio, 30000 / 99460, places=5)
         legacy = max(0.05, min(1.0, (max_tris / 2) / total_faces))
         self.assertGreater(ratio, legacy)
+
+
+def _write_minimal_glb(path: Path) -> None:
+    """Write a tiny valid GLB (0 triangles) for salvage/adapter tests."""
+    doc = {"asset": {"version": "2.0"}, "scenes": [{"nodes": []}], "nodes": [], "meshes": []}
+    json_bytes = json.dumps(doc, separators=(",", ":")).encode("utf-8")
+    pad = (4 - (len(json_bytes) % 4)) % 4
+    json_bytes += b" " * pad
+    total = 12 + 8 + len(json_bytes)
+    path.write_bytes(
+        b"glTF"
+        + struct.pack("<II", 2, total)
+        + struct.pack("<II", len(json_bytes), 0x4E4F534A)
+        + json_bytes
+    )
+
+
+class PostprocessVisibleSalvageTests(unittest.TestCase):
+    def test_expected_outputs_include_lods(self) -> None:
+        from local_gpu.adapters.postprocess import expected_postprocess_outputs
+
+        dst = Path("/tmp/hero_final.glb")
+        self.assertEqual(expected_postprocess_outputs(dst, None), [dst])
+        self.assertEqual(
+            expected_postprocess_outputs(dst, [1.0, 0.5]),
+            [dst, Path("/tmp/hero_final.lod1.glb")],
+        )
+
+    def test_is_segfault_exit(self) -> None:
+        from local_gpu.adapters.postprocess import is_segfault_exit
+
+        self.assertTrue(is_segfault_exit(-11))
+        self.assertTrue(is_segfault_exit(139))
+        self.assertFalse(is_segfault_exit(1))
+        self.assertFalse(is_segfault_exit(0))
+        self.assertFalse(is_segfault_exit(-9))
+
+    def test_salvage_accepts_matching_fresh_outputs(self) -> None:
+        from local_gpu.adapters.postprocess import (
+            completion_marker_path,
+            visible_wayland_shutdown_salvageable,
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            dst = root / "final.glb"
+            lod1 = root / "final.lod1.glb"
+            _write_minimal_glb(dst)
+            _write_minimal_glb(lod1)
+            run_id = "abc123"
+            started = time.time() - 1
+            marker = completion_marker_path(dst)
+            marker.write_text(
+                json.dumps(
+                    {
+                        "ok": True,
+                        "run_id": run_id,
+                        "outputs": [str(dst.resolve()), str(lod1.resolve())],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            ok, issues, meta = visible_wayland_shutdown_salvageable(
+                dst=dst,
+                lod_ratios=[1.0, 0.5],
+                run_id=run_id,
+                started_at=started,
+                max_tris=30000,
+            )
+            self.assertTrue(ok)
+            self.assertEqual(issues, [])
+            self.assertTrue(meta.get("salvaged_segfault_exit"))
+
+    def test_salvage_rejects_missing_marker_and_wrong_exit_paths(self) -> None:
+        from local_gpu.adapters.postprocess import visible_wayland_shutdown_salvageable
+
+        with tempfile.TemporaryDirectory() as tmp:
+            dst = Path(tmp) / "final.glb"
+            _write_minimal_glb(dst)
+            ok, issues, _ = visible_wayland_shutdown_salvageable(
+                dst=dst,
+                lod_ratios=None,
+                run_id="nope",
+                started_at=time.time(),
+                max_tris=30000,
+            )
+            self.assertFalse(ok)
+            self.assertIn("missing_completion_marker", issues)
+
+    def test_salvage_rejects_stale_outputs(self) -> None:
+        from local_gpu.adapters.postprocess import (
+            completion_marker_path,
+            visible_wayland_shutdown_salvageable,
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            dst = Path(tmp) / "final.glb"
+            _write_minimal_glb(dst)
+            old = time.time() - 60
+            os.utime(dst, (old, old))
+            run_id = "stale1"
+            marker = completion_marker_path(dst)
+            marker.write_text(
+                json.dumps({"ok": True, "run_id": run_id, "outputs": [str(dst.resolve())]}),
+                encoding="utf-8",
+            )
+            # Marker is fresh but output mtime is before started_at.
+            ok, issues, _ = visible_wayland_shutdown_salvageable(
+                dst=dst,
+                lod_ratios=None,
+                run_id=run_id,
+                started_at=time.time() - 5,
+                max_tris=30000,
+            )
+            self.assertFalse(ok)
+            self.assertTrue(any(i.startswith("stale_output:") for i in issues))
+
+    def test_adapter_salvages_segfault_and_continues_compression(self) -> None:
+        from local_gpu.adapters.base import AdapterContext
+        from local_gpu.adapters import postprocess as post_mod
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            work = root / "work"
+            work.mkdir()
+            src = root / "in.glb"
+            _write_minimal_glb(src)
+            out = work / "hero_final.glb"
+            lod1 = work / "hero_final.lod1.glb"
+            install = root / "ogs"
+            install.mkdir()
+
+            def fake_spawn(blender_bin, argv, *, user_scripts_dir=None):
+                # Script args: … src dst scale max_tris lod_json run_id
+                dash = argv.index("--")
+                script_args = argv[dash + 1 :]
+                dst = Path(script_args[1])
+                run_id = script_args[5]
+                _write_minimal_glb(dst)
+                _write_minimal_glb(dst.with_suffix(".lod1.glb"))
+                marker = Path(f"{dst}.ogs_done.json")
+                marker.write_text(
+                    json.dumps(
+                        {
+                            "ok": True,
+                            "run_id": run_id,
+                            "outputs": [
+                                str(dst.resolve()),
+                                str(dst.with_suffix(".lod1.glb").resolve()),
+                            ],
+                        }
+                    ),
+                    encoding="utf-8",
+                )
+                pop = mock.MagicMock()
+                pop.wait.return_value = -11
+                pop.stderr = mock.MagicMock()
+                pop.stderr.read.return_value = "wl_egl_window_destroy\n"
+                return pop
+
+            compressed = {"called": False}
+
+            def fake_transform(self, ctx, glb):
+                compressed["called"] = True
+
+            ctx = AdapterContext(
+                project_root=root,
+                work_dir=work,
+                seed=1,
+                item={"id": "hero", "kind": "character", "scale_meters": 0.5},
+                stage="postprocess",
+                budgets={
+                    "character_max_tris": 10000,
+                    "generate_lods": True,
+                    "lod_ratios": [1.0, 0.5],
+                },
+                prefs={},
+                studio={"visible_blender": True, "blender_binary": str(root / "blender")},
+                pins={},
+                telemetry=mock.MagicMock(),
+            )
+            (root / "blender").write_text("#!/bin/sh\n", encoding="utf-8")
+            (root / "blender").chmod(0o755)
+
+            with mock.patch.object(post_mod, "find_blender", return_value=str(root / "blender")), mock.patch.object(
+                post_mod, "spawn_blender_visible", side_effect=fake_spawn
+            ), mock.patch.object(
+                post_mod.PostprocessAdapter, "_gltf_transform", fake_transform
+            ), mock.patch.object(
+                post_mod.shutil, "which", return_value="/usr/bin/pnpm"
+            ), mock.patch.object(
+                post_mod, "blender_user_scripts_dir", return_value=install / "blender_user_scripts"
+            ), mock.patch.object(
+                post_mod, "write_blender_startup_no_splash"
+            ), mock.patch.object(
+                AdapterContext, "install_root", new_callable=mock.PropertyMock, return_value=install
+            ):
+                result = post_mod.PostprocessAdapter().run(ctx, {"glb": str(src)})
+
+            self.assertTrue(result.ok, msg=result.issues)
+            self.assertTrue(compressed["called"])
+            self.assertTrue(result.meta.get("salvaged_segfault_exit"))
+            self.assertEqual(result.artifact, out)
+            self.assertTrue(out.is_file())
+            self.assertTrue(lod1.is_file())
+
+    def test_adapter_rejects_segfault_without_outputs(self) -> None:
+        from local_gpu.adapters.base import AdapterContext
+        from local_gpu.adapters import postprocess as post_mod
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            work = root / "work"
+            work.mkdir()
+            src = root / "in.glb"
+            _write_minimal_glb(src)
+            install = root / "ogs"
+            install.mkdir()
+
+            pop = mock.MagicMock()
+            pop.wait.return_value = -11
+            pop.stderr = mock.MagicMock()
+            pop.stderr.read.return_value = "segfault"
+
+            ctx = AdapterContext(
+                project_root=root,
+                work_dir=work,
+                seed=1,
+                item={"id": "hero", "kind": "character"},
+                stage="postprocess",
+                budgets={"character_max_tris": 10000},
+                prefs={},
+                studio={"visible_blender": True, "blender_binary": str(root / "fake-blender")},
+                pins={},
+                telemetry=mock.MagicMock(),
+            )
+            with mock.patch.object(post_mod, "find_blender", return_value=str(root / "fake-blender")), mock.patch.object(
+                post_mod, "spawn_blender_visible", return_value=pop
+            ), mock.patch.object(
+                post_mod, "blender_user_scripts_dir", return_value=install / "blender_user_scripts"
+            ), mock.patch.object(
+                post_mod, "write_blender_startup_no_splash"
+            ), mock.patch.object(
+                AdapterContext, "install_root", new_callable=mock.PropertyMock, return_value=install
+            ):
+                result = post_mod.PostprocessAdapter().run(ctx, {"glb": str(src)})
+
+            self.assertFalse(result.ok)
+            self.assertIn("missing_completion_marker", result.issues)
+            self.assertFalse((work / "hero_final.glb").exists())
+
+    def test_adapter_rejects_non_segfault_nonzero_even_with_outputs(self) -> None:
+        from local_gpu.adapters.base import AdapterContext
+        from local_gpu.adapters import postprocess as post_mod
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            work = root / "work"
+            work.mkdir()
+            src = root / "in.glb"
+            _write_minimal_glb(src)
+            install = root / "ogs"
+            install.mkdir()
+
+            def fake_spawn(blender_bin, argv, *, user_scripts_dir=None):
+                dash = argv.index("--")
+                dst = Path(argv[dash + 2])
+                run_id = argv[dash + 6]
+                _write_minimal_glb(dst)
+                Path(f"{dst}.ogs_done.json").write_text(
+                    json.dumps({"ok": True, "run_id": run_id, "outputs": [str(dst.resolve())]}),
+                    encoding="utf-8",
+                )
+                pop = mock.MagicMock()
+                pop.wait.return_value = 1
+                pop.stderr = mock.MagicMock()
+                pop.stderr.read.return_value = "python error"
+                return pop
+
+            ctx = AdapterContext(
+                project_root=root,
+                work_dir=work,
+                seed=1,
+                item={"id": "hero", "kind": "character"},
+                stage="postprocess",
+                budgets={"character_max_tris": 10000},
+                prefs={},
+                studio={"visible_blender": True},
+                pins={},
+                telemetry=mock.MagicMock(),
+            )
+            with mock.patch.object(post_mod, "find_blender", return_value=str(root / "fake-blender")), mock.patch.object(
+                post_mod, "spawn_blender_visible", side_effect=fake_spawn
+            ), mock.patch.object(
+                post_mod, "blender_user_scripts_dir", return_value=install / "blender_user_scripts"
+            ), mock.patch.object(
+                post_mod, "write_blender_startup_no_splash"
+            ), mock.patch.object(
+                AdapterContext, "install_root", new_callable=mock.PropertyMock, return_value=install
+            ):
+                result = post_mod.PostprocessAdapter().run(ctx, {"glb": str(src)})
+
+            self.assertFalse(result.ok)
+            self.assertEqual(result.issues, ["blender_post_failed_visible"])
+            self.assertIsNone(result.meta.get("salvaged_segfault_exit"))
 
 
 if __name__ == "__main__":

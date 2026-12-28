@@ -178,14 +178,21 @@ function checkProgram(words, i, scope) {
   }
 
   if (
-    /(?:^|\/)(?:gradio_app|app_text|app_texturing)\.py$/i.test(word.text) ||
+    /(?:^|\/)(?:gradio_app|app_text|app_texturing|kohya_gui)\.py$/i.test(word.text) ||
     /(?:^|\/)trellis(?:\.2)?\/app\.py$/i.test(resolved)
   ) {
-    const gradioHost = optionValue(args, "--server_name") ?? optionValue(args, "--server-name") ?? variable("GRADIO_SERVER_NAME");
+    const gradioHost = optionValue(args, "--server_name") ?? optionValue(args, "--server-name") ?? optionValue(args, "--listen") ?? variable("GRADIO_SERVER_NAME");
     const shareVal = optionValue(args, "--share");
     const shared = shareVal !== undefined && !/^(?:false|0|no|off)$/i.test(shareVal);
     if (EVERY_ADDRESS.has(gradioHost) || shared) {
       return "Refusing network-exposed or Gradio-shared local AI model UI (`0.0.0.0` / `--share`). Bind to `127.0.0.1` instead.";
+    }
+  }
+
+  if (/(?:^|\/)(?:sdxl_train_network|flux_train_network|train_network)\.py$/i.test(word.text)) {
+    const fmt = (optionValue(args, "--save_model_as") ?? "").toLowerCase();
+    if (/^(?:ckpt|pt|pth|bin|pkl|pickle)$/.test(fmt)) {
+      return `Refusing LoRA training with legacy pickle format (\`--save_model_as=${fmt}\`). Save LoRAs strictly as \`--save_model_as=safetensors\`.`;
     }
   }
 

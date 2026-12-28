@@ -12,6 +12,7 @@ from typing import Any
 from .adapters.base import AdapterContext, StageOutput, get_adapter
 from .cache import StageCache, file_content_id, pin_fingerprint
 from .gpu_lock import gpu_lock
+from .lora import summarize_lora_provenance
 from .manifest import load_manifest
 from .telemetry import TelemetryLog
 from .validators import merge_issues, validation_report, validate_wav_loudness
@@ -236,6 +237,9 @@ def stage_cache_fingerprint(
         "quality_preset": manifest.get("quality_preset"),
         "platforms": manifest.get("platforms"),
         "prompts": item.get("prompts") or {},
+        "workflow_template": item.get("workflow_template"),
+        "lora_preset": item.get("_lora_preset") or item.get("lora_preset") or manifest.get("lora_preset"),
+        "loras": item.get("_effective_loras") or item.get("loras") or manifest.get("loras") or [],
         "scale_meters": item.get("scale_meters"),
         "stages": item.get("_stages") or item.get("stages"),
         "preferences": manifest.get("preferences") or {},
@@ -376,12 +380,22 @@ def run_batch(
     if contact_images and not dry_run:
         build_contact_sheet(contact_images, sheet)
 
+    seen_lora_keys: set[tuple[str, str, str]] = set()
+    lora_provenance: list[dict[str, Any]] = []
+    for item in manifest["items"]:
+        for row in summarize_lora_provenance(item.get("_effective_loras") or []):
+            key = (str(row.get("name")), str(row.get("hf_repo") or row.get("training_run") or ""), str(row.get("revision") or row.get("sha256") or ""))
+            if key not in seen_lora_keys:
+                seen_lora_keys.add(key)
+                lora_provenance.append(row)
+
     summary = {
         "ok": all(r["ok"] for r in results),
         "batch": batch_id,
         "output_dir": str(out_root),
         "pins_review_date": pins.get("review_date"),
         "items": results,
+        "lora_provenance": lora_provenance,
         "contact_sheet": str(sheet) if sheet.is_file() else None,
         "escalate_to_agent_if": [
             r["id"]
