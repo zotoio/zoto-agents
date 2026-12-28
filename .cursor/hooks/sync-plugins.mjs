@@ -30,30 +30,16 @@ import {
 } from "../../plugins/zoto-cursor-top/scripts/ensure-build.mjs";
 import { ensureRuntimeDeps } from "../../plugins/zoto-cursor-top/scripts/install-runtime-deps.mjs";
 import { symlinkCursorTop } from "../../plugins/zoto-cursor-top/scripts/symlink-binary.mjs";
+import {
+  SYNCABLE_DIRS,
+  SYNCABLE_FILES,
+  copyPluginPayload,
+  pluginExtraSync,
+} from "../../scripts/lib/user-plugin-manifest.mjs";
 
 const REPO_ROOT = resolve(import.meta.dirname, "..", "..");
 const PLUGINS_SRC = join(REPO_ROOT, "plugins");
 const CURSOR_LOCAL = join(homedir(), ".cursor", "plugins", "local");
-
-const SYNCABLE_DIRS = new Set([
-  ".cursor-plugin",
-  "agents",
-  "commands",
-  "docs",
-  "hooks",
-  "rules",
-  "skills",
-  "templates",
-]);
-const SYNCABLE_FILES = new Set(["CHANGELOG.md", "LICENSE", "README.md"]);
-
-/** Extra payload for plugins that ship a CLI binary (cursor-top). */
-const PLUGIN_EXTRA_SYNC = {
-  "zoto-cursor-top": {
-    dirs: ["bin", "dist", "scripts", "assets"],
-    files: ["package.json"],
-  },
-};
 
 const CURSOR_TOP_PLUGIN = "zoto-cursor-top";
 const CURSOR_TOP_BINARY = "bin/cursor-top.mjs";
@@ -97,10 +83,6 @@ function clearSymlinkIfPresent(installDir) {
   }
 }
 
-function pluginExtraSync(pluginName) {
-  return PLUGIN_EXTRA_SYNC[pluginName] ?? null;
-}
-
 function isSyncable(relPath, pluginName) {
   const top = relPath.split(sep)[0];
   if (SYNCABLE_DIRS.has(top) || SYNCABLE_FILES.has(relPath)) return true;
@@ -137,33 +119,7 @@ function fullSyncPlugin(pluginName) {
     rmSync(nodeModulesBackup, { recursive: true, force: true });
   }
 
-  for (const dir of SYNCABLE_DIRS) {
-    const src = join(pluginSrc, dir);
-    if (existsSync(src)) {
-      cpSync(src, join(installDir, dir), { recursive: true });
-    }
-  }
-  for (const file of SYNCABLE_FILES) {
-    const src = join(pluginSrc, file);
-    if (existsSync(src)) {
-      copyFileSync(src, join(installDir, file));
-    }
-  }
-
-  if (extra) {
-    for (const dirName of extra.dirs) {
-      const src = join(pluginSrc, dirName);
-      if (existsSync(src)) {
-        cpSync(src, join(installDir, dirName), { recursive: true });
-      }
-    }
-    for (const fileName of extra.files) {
-      const src = join(pluginSrc, fileName);
-      if (existsSync(src)) {
-        copyFileSync(src, join(installDir, fileName));
-      }
-    }
-  }
+  copyPluginPayload(pluginSrc, installDir, pluginName, { resolveMcpPluginRoot: true });
 }
 
 function buildCursorTopPlugin() {
