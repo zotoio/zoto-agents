@@ -251,18 +251,18 @@ function writeJsonAtomic(filePath, data, mode) {
 }
 
 function backupDirIfExists(targetPath, backupRoot, backupName, dryRun, log) {
-  if (!existsSync(targetPath)) return null;
-  const st = lstatSync(targetPath);
+  try {
+    lstatSync(targetPath);
+  } catch (err) {
+    if (err && err.code === "ENOENT") return null;
+    throw err;
+  }
   const dest = join(backupRoot, backupName);
   if (dryRun) {
     log(`[dry-run] would back up ${targetPath} -> ${dest}`);
     return dest;
   }
   mkdirSync(backupRoot, { recursive: true });
-  if (st.isSymbolicLink()) {
-    rmSync(targetPath);
-    return null;
-  }
   renameSync(targetPath, dest);
   return dest;
 }
