@@ -34,7 +34,9 @@ def blender_argv(
         if factory_startup:
             argv.append("--factory-startup")
     # GUI mode intentionally omits --factory-startup so BLENDER_USER_SCRIPTS startup runs (no splash).
-    argv.extend(["-P", str(script), "--", *script_args])
+    # --python-exit-code 1: visible Blender otherwise stays open after a -P exception, and the
+    # postprocess adapter waits on the process (studio.visible_blender).
+    argv.extend(["--python-exit-code", "1", "-P", str(script), "--", *script_args])
     return argv
 
 
@@ -129,6 +131,7 @@ def write_blender_startup_no_splash(user_config_dir: Path) -> None:
     startup = user_config_dir / "startup"
     startup.mkdir(parents=True, exist_ok=True)
     py = startup / "ogs_studio_startup.py"
+    # Blender 5.2.x treats scripts/startup/*.py as addons and warns without register().
     desired = """import bpy
 
 
@@ -139,7 +142,12 @@ def _ogs_disable_splash():
         pass
 
 
-_ogs_disable_splash()
+def register():
+    _ogs_disable_splash()
+
+
+def unregister():
+    pass
 """
     if py.is_file() and py.read_text(encoding="utf-8") == desired:
         return
