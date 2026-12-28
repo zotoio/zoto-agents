@@ -44,9 +44,8 @@
     "pytorch_index": "https://download.pytorch.org/whl/cu126",
     "torch": "2.14.1",
     "torchvision": "0.29.1",
-    "flash_attn": "2.8.3.post2",
-    "flash_attn_policy": "try",
-    "attention_backend": "sdpa"
+    "flash_attn_policy": "skip",
+    "note": "Do not pin flash-attn 2.7.4.post1 (GHSA-7g5w-pq96-8c5w) or 2.8.3.post2 (no torch 2.14 wheel). Installer patches tokenrig/skin_vae SDPA + site-packages flash_attn(_interface) shims; forces attn_implementation=sdpa."
   },
   "kimodo_python_stack": {
     "pytorch_index": "https://download.pytorch.org/whl/cu126",
@@ -192,7 +191,26 @@
       "hf_repo": "nvidia/Kimodo-SOMA-RP-v1.2",
       "revision": "0e3c89024d896064b6851201373f7834784a386b",
       "local_subdir": "kimodo/Kimodo-SOMA-RP-v1.2",
-      "checkpoint_dir_name": "Kimodo-SOMA-RP-v1.2"
+      "checkpoint_dir_name": "Kimodo-SOMA-RP-v1.2",
+      "text_encoder_access": [
+        {
+          "hf_repo": "meta-llama/Meta-Llama-3-8B-Instruct",
+          "revision": "main",
+          "probe_file": "config.json",
+          "accept_url": "https://huggingface.co/meta-llama/Meta-Llama-3-8B-Instruct",
+          "note": "Required for Kimodo local LLM2Vec encoder; D20 does not bypass gating. Use TEXT_ENCODER_MODE=api otherwise."
+        },
+        {
+          "hf_repo": "McGill-NLP/LLM2Vec-Meta-Llama-3-8B-Instruct-mntp",
+          "revision": "main",
+          "probe_file": "config.json"
+        },
+        {
+          "hf_repo": "McGill-NLP/LLM2Vec-Meta-Llama-3-8B-Instruct-mntp-supervised",
+          "revision": "main",
+          "probe_file": "config.json"
+        }
+      ]
     },
     "qwen3_tts": {
       "hf_repo": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",

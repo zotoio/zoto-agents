@@ -28,5 +28,6 @@
   "logo": "assets/icon.svg",
   "skills": "./skills/",
   "commands": "./commands/",
-  "hooks": "./hooks/hooks.json"
+  "hooks": "./hooks/hooks.json",
+  "mcpServers": "./mcp.json"
 }
