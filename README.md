@@ -26,6 +26,17 @@ Monorepo for Cursor plugins by [zotoio](https://github.com/zotoio).
 
 Each plugin carries a manifest per client: `.cursor-plugin/plugin.json`, `.claude-plugin/plugin.json`, and an [Agent Plugins](https://agent-plugins.org/) `plugin.json` with OpenAI metadata under `extensions["com.openai"]`. Skills work in every client. Cursor-format hooks and `.mdc` rules apply only in Cursor.
 
+### User-Level Install (Open Game Studio + CRUX + Spec System)
+
+To install, verify, and update `open-game-studio` (D20), `crux-compress` (with CRUX memories), and `zoto-spec-system` together as user-level Cursor plugins (`~/.cursor/plugins/local/`) — working in any repository outside `zoto-agents`:
+
+```bash
+node scripts/user-plugins.mjs install
+node scripts/user-plugins.mjs verify
+```
+
+See [docs/user-level-install.md](docs/user-level-install.md) for remote updates (`--ref main`), optional `crux-mcp-server` setup (`--install-crux-mcp`), enabling CRUX memories in any project (`init-crux --project .`), and project vs. user memory scoping.
+
 ## Getting Started
 
 ### Prerequisites
