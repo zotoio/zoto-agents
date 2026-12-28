@@ -3,12 +3,15 @@ import { spawnSync } from "node:child_process";
 import {
   chmodSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
+  readlinkSync,
   rmSync,
   statSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -156,6 +159,51 @@ describe("user-level install, verify, update, and CRUX memory enablement in clea
       assert.equal(helperVerify.status, 0, `standalone helper verify failed:\n${helperVerify.stdout}\n${helperVerify.stderr}`);
       const parsedSummary = JSON.parse(helperVerify.stdout);
       assert.equal(parsedSummary.ok, true);
+    } finally {
+      rmSync(sandbox, { recursive: true, force: true });
+    }
+  });
+
+  it("preserves existing live and dangling symlinks inside backup directory instead of removing them", async () => {
+    const sandbox = mkdtempSync(join(tmpdir(), "zoto-user-plugins-symlink-"));
+    const fakeHome = join(sandbox, "home");
+    const liveTarget = join(sandbox, "live-target");
+    const danglingTarget = join(sandbox, "does-not-exist-target");
+    const localPluginsDir = join(fakeHome, ".cursor", "plugins", "local");
+    mkdirSync(liveTarget, { recursive: true });
+    mkdirSync(localPluginsDir, { recursive: true });
+    writeFileSync(join(liveTarget, "marker.txt"), "keep-target-untouched\n", "utf-8");
+
+    try {
+      symlinkSync(liveTarget, join(localPluginsDir, "open-game-studio"));
+      symlinkSync(danglingTarget, join(localPluginsDir, "zoto-spec-system"));
+
+      const res = await installUserPlugins({
+        plugins: ["open-game-studio", "zoto-spec-system"],
+        sourceDir: REPO_ROOT,
+        home: fakeHome,
+        withMcp: false,
+        withUserMemories: false,
+        log: () => {},
+      });
+
+      assert.ok(res.backupRoot && existsSync(res.backupRoot), "expected backup directory to be created");
+
+      const backedLive = join(res.backupRoot, "open-game-studio");
+      assert.equal(lstatSync(backedLive).isSymbolicLink(), true, "live symlink must be preserved as a symlink in backup");
+      assert.equal(readlinkSync(backedLive), liveTarget);
+      assert.equal(readFileSync(join(liveTarget, "marker.txt"), "utf-8"), "keep-target-untouched\n");
+
+      const backedDangling = join(res.backupRoot, "zoto-spec-system");
+      assert.equal(
+        lstatSync(backedDangling).isSymbolicLink(),
+        true,
+        "dangling symlink must be preserved as a symlink in backup",
+      );
+      assert.equal(readlinkSync(backedDangling), danglingTarget);
+
+      assert.equal(lstatSync(join(localPluginsDir, "open-game-studio")).isDirectory(), true);
+      assert.equal(lstatSync(join(localPluginsDir, "zoto-spec-system")).isDirectory(), true);
     } finally {
       rmSync(sandbox, { recursive: true, force: true });
     }
