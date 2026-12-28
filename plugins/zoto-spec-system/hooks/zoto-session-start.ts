@@ -44,15 +44,42 @@ function countSubdirs(dir: string): number {
   }
 }
 
+function resolveProjectRoot(stdinText: string): string {
+  let event: Record<string, unknown> = {};
+  try {
+    const trimmed = stdinText.trim();
+    if (trimmed) {
+      const parsed = JSON.parse(trimmed);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        event = parsed as Record<string, unknown>;
+      }
+    }
+  } catch {
+    // Non-JSON or empty stdin is fine.
+  }
+
+  const workspaceRoots = Array.isArray(event.workspace_roots) ? event.workspace_roots : [];
+  const candidate =
+    (typeof event.cwd === "string" && event.cwd) ||
+    (typeof event.working_directory === "string" && event.working_directory) ||
+    (typeof workspaceRoots[0] === "string" && workspaceRoots[0]) ||
+    process.env.CURSOR_PROJECT_DIR ||
+    process.env.CLAUDE_PROJECT_DIR ||
+    process.cwd();
+
+  return resolve(candidate);
+}
+
 function main(): void {
   // Consume stdin (required by hook protocol)
+  let rawStdin = "";
   try {
-    readFileSync(0, "utf-8");
+    rawStdin = readFileSync(0, "utf-8");
   } catch {
     // stdin may be empty or closed
   }
 
-  const root = process.cwd();
+  const root = resolveProjectRoot(rawStdin);
 
   // Auto-migrate legacy .zoto-spec-system/ → .zoto/spec-system/
   const legacyDir = join(root, ".zoto-spec-system");

@@ -36,7 +36,10 @@ const CLAUDE_SETTINGS_FILE = join(CLAUDE_DIR, "settings.json");
 
 const PLUGIN_DIRS = [
   ".cursor-plugin",
+  ".claude-plugin",
   "agents",
+  "assets",
+  "cli",
   "commands",
   "docs",
   "hooks",
@@ -46,7 +49,7 @@ const PLUGIN_DIRS = [
   "src",
   "templates",
 ];
-const PLUGIN_FILES = ["CHANGELOG.md", "LICENSE", "README.md"];
+const PLUGIN_FILES = ["CHANGELOG.md", "LICENSE", "README.md", "package.json", "plugin.json"];
 
 const dryRun = process.argv.includes("--dry-run");
 
