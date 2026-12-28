@@ -47,4 +47,7 @@ def effective_install_specs(pins: dict[str, Any], tool: str) -> list[tuple[str, 
     hf = pins.get("hf_client") or {}
     if hf.get("huggingface_hub"):
         rows.append((_norm("huggingface-hub"), str(hf["huggingface_hub"]), "installer:bootstrap"))
+    for name, ver in merged_pins("comfyui").items():
+        if name == "setuptools":
+            rows.append((name, ver, "installer:bootstrap"))
     return rows

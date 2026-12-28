@@ -26,7 +26,15 @@ from .hf import (
 from .constraints import merged_pins
 from .cuda_toolchain import augment_cuda_build_env
 from .extension_build import patch_extension_tree_for_torch
-from .upstream_compat import patch_kimodo_repo, patch_qwen3_tts_repo, patch_stable_audio3_repo
+from .upstream_compat import (
+    patch_kimodo_repo,
+    patch_qwen3_tts_repo,
+    patch_skintokens_repo,
+    patch_stable_audio3_repo,
+    patch_trellis2_repo,
+    remove_flash_attn_sdpa_shims,
+    write_flash_attn_sdpa_shims,
+)
 from .editable_deps import (
     filter_dependency_specs,
     read_pyproject_dependencies,
@@ -117,7 +125,22 @@ class ToolFinalizeError(RuntimeError):
 
 
 # Substrings allowed in ``pip check`` output without failing the install (document each).
-_PIP_CHECK_ALLOWLIST: tuple[str, ...] = ()
+_PIP_CHECK_ALLOWLIST: tuple[str, ...] = (
+    "bpy 5.0.1 is not supported on this platform",
+)
+
+
+def _pip_check_unallowlisted_lines(detail: str) -> list[str]:
+    """Return ``pip check`` diagnostic lines that are not covered by the allowlist."""
+    remaining: list[str] = []
+    for raw in detail.splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        if any(allowed in line for allowed in _PIP_CHECK_ALLOWLIST):
+            continue
+        remaining.append(line)
+    return remaining
 
 
 def finalize_tool_install(py: Path, tool: str, pins: dict[str, Any], root: Path | None = None) -> None:
@@ -139,11 +162,67 @@ def finalize_tool_install(py: Path, tool: str, pins: dict[str, Any], root: Path 
     check = subprocess.run([str(py), "-m", "pip", "check"], capture_output=True, text=True, env=env)
     if check.returncode != 0:
         detail = (check.stdout or check.stderr or "pip check failed").strip()
-        if not any(allowed in detail for allowed in _PIP_CHECK_ALLOWLIST):
-            errors.append(f"pip check: {detail[:1200]}")
+        leftover = _pip_check_unallowlisted_lines(detail)
+        if leftover:
+            errors.append(f"pip check: {'; '.join(leftover)[:1200]}")
 
     if errors:
         raise ToolFinalizeError(f"{tool} finalize failed: " + "; ".join(errors))
+
+
+def _ensure_trellis2_sparse_attention_backend(py: Path, root: Path) -> list[str]:
+    """Prefer flash-attn; otherwise rely on install-patched sparse SDPA (avoid broken xformers.fmha)."""
+    warnings: list[str] = []
+    env = install_env(py, root)
+    try:
+        subprocess.run([str(py), "-c", "import flash_attn"], check=True, env=env, capture_output=True)
+        return warnings
+    except subprocess.CalledProcessError:
+        pass
+    warnings.append(
+        "flash-attn not installed; TRELLIS.2 uses ATTN_BACKEND=sdpa and SPARSE_ATTN_BACKEND=sdpa "
+        "(native PyTorch; skips xformers.fmha which needs a real mslk build)"
+    )
+    return warnings
+
+
+def _site_packages_for_py(py: Path, root: Path) -> Path | None:
+    env = install_env(py, root)
+    try:
+        out = subprocess.check_output(
+            [
+                str(py),
+                "-c",
+                "import site; print(next((p for p in site.getsitepackages() if 'site-packages' in p), ''))",
+            ],
+            env=env,
+            text=True,
+        ).strip()
+    except (subprocess.CalledProcessError, OSError):
+        return None
+    return Path(out) if out else None
+
+
+def install_flash_attn_sdpa_shims(py: Path, root: Path) -> list[str]:
+    """Write SDPA flash_attn(_interface) stand-ins into the tool venv site-packages."""
+    site = _site_packages_for_py(py, root)
+    if site is None:
+        return ["could not resolve site-packages for flash-attn SDPA shims"]
+    written = write_flash_attn_sdpa_shims(site)
+    if not written:
+        return [f"{site}: skipped flash-attn SDPA shims (real flash-attn present)"]
+    return []
+
+
+def remove_tool_flash_attn_sdpa_shims(py: Path, root: Path) -> list[str]:
+    """Drop D20 SDPA shims from a tool venv so TRELLIS falls back to native SDPA."""
+    site = _site_packages_for_py(py, root)
+    if site is None:
+        return []
+    removed = remove_flash_attn_sdpa_shims(site)
+    if removed:
+        return [f"removed D20 flash-attn SDPA shim from {site}"]
+    return []
 
 
 def install_flash_attn_for_tool(
@@ -151,14 +230,63 @@ def install_flash_attn_for_tool(
 ) -> list[str]:
     stack = pytorch_stack(pins, tool)
     policy = str(stack.get("flash_attn_policy") or ("required" if default_required else "try"))
-    version = stack.get("flash_attn")
-    if policy == "skip" or not version:
-        return []
+    primary = stack.get("flash_attn")
+    # SkinTokens (policy=skip) needs importable SDPA stand-ins. TRELLIS.2 must not get them —
+    # ``import flash_attn`` succeeding makes trellis2 pick flash_attn backends that the shim
+    # cannot satisfy (tuple return / missing packed APIs).
+    if policy == "skip" or not primary:
+        if tool == "skintokens" or stack.get("flash_attn_sdpa_shim") is True:
+            warnings = install_flash_attn_sdpa_shims(py, root)
+            warnings.append(
+                f"{tool}: flash-attn policy=skip; installed PyTorch SDPA flash_attn(_interface) shims"
+            )
+            return warnings
+        warnings = remove_tool_flash_attn_sdpa_shims(py, root)
+        warnings.append(
+            f"{tool}: flash-attn policy=skip; using native SDPA (no flash_attn site-packages shim)"
+        )
+        return warnings
     required = policy == "required"
     allow_sdpa = policy == "try" or stack.get("attention_backend") == "sdpa"
-    return install_flash_attn(
-        py, str(version), root, required=required, allow_sdpa_fallback=allow_sdpa
-    )
+    versions: list[str] = [str(primary)]
+    for fb in stack.get("flash_attn_fallbacks") or []:
+        if fb and str(fb) not in versions:
+            versions.append(str(fb))
+    warnings: list[str] = []
+    env = install_env(py, root)
+    for idx, version in enumerate(versions):
+        is_last = idx == len(versions) - 1
+        warnings.extend(
+            install_flash_attn(
+                py,
+                version,
+                root,
+                required=required and is_last,
+                allow_sdpa_fallback=allow_sdpa and is_last,
+            )
+        )
+        try:
+            subprocess.run(
+                [str(py), "-c", "import flash_attn; assert getattr(flash_attn, '_OGS_SDPA_SHIM', False) is False"],
+                check=True,
+                env=env,
+                capture_output=True,
+            )
+            return warnings
+        except subprocess.CalledProcessError:
+            continue
+    if allow_sdpa:
+        # Prefer native SDPA backends over a flash_attn import shim (breaks TRELLIS dense attn).
+        warnings.extend(remove_tool_flash_attn_sdpa_shims(py, root))
+        warnings.append(
+            f"{tool}: flash-attn wheel unavailable; using native SDPA (ATTN_BACKEND/SPARSE_ATTN_BACKEND)"
+        )
+        return warnings
+    if required:
+        raise ToolFinalizeError(
+            f"{tool} requires flash-attn ({', '.join(versions)}); install a matching Dao-AILab wheel or build from source"
+        )
+    return warnings
 
 # Build deps required before `--no-build-isolation` CUDA extension installs.
 CUDA_BUILD_DEPS = ("ninja", "psutil", "packaging", "setuptools", "wheel")
@@ -428,9 +556,53 @@ _MANAGED_COMPAT_PATCH_PATHS: dict[str, tuple[str, ...]] = {
     "qwen3_tts": (
         "pyproject.toml",
         "qwen_tts/core/tokenizer_12hz/modeling_qwen3_tts_tokenizer_v2.py",
+        "qwen_tts/core/models/configuration_qwen3_tts.py",
+        "qwen_tts/core/models/modeling_qwen3_tts.py",
     ),
     "stable_audio_3": ("pyproject.toml",),
+    "skintokens": (
+        "src/model/skin_vae/transformers/tripo2_transformer.py",
+        "src/model/skin_vae/autoencoders/autoencoder_kl_tripo2.py",
+        "src/model/skin_vae/autoencoders/miche_transformer_blocks.py",
+        "src/model/skin_vae_model.py",
+        "src/model/tokenrig.py",
+        "src/model/michelangelo/models/modules/transformer_blocks.py",
+        "src/server/spec.py",
+    ),
+    "trellis2": (
+        "trellis2/modules/sparse/config.py",
+        "trellis2/modules/sparse/attention/full_attn.py",
+        "trellis2/modules/sparse/attention/windowed_attn.py",
+    ),
 }
+
+
+def _is_benign_build_artifact(relpath: str) -> bool:
+    """Untracked CUDA extension build outputs that must not block installer reruns."""
+    rel = relpath.strip().rstrip("/")
+    if not rel:
+        return False
+    name = Path(rel).name
+    # git status prints ``build/``; rstrip turns that into ``build`` (must match both).
+    if rel == "build" or rel.startswith("build/") or rel == "dist" or rel.startswith("dist/"):
+        return True
+    if name.endswith(".egg-info") or ".egg-info/" in rel or rel.endswith(".egg-info"):
+        return True
+    return False
+
+
+def _porcelain_only_benign_untracked(porcelain: str) -> bool:
+    for raw in porcelain.splitlines():
+        if not raw.strip():
+            continue
+        x, y = raw[0], raw[1]
+        rel = raw[3:].strip()
+        if x == "?" and y == "?":
+            if not _is_benign_build_artifact(rel):
+                return False
+            continue
+        return False
+    return bool(porcelain.strip())
 
 
 def _parse_allowed_dirty_paths(
@@ -446,8 +618,11 @@ def _parse_allowed_dirty_paths(
     for raw in porcelain.splitlines():
         if not raw.strip():
             continue
-        status = raw[:2].strip()
+        x, y = raw[0], raw[1]
         rel = raw[3:].strip()
+        if x == "?" and y == "?" and _is_benign_build_artifact(rel):
+            continue
+        status = (x + y).strip()
         if status != "M" or (rel not in allowed_set and Path(rel).name not in allowed_names):
             return False, []
         rels.append(rel)
@@ -469,6 +644,9 @@ def checkout_repo(
         dirty_raw = subprocess.check_output(["git", "-C", str(dest), "status", "--porcelain"], text=True)
         head = subprocess.check_output(["git", "-C", str(dest), "rev-parse", "HEAD"], text=True).strip()
         if dirty_raw.strip():
+            if _porcelain_only_benign_untracked(dirty_raw):
+                if head == commit and not force:
+                    return head
             only_managed, managed_rels = _parse_allowed_dirty_paths(
                 dirty_raw,
                 allowed_paths=allowed_dirty_paths,
@@ -506,7 +684,8 @@ def ensure_hf_bootstrap(root: Path, pins: dict[str, Any]) -> Path:
     venv = root / "venvs" / "_bootstrap"
     py = create_venv(py_bin, venv)
     pin = (pins.get("hf_client") or {}).get("huggingface_hub", "2.8.0")
-    bootstrap_hf_venv(py, hub_pin=f"huggingface_hub=={pin}")
+    setuptools_pin = merged_pins("comfyui").get("setuptools", "84.1.0")
+    bootstrap_hf_venv(py, hub_pin=f"huggingface_hub=={pin}", setuptools_pin=setuptools_pin)
     return py
 
 
@@ -654,6 +833,7 @@ def _install_trellis_extensions(py: Path, trellis_src: Path, root: Path, pins: d
 
 def install_trellis2(dest: Path, py: Path, root: Path, pins: dict[str, Any], hf_py: Path) -> list[str]:
     warnings: list[str] = []
+    patch_trellis2_repo(dest)
     skip = os.environ.get("OGS_INSTALL_SKIP_CUDA_BUILD") == "1"
     warnings.extend(_system_packages_report())
     if skip:
@@ -661,6 +841,7 @@ def install_trellis2(dest: Path, py: Path, root: Path, pins: dict[str, Any], hf_
             _pip(py, "-r", str(dest / "requirements.txt"))
         ensure_trellis2_package(py, dest, root)
         warnings.extend(install_flash_attn_for_tool(py, pins, "trellis2", root))
+        warnings.extend(_ensure_trellis2_sparse_attention_backend(py, root))
         finalize_tool_install(py, "trellis2", pins, root=root)
         warnings.extend(_install_trellis_companion(hf_py, pins, expected_model_dir(pins, "trellis2")))
         return warnings
@@ -699,6 +880,7 @@ def install_trellis2(dest: Path, py: Path, root: Path, pins: dict[str, Any], hf_
     ensure_trellis2_package(py, dest, root)
 
     warnings.extend(install_flash_attn_for_tool(py, pins, "trellis2", root))
+    warnings.extend(_ensure_trellis2_sparse_attention_backend(py, root))
     finalize_tool_install(py, "trellis2", pins, root=root)
 
     spec = (pins.get("models") or {}).get("trellis2") or {}
@@ -723,10 +905,12 @@ def install_trellis2(dest: Path, py: Path, root: Path, pins: dict[str, Any], hf_
 
 def install_skintokens(dest: Path, py: Path, pins: dict[str, Any], hf_py: Path, root: Path) -> list[str]:
     warnings: list[str] = []
+    patch_skintokens_repo(dest)
     stack = pytorch_stack(pins, "skintokens")
     install_pytorch_stack(py, stack, root=root)
     _ensure_cuda_build_deps(py, root)
     _pip(py, "-r", str(dest / "requirements.txt"), root=root)
+    _pip(py, "scipy>=1.11.0", root=root)
     warnings.extend(install_flash_attn_for_tool(py, pins, "skintokens", root))
     finalize_tool_install(py, "skintokens", pins, root=root)
     bpy_ok, bpy_err = _import_smoke(py, "import bpy")
@@ -1138,5 +1322,13 @@ def access_probe_specs(pins: dict[str, Any]) -> list[dict[str, Any]]:
     if sa.get("hf_repo"):
         specs.append(
             {"hf_repo": sa["hf_repo"], "revision": sa["revision"], "probe_file": "model_config.json"}
+        )
+    for row in (pins.get("models") or {}).get("kimodo", {}).get("text_encoder_access") or []:
+        specs.append(
+            {
+                "hf_repo": row["hf_repo"],
+                "revision": row.get("revision", "main"),
+                "probe_file": row.get("probe_file", "config.json"),
+            }
         )
     return specs
