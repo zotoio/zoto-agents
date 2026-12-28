@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import threading
@@ -11,6 +12,8 @@ import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+
+from .install.hf_auth import strip_secret_env
 
 
 @dataclass
@@ -81,7 +84,8 @@ class JobRegistry:
             if mock:
                 cmd.append("--mock")
             try:
-                proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+                child_env = strip_secret_env(dict(os.environ), keep_hf_auth=False)
+                proc = subprocess.run(cmd, capture_output=True, text=True, check=False, env=child_env)
                 rec.exit_code = proc.returncode
                 if proc.stdout.strip():
                     rec.summary = json.loads(proc.stdout)

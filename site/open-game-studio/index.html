@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><title>Open Game Studio</title><link rel=stylesheet href=../css/style.css></head><body class=container><p><a href=../index.html>Home</a></p><h1>Open Game Studio</h1><p>D20 @ 8ca7ccacaf8e4da6ecaa47adb0a230a0c61b97fd</p><p># Open Game Studio — Vendor-Neutral Agent Plugin</p>
+<!DOCTYPE html><html><head><title>Open Game Studio</title><link rel=stylesheet href=../css/style.css></head><body class=container><p><a href=../index.html>Home</a></p><h1>Open Game Studio</h1><p>D20 @ 2c0bcb2ab714d4a7bb28c30556c6f89c5c738664</p><p># Open Game Studio — Vendor-Neutral Agent Plugin</p>
 
 <p>A single, security-hardened **[Agent Plugin (v1.1.0)](https://agent-plugins.org/specification)** that unifies 44 reviewed open-source game-making tools, engines, and workflows — **not tied to Claude** and ready for **Cursor, Codex, GitHub Copilot, VS Code, Google Antigravity, Kiro, Claude Code, Grok Build, Gemini CLI, OpenHands**, and any other Agent Plugins or Agent Skills client.</p>
 
@@ -67,11 +67,25 @@
 <p>| `characters-and-animation` | `Mesh2Motion`, `three-vrm` (3.7+), `rigby2d`, `UniRig`, `kimodo`, `HY-Motion-1.0`, `godogen` | 170+ CC0 3D animations &amp; rigging via Mesh2Motion, VRM 0.x/1.0 avatars, Rigby2D 2D skeletal animation &amp; Kokoro lip-sync across 9 runtimes, automatic rigging &amp; text-to-motion on NVIDIA GPUs (with strict licence gates) |</p>
 <p>| `game-ai-yuka` | `yuka` (0.7.8), `Claude-Code-Game-Studios` | Autonomous enemy steering, `Vision` sightlines, `MemorySystem`, `NavMesh` pathfinding, FSMs, TypeScript declaration shim |</p>
 <p>| `audio-and-music` | `Tone.js` (15+), `ACE-Step-1.5`, `ACE-Step` (v1), `jsfxr` (1.4+), `kokoro` (82M), `godogen` | **4-pillar adaptive audio stack:** real-time Tone.js adaptive layering &amp; FFT reactivity, local ACE-Step AI music &amp; equal-power loops, zero-dep public-domain `jsfxr` arcade SFX, local Apache-2.0 Kokoro-82M voice acting &amp; lip-sync handoff, intro-video mastering |</p>
-<p>| `ai-asset-pipeline` | `godogen`, `threejs-game-skills`, `mcp-for-blender`, `img2threejs`, `TRELLIS`, `TRELLIS.2`, `material-maker` | Local GPU 3D GLB/O-Voxel PBR generation (TRELLIS &amp; TRELLIS.2), deterministic ComfyUI/TRELLIS.2 batches, procedural PBR textures (Material Maker), headless Blender `bpy`, live Blender MCP, img2threejs, paid APIs with cost confirmation, safe `grid_slice.py` &amp; `find_loop_frame.py` |</p>
+<p>| `ai-asset-pipeline` | `godogen`, `threejs-game-skills`, `mcp-for-blender`, `img2threejs`, `TRELLIS`, `TRELLIS.2`, `material-maker` | Local GPU 3D GLB/O-Voxel PBR generation (TRELLIS &amp; TRELLIS.2), deterministic ComfyUI/TRELLIS.2 batches with `.safetensors`-only single/stacked LoRA workflows &amp; curated style presets (`lora_workflow.py`, optional `ai-toolkit`/`sd-scripts` art-bible training), procedural PBR textures (Material Maker), headless Blender `bpy`, live Blender MCP, img2threejs, paid APIs with cost confirmation, safe `grid_slice.py` &amp; `find_loop_frame.py` |</p>
 <p>| `d20-orchestrator` | Open Game Studio handoff + D20 MCP | Production handoff contract, skill composition, and local stdio MCP for deterministic UHD GPU batches after design approval |</p>
 <p>| `skill-chain-orchestrator` | TypeSafe Jev + design graph | Deterministic evolving skill chains; Jev (Noul/Choice/Score/**Box**+images) bulk decisions; LLM feed only; seeded **1024-node** gameplay×aesthetics×features fractal graph with human steering; high-end models reserved for qualitative review |</p>
 <p>| `multiplayer-colyseus` | `colyseus` (0.18+), `Claude-Code-Game-Studios` | Authoritative rooms, `@colyseus/schema` v5, `@colyseus/sdk`, Zod input validation, fail-closed `JWT_SECRET` &amp; monitor hardening |</p>
 <p>| `package-and-ship` | `tauri` (2.13+), `capacitor` (9.2+), `butler`, `genex-desktop`, `threejs-game-skills` | Playwright canvas QA inspector, four-round playtest script, `zoto` GPU intro video production &amp; README embed, Genex Desktop companion, Tauri 2 (strict CSP), Capacitor 9 (`CVE-2026-103922`-safe), itch.io `butler` dry-run release gate |</p>
+
+<p>---</p>
+
+<p>## One-Command D20 Workflows &amp; Jev Visual-QA Gate</p>
+
+<p>D20 packages three composable local-GPU / WebGL workflows as one-command CLIs (exposed via `package.json` `bin` &amp; `pnpm run d20:*`) and matching stdio MCP tools in `skills/ai-asset-pipeline/mcp/d20_mcp_server.py`:</p>
+
+<p>| Workflow | CLI (`bin` / script) | MCP Tool | What It Does |</p>
+<p>| --- | --- | --- | --- |</p>
+<p>| **Hero Asset Build** | `d20-hero-asset` (`skills/ai-asset-pipeline/scripts/hero_asset_build.py`) | `d20_hero_asset_build` | ComfyUI (+ optional `.safetensors` LoRA) → TRELLIS.2 → Blender 5.2.1 visible postprocess (`&lt;25k`-tri GLB, no-splash, no-Cycles-enum, Wayland quit SIGSEGV salvage) → turntable contact sheet → optional Jev visual-QA |</p>
+<p>| **60 fps WebGL Capture** | `d20-capture-webgl` (`skills/package-and-ship/scripts/capture_webgl_60fps.mjs`) | `d20_capture_webgl` | Loopback Playwright real-GPU (`--enable-gpu`) fixed-step frame capture → `ffmpeg` 1080p60 MP4 (optional `--nvenc`, `--tilt-shift`, `--subtitles`, `--audio --loudnorm`) → 4 keyframes (`hero_closeup`, `wide_shot`, `action_frame`, `hud_frame`) + `poster.png` → optional Jev visual-QA |</p>
+<p>| **Jev Visual-QA Gate** | `d20-visual-qa` (`skills/ai-asset-pipeline/scripts/visual_qa_jev.py`) | `d20_visual_qa` | Cheap deterministic TypeSafe Jev vision gate (`--mode asset` &amp; `--mode gameplay`, `JEV_API_KEY` env-only, `--dry-run` / `--mock` CI-safe) returning structured `pass`, `score`, `findings`, and `fix_instructions` |</p>
+
+<p>See [`skills/ai-asset-pipeline/references/visual-qa-and-workflows.md`](./skills/ai-asset-pipeline/references/visual-qa-and-workflows.md) for full CLI flags, JSON schema, and rubric details.</p>
 
 <p>---</p>
 
@@ -96,7 +110,7 @@
 <p>   - Live `butler push`, `npm/pnpm/yarn/bun publish` without `--dry-run`, and `gh release create` (or explicit `ALLOW_LIVE_PUBLISH=1` after user confirmation)</p>
 
 <p>   Each command in a chain is judged on its own, including those inside `;`, `&amp;&amp;`, `||`, `|`, `&amp;`, line breaks, subshells, `$( )`, `bash -c "..."` and here-documents. `--dry-run` and `ALLOW_LIVE_PUBLISH=1` therefore cover only the command they are written on (or later ones after `export ALLOW_LIVE_PUBLISH=1`). This is a safety net against mistakes, not a sandbox: it cannot see what a script file does.</p>
-<p>3. **`PostToolUse` (`hooks/post-edit-check.mjs`)** — Flags vulnerable `vite` (`GHSA-p4f5-76q4-ffq7`), vulnerable `@capacitor/android|ios` (`CVE-2026-103922`), `capacitor.config.*` with `server.url`, `tauri.conf.json` with `"csp": null`, `@colyseus/auth` fail-open reminder, Godot `str_to_var()` / `get_var(true)` RCE patterns, and `three` versions that a listed library does not accept, right after edits.</p>
+<p>3. **`PostToolUse` (`hooks/post-edit-check.mjs`)** — Flags vulnerable `vite` (`GHSA-p4f5-76q4-ffq7`), vulnerable `@capacitor/android|ios` (`CVE-2026-103922`), `capacitor.config.*` with `server.url`, `tauri.conf.json` with `"csp": null`, `@colyseus/auth` fail-open reminder, Godot `str_to_var()` / `get_var(true)` RCE patterns, non-`.safetensors` LoRA paths or missing LoRA provenance in ComfyUI workflows and asset manifests, and `three` versions that a listed library does not accept, right after edits.</p>
 
 <p>---</p>
 

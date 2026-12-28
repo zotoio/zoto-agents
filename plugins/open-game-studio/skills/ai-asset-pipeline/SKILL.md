@@ -32,6 +32,21 @@ Pick the asset source from the user's constraints (**"free / local only"**, a **
   python3 skills/ai-asset-pipeline/scripts/ogs_asset_batch.py --project . --manifest .ogs-cache/batch.json --mock
   ```
   Or use **D20 MCP** (`mcp/d20_mcp_server.py`) for `d20_handoff_compile` → `d20_batch_await`. Read `references/mcp-local-setup.md` and `references/quality-presets.json` (prototype/web ≈30k tris; `uhd_production` desktop LOD0 can be much higher with LODs for web/mobile). Install via `scripts/setup_local_gpu.py` at pins in `references/upstream-pins.json`.
+- **One-command Hero Asset Build (`scripts/hero_asset_build.py` / `d20-hero-asset`, MCP `d20_hero_asset_build`):** Chains ComfyUI (+ optional `.safetensors` LoRA) → TRELLIS.2 → Blender 5.2.1 visible postprocess (`<25k`-tri GLB export with no-splash, no-Cycles-enumeration, and Wayland quit SIGSEGV salvage) → multi-angle turntable contact sheet (`<id>_turntable_sheet.png`) → optional Jev asset visual-QA gate. Read `references/visual-qa-and-workflows.md`:
+  ```bash
+  python3 <this-skill-dir>/scripts/hero_asset_build.py \
+    --project . --id hero_unit --prompt "stylized hero turnaround" \
+    --max-tris 24500 --style-ref design/org1.jpg --run-qa
+  ```
+- **Mandatory Jev Automated Visual-QA Gate (`scripts/visual_qa_jev.py` / `d20-visual-qa`, MCP `d20_visual_qa`):** Run automatically after **every** GLB + turntable export **before** spending frontier tokens or waiting on manual review. Compares the turntable contact sheet against the locked style reference (e.g. `org1.jpg`) and verifies `<25k` tris, returning structured JSON (`pass`, `score`, `findings`, `fix_instructions`) flagging decimation holes/pinches, texture speckles, floating/unparented props, silhouette drift, or off-palette materials. Reads `JEV_API_KEY` from env only (`--dry-run` / `--mock` for CI):
+  ```bash
+  python3 <this-skill-dir>/scripts/visual_qa_jev.py \
+    --mode asset --style-ref design/org1.jpg \
+    --candidate turntable=artifacts/hero-assets/hero_unit/hero_unit_turntable_sheet.png \
+    --glb artifacts/hero-assets/hero_unit/hero_unit_final.glb --max-tris 24999
+  ```
+  If `pass` is `false`, apply `fix_instructions` and re-run until green before escalating to a frontier model or human review.
+- **ComfyUI LoRAs (consistent art direction, sheets, & 3D-ready turntables):** Read `references/lora-pipeline.md` and `references/lora-presets.json`. Supports single and stacked `LoraLoader` / `LoraLoaderModelOnly` nodes (`flux_lora_concept.api.json`, `sdxl_lora_concept.api.json`, `turntable_lora_sheet.api.json`), base-checkpoint compatibility checks (`flux2_klein`/`flux1`/`z_image_turbo`/`sdxl`), trigger-word merging, and curated style presets (`wool_felt_diorama`, `low_poly_handpainted`, `cel_shaded_ink`, `pixel_art_crisp`, `studio_turntable_3d`, `bespoke_art_bible`). Build, inspect, validate, or generate bespoke 10–20 frame art-bible training configs (`ostris/ai-toolkit` MIT or `kohya-ss/sd-scripts` Apache-2.0) via `scripts/lora_workflow.py`. **Mandatory rules:** `.safetensors` only (legacy `.ckpt`/`.pt`/`.bin` pickle formats are rejected everywhere) and mandatory provenance (`hf_repo` + 40-char `revision` SHA or `local_trained` + `sha256`, `base_model_version`, `license`) recorded in manifests and `batch-result.json`.
 - **Procedural PBR textures & 3D painting (`RodZill4/material-maker`, MIT):** Author seamless `.ptex` procedural PBR materials (albedo/normal/roughness/metallic/AO) and batch-export headlessly via `material_maker --export`. Open trusted `.ptex` graphs only; see `references/trellis-and-material-maker.md`.
 - **ACE-Step 1.5 music** integrates via the batch `music` stage (loopback client in `audio-and-music`).
 

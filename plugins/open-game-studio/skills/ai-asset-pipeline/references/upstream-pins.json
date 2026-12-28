@@ -270,6 +270,22 @@
       "npm": "@gltf-transform/cli@4.5.1"
     }
   },
+  "lora_trainers": {
+    "ai_toolkit": {
+      "url": "https://github.com/ostris/ai-toolkit.git",
+      "commit": "0ac1c820c2c52ee21a0244e5e17569b06ad0b92d",
+      "license": "MIT",
+      "opt_in_required": true,
+      "note": "Optional local LoRA trainer for bespoke 10-20 frame game art-bible LoRAs (FLUX.2 / FLUX.1 / SDXL / Z-Image). Prefer headless run.py CLI; save strictly as .safetensors; keep optional Web UI off or bound to 127.0.0.1."
+    },
+    "sd_scripts": {
+      "url": "https://github.com/kohya-ss/sd-scripts.git",
+      "commit": "88ff6b5391e89822d0463df8769591273d0d28b1",
+      "license": "Apache-2.0",
+      "opt_in_required": true,
+      "note": "Optional headless Kohya LoRA trainer (v0.13.1: sdxl_train_network.py, flux_train_network.py, --run_control JSON status, Post-Hoc EMA). Always pass --save_model_as=safetensors."
+    }
+  },
   "bundled_d20": {
     "ace_step": {
       "commit": "2e59c9d00d62c86ddb3d3b779203a20663f001f7",

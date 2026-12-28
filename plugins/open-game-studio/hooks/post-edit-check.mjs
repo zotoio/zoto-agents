@@ -147,6 +147,71 @@ function inspectFile(filePath) {
         `${base}: GDScript uses str_to_var() or get_var(true), which deserialize Godot Objects/GDScript and allow arbitrary code execution on untrusted saves or assets. Use JSON.parse_string() with explicit type validation instead.`
       );
     }
+  } else if (base.endsWith(".json")) {
+    let doc;
+    try {
+      doc = JSON.parse(text);
+    } catch {
+      return findings;
+    }
+    if (doc && typeof doc === "object" && !Array.isArray(doc)) {
+      // 1. ComfyUI workflow JSONs: enforce .safetensors-only on LoraLoader / LoraLoaderModelOnly nodes
+      for (const [nodeId, node] of Object.entries(doc)) {
+        if (
+          node &&
+          typeof node === "object" &&
+          (node.class_type === "LoraLoader" || node.class_type === "LoraLoaderModelOnly")
+        ) {
+          const loraName = String(node.inputs?.lora_name ?? "").trim();
+          if (loraName && !loraName.toLowerCase().endsWith(".safetensors")) {
+            findings.push(
+              `${base}: ComfyUI node ${nodeId} (${node.class_type}) references non-safetensors LoRA "${loraName}". Legacy pickle formats (.ckpt/.pt/.bin) are prohibited — use .safetensors only.`
+            );
+          }
+        }
+      }
+
+      // 2. Batch manifests / production handoffs: enforce .safetensors-only & mandatory provenance
+      const loraGroups = [];
+      if (Array.isArray(doc.loras)) loraGroups.push(["loras", doc.loras]);
+      if (Array.isArray(doc.art_direction?.loras)) loraGroups.push(["art_direction.loras", doc.art_direction.loras]);
+      for (const listKey of ["items", "asset_requests"]) {
+        if (!Array.isArray(doc[listKey])) continue;
+        for (const item of doc[listKey]) {
+          if (item && Array.isArray(item.loras)) {
+            loraGroups.push([`${listKey}[${item.id ?? "?"}].loras`, item.loras]);
+          }
+        }
+      }
+      for (const [loc, list] of loraGroups) {
+        for (const entry of list) {
+          if (!entry || typeof entry !== "object") continue;
+          const lname = String(entry.name ?? entry.lora_name ?? "").trim();
+          if (lname && !lname.toLowerCase().endsWith(".safetensors")) {
+            findings.push(
+              `${base}: ${loc} references non-safetensors LoRA "${lname}". Legacy pickle formats (.ckpt/.pt/.bin) are prohibited — use .safetensors only.`
+            );
+          }
+          const prov = entry.provenance;
+          if (!prov || typeof prov !== "object") {
+            findings.push(
+              `${base}: ${loc} LoRA "${lname || "?"}" is missing required provenance (source, hf_repo/revision or local_trained sha256, base_model_version, license).`
+            );
+          } else {
+            if (!prov.license || !prov.base_model_version) {
+              findings.push(
+                `${base}: ${loc} LoRA "${lname || "?"}" provenance must record both license and base_model_version.`
+              );
+            }
+            if (prov.source === "huggingface" && (!prov.hf_repo || !/^[0-9a-f]{40}$/.test(String(prov.revision ?? "")))) {
+              findings.push(
+                `${base}: ${loc} Hugging Face LoRA "${lname || "?"}" must pin hf_repo and a 40-char commit SHA revision.`
+              );
+            }
+          }
+        }
+      }
+    }
   }
 
   return findings;

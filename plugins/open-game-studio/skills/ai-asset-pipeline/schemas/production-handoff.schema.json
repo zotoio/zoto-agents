@@ -37,6 +37,17 @@
       }
     },
     "output_dir": { "type": "string" },
+    "art_direction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lora_preset": { "type": "string", "minLength": 1 },
+        "loras": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/lora" }
+        }
+      }
+    },
     "asset_requests": {
       "type": "array",
       "minItems": 1,
@@ -53,8 +64,70 @@
           "existing": { "type": "object" },
           "prompts": { "type": "object" },
           "style_ref": { "type": "string" },
+          "workflow_template": {
+            "type": "string",
+            "enum": [
+              "z_image_turbo",
+              "flux2_klein_edit",
+              "flux_lora_concept",
+              "sdxl_lora_concept",
+              "turntable_lora_sheet"
+            ]
+          },
+          "lora_preset": { "type": "string", "minLength": 1 },
+          "loras": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/lora" }
+          },
           "scale_meters": { "type": "number" },
           "stages": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "lora": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "base_model", "strength_model", "provenance"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]*\\.safetensors$"
+        },
+        "base_model": {
+          "type": "string",
+          "enum": ["flux2_klein", "flux1", "z_image_turbo", "sdxl"]
+        },
+        "strength_model": { "type": "number", "minimum": -2.0, "maximum": 2.0 },
+        "strength_clip": { "type": "number", "minimum": -2.0, "maximum": 2.0, "default": 0.0 },
+        "loader": {
+          "type": "string",
+          "enum": ["auto", "LoraLoader", "LoraLoaderModelOnly"],
+          "default": "auto"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["style", "character", "material", "turntable", "detail"]
+        },
+        "trigger_words": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source", "base_model_version", "license"],
+          "properties": {
+            "source": { "type": "string", "enum": ["huggingface", "local_trained"] },
+            "hf_repo": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" },
+            "revision": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+            "training_run": { "type": "string", "minLength": 1 },
+            "sha256": { "type": "string", "pattern": "^[0-9a-fA-F]{64}$" },
+            "base_model_version": { "type": "string", "minLength": 1 },
+            "license": { "type": "string", "minLength": 1 },
+            "notes": { "type": "string" }
+          }
         }
       }
     }

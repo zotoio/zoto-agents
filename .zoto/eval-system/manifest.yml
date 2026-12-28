@@ -1,7 +1,7 @@
 schema_version: 1
 created_at: 2026-05-03T07:47:43+00:00
-updated_at: 2026-12-27T10:49:50.453Z
-git_ref: c6eb863a5a7960122bdde2b18193900cd12f35cd
+updated_at: 2026-12-28T13:04:50.288Z
+git_ref: 84d4e5967b2d3e5a864cf47d36c456ef665ec3a3
 generated_by: zoto-update-evals
 discovery_config:
   discoveryTargets:
@@ -561,7 +561,7 @@ targets:
   - id: skill:ai-asset-pipeline
     kind: skill
     path: plugins/open-game-studio/skills/ai-asset-pipeline/SKILL.md
-    content_hash: ce442e8548cc0e4d014ed1ac3e14faa567de5b50413f19c78201632f4705e4d2
+    content_hash: ba2d0478184244f27b2ec49e2ca25f1d28c969d1ee5190529dcd0093c6ce64ba
     public_surface:
       frontmatter:
         name: ai-asset-pipeline
@@ -656,7 +656,7 @@ targets:
   - id: skill:d20-orchestrator
     kind: skill
     path: plugins/open-game-studio/skills/d20-orchestrator/SKILL.md
-    content_hash: c72c3e41692e9d2e321353b6c2044ce0741585febd4469674725fbd3ed6ef2f1
+    content_hash: f6eb573807861baa7143d8fea62c5b97461a525bc1a152d4aa5ed66b06133b49
     public_surface:
       frontmatter:
         name: d20-orchestrator
@@ -766,7 +766,7 @@ targets:
   - id: skill:game-director
     kind: skill
     path: plugins/open-game-studio/skills/game-director/SKILL.md
-    content_hash: d31bcac79eec38f5cb5724572046889bef37b5b03e7e0e0d041cef909b2e967b
+    content_hash: 5ea4c798e3b51b836a84acea33503791d76d05b0b2cf488f436e099acc37ce36
     public_surface:
       frontmatter:
         name: game-director
@@ -856,7 +856,7 @@ targets:
   - id: skill:package-and-ship
     kind: skill
     path: plugins/open-game-studio/skills/package-and-ship/SKILL.md
-    content_hash: 3c0975ef5c3718673f7490eea2cd38f478683b75799e22fc11354d4661da4314
+    content_hash: bd3fe59d24265a4945b943175925643799589713c43eebbd338bbf00250aac25
     public_surface:
       frontmatter:
         name: package-and-ship
@@ -925,7 +925,7 @@ targets:
   - id: skill:skill-chain-orchestrator
     kind: skill
     path: plugins/open-game-studio/skills/skill-chain-orchestrator/SKILL.md
-    content_hash: 84453b8726cda72baf9c6965b5826d4916481c31f94e895df02d3e4df0f891af
+    content_hash: 6bbdc12aa1f041815f1615d98d3d6bdfaa52a4b4db10d61dda77ff60286b0d74
     public_surface:
       frontmatter:
         name: skill-chain-orchestrator

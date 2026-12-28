@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from .lora import validate_lora_stack
 from .presets import resolve_budgets
 
 
@@ -37,9 +38,17 @@ def validate_handoff(data: dict[str, Any], project_root: Path) -> list[str]:
     if quality.get("preset") not in {"prototype", "standard", "uhd_production"}:
         issues.append("invalid_preset")
 
+    art_dir = data.get("art_direction")
+    if isinstance(art_dir, dict) and art_dir.get("loras") is not None:
+        lora_errs, _ = validate_lora_stack(art_dir.get("loras"))
+        issues.extend(f"art_direction:{e}" for e in lora_errs)
+
     for req in data.get("asset_requests") or []:
         if not req.get("id") or not req.get("kind"):
             issues.append("asset_request_incomplete")
+        if req.get("loras") is not None:
+            req_errs, _ = validate_lora_stack(req.get("loras"))
+            issues.extend(f"item:{req.get('id', '?')}:{e}" for e in req_errs)
     return issues
 
 
@@ -61,7 +70,7 @@ def compile_batch_manifest(
             "id": req["id"],
             "kind": req["kind"],
         }
-        for key in ("existing", "prompts", "style_ref", "scale_meters", "stages"):
+        for key in ("existing", "prompts", "style_ref", "workflow_template", "lora_preset", "loras", "scale_meters", "stages"):
             if key in req:
                 item[key] = req[key]
         items.append(item)
@@ -70,7 +79,7 @@ def compile_batch_manifest(
     if os.environ.get("OGS_STUDIO_PROFILE", "").lower() == "zoto" or os.environ.get("HOSTNAME", "").startswith("zoto"):
         studio.setdefault("visible_blender", True)
 
-    return {
+    compiled: dict[str, Any] = {
         "version": 1,
         "seed": seed,
         "output_dir": out_dir,
@@ -91,6 +100,13 @@ def compile_batch_manifest(
         "budgets": budgets,
         "items": items,
     }
+    art_dir = handoff.get("art_direction")
+    if isinstance(art_dir, dict):
+        if art_dir.get("lora_preset"):
+            compiled["lora_preset"] = art_dir["lora_preset"]
+        if art_dir.get("loras"):
+            compiled["loras"] = art_dir["loras"]
+    return compiled
 
 
 def handoff_from_path(path: Path) -> dict[str, Any]:
