@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "seed": 42,
+  "output_dir": ".ogs-cache/lora-demo-batch/out",
+  "cache_dir": ".ogs-cache/lora-demo-batch/cache",
+  "preferences": {
+    "prefer_existing_assets": true,
+    "image_to_3d_backend": "trellis2"
+  },
+  "budgets": {
+    "character_max_tris": 30000,
+    "texture_max_px": 1024
+  },
+  "lora_preset": "wool_felt_diorama",
+  "loras": [
+    {
+      "name": "styles/felt_bible_v1.safetensors",
+      "base_model": "flux2_klein",
+      "loader": "LoraLoaderModelOnly",
+      "strength_model": 0.75,
+      "trigger_words": [
+        "felt_bible_v1",
+        "needle-felted wool diorama"
+      ],
+      "provenance": {
+        "source": "local_trained",
+        "base_model_version": "FLUX.2-klein-4B (Apache-2.0)",
+        "license": "Project-Internal / CC0-dataset",
+        "training_run": "ai-toolkit-felt-bible-v1",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "dataset_frames": 16
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "lantern_beetle_concept",
+      "kind": "concept",
+      "workflow_template": "flux_lora_concept",
+      "prompts": {
+        "concept": "clockwork brass lantern beetle with warm glowing glass abdomen",
+        "negative": "blurry, watermark"
+      },
+      "stages": [
+        "concept_art"
+      ]
+    },
+    {
+      "id": "lantern_beetle_prop",
+      "kind": "prop",
+      "scale_meters": 0.9,
+      "workflow_template": "turntable_lora_sheet",
+      "lora_preset": "studio_turntable_3d",
+      "loras": [
+        {
+          "name": "utility/studio_turntable_flux2.safetensors",
+          "base_model": "flux2_klein",
+          "loader": "LoraLoaderModelOnly",
+          "strength_model": 0.6,
+          "trigger_words": [
+            "3d studio turnaround"
+          ],
+          "provenance": {
+            "source": "huggingface",
+            "hf_repo": "example-org/flux2-studio-turntable-lora",
+            "revision": "1111111111111111111111111111111111111111",
+            "base_model_version": "FLUX.2-klein-4B (Apache-2.0)",
+            "license": "Apache-2.0"
+          }
+        }
+      ],
+      "prompts": {
+        "concept": "clockwork brass lantern beetle with stitched wool shell",
+        "negative": "busy background, drop shadow, watermark"
+      },
+      "stages": [
+        "concept_art",
+        "image_to_3d",
+        "postprocess"
+      ]
+    }
+  ]
+}

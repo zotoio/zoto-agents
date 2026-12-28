@@ -7,8 +7,8 @@ Scale ceremony to the user's request. Never force enterprise documentation onto 
 | Tier | When to Use | Required Artifacts | Verification Gate |
 | --- | --- | --- | --- |
 | **Minimal** (default for quick ideas) | "make me a game", spikes, jams, prototypes | `design/game-brief.md` (1 page) + playable build | Production build succeeds + non-blank active-play capture + zero console/page errors |
-| **Standard** | Multi-level games, upgrades, "polished" builds | Brief + `artifacts/game-progress.md` + asset manifest (`README.md`) | Desktop + mobile captures, real input loop (play → score/damage → fail → retry), visual scorecard check |
-| **Full** | "AAA / showcase / release-ready", multiplayer, store packaging | Brief + architecture notes + asset manifest + `artifacts/final-evidence.md` | Manifested multi-state captures, motion sequence for animations/VFX, scripted playtest bot metrics, security & packaging checklist |
+| **Standard** | Multi-level games, upgrades, "polished" builds | Brief + `artifacts/game-progress.md` + asset manifest (`README.md`) | Desktop + mobile captures, real input loop (play → score/damage → fail → retry), Jev visual-QA gate (`d20-visual-qa` / `d20_visual_qa`) pass, visual scorecard check |
+| **Full** | "AAA / showcase / release-ready", multiplayer, store packaging | Brief + architecture notes + asset manifest + `artifacts/final-evidence.md` | Manifested multi-state captures, 1080p60 WebGL capture (`d20-capture-webgl`), Jev visual-QA gate (`--mode asset` + `--mode gameplay`) pass at every visual checkpoint, scripted playtest bot metrics, security & packaging checklist |
 
 ## Tiers and the Eight Stages
 

@@ -8,6 +8,11 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { validateSchema } from "./lib/mini-schema.mjs";
 import { checkStack } from "../skills/game-director/scripts/check_stack.mjs";
 import { expandTiles, generateLevel, walkDistances } from "../skills/procedural-levels/assets/tile-solver.mjs";
+import {
+  buildFfmpegArgs,
+  computeKeyframeIndices,
+  stripSecretEnv,
+} from "../skills/package-and-ship/scripts/capture_webgl_60fps.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const skill = (p) => path.join(ROOT, "skills", p);
@@ -248,11 +253,122 @@ test("playtest_rounds only opens local addresses", () => {
 });
 
 test("browser checks ask for the real GPU and never force the software renderer", () => {
-  for (const name of ["playtest_rounds.mjs", "inspect_canvas.mjs"]) {
+  for (const name of ["playtest_rounds.mjs", "inspect_canvas.mjs", "capture_webgl_60fps.mjs"]) {
     const launch = /chromium\.launch\(\{[\s\S]*?\}\)/.exec(readFileSync(skill(`package-and-ship/scripts/${name}`), "utf8"))?.[0] ?? assert.fail(`${name} has no launch call`);
     assert.match(launch, /"--enable-gpu"/, name);
     assert.doesNotMatch(launch, /swiftshader/i, name);
   }
+});
+
+test("capture_webgl_60fps enforces loopback URLs, strips secrets, builds ffmpeg hooks, and runs mock + QA", () => {
+  const cli = skill("package-and-ship/scripts/capture_webgl_60fps.mjs");
+  for (const badArgs of [
+    ["--url", "https://example.com", "--dry-run"],
+    ["--url", "file:///etc/passwd", "--dry-run"],
+    ["--url", "http://localhost.example.com", "--dry-run"],
+    ["--nope", "1"],
+  ]) {
+    assert.equal(run(cli, ...badArgs).status, 2, badArgs.join(" "));
+  }
+
+  const stripped = stripSecretEnv({
+    PATH: "/usr/bin",
+    JEV_API_KEY: "secret_jev",
+    TYPESAFE_API_KEY: "secret_ts",
+    HF_TOKEN: "hf_secret",
+    OPENAI_API_KEY: "sk_secret",
+  });
+  assert.equal(stripped.PATH, "/usr/bin");
+  assert.equal(stripped.JEV_API_KEY, undefined);
+  assert.equal(stripped.TYPESAFE_API_KEY, undefined);
+  assert.equal(stripped.HF_TOKEN, undefined);
+  assert.equal(stripped.OPENAI_API_KEY, undefined);
+
+  const kf = computeKeyframeIndices(
+    600,
+    { hud_frame: 580 },
+    [{ frame: 210, keyframe: "wide_shot" }],
+  );
+  assert.equal(kf.hero_closeup, 90);
+  assert.equal(kf.wide_shot, 210);
+  assert.equal(kf.action_frame, 390);
+  assert.equal(kf.hud_frame, 580);
+
+  const ff = buildFfmpegArgs({
+    framesPattern: "/tmp/frames/frame_%06d.png",
+    videoOut: "/tmp/out.mp4",
+    fps: 60,
+    width: 1920,
+    height: 1080,
+    nvenc: true,
+    tiltShift: true,
+    subtitles: "/tmp/subs.srt",
+    subtitlesMode: "burn",
+    audio: "/tmp/music.wav",
+    loudnorm: true,
+  });
+  assert.ok(ff.includes("h264_nvenc"));
+  assert.ok(ff.includes("-filter_complex"));
+  assert.match(ff[ff.indexOf("-filter_complex") + 1], /gblur=sigma=/);
+  assert.match(ff[ff.indexOf("-filter_complex") + 1], /subtitles='/);
+  assert.ok(ff.includes("loudnorm=I=-14:TP=-1.5:LRA=11"));
+
+  withTempDir((dir) => {
+    const outDir = path.join(dir, "cap");
+    const styleRef = path.join(dir, "org1.jpg");
+    writeFileSync(styleRef, Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]));
+
+    const dry = run(cli, "--url", "http://127.0.0.1:5188", "--out", outDir, "--tilt-shift", "--dry-run");
+    assert.equal(dry.status, 0, dry.stderr);
+    const dryDoc = JSON.parse(dry.stdout);
+    assert.equal(dryDoc.dryRun, true);
+    assert.equal(dryDoc.fps, 60);
+    assert.equal(dryDoc.hooks.tiltShift, true);
+
+    const ok = run(
+      cli,
+      "--url",
+      "http://127.0.0.1:5188",
+      "--out",
+      outDir,
+      "--frames",
+      "12",
+      "--style-ref",
+      styleRef,
+      "--run-qa",
+      "--mock",
+    );
+    assert.equal(ok.status, 0, ok.stderr + ok.stdout);
+    const okDoc = JSON.parse(ok.stdout);
+    assert.equal(okDoc.ok, true);
+    assert.equal(okDoc.visualQa.pass, true);
+    assert.equal(existsSync(okDoc.poster), true);
+    assert.equal(existsSync(okDoc.video), true);
+    for (const slot of ["hero_closeup", "wide_shot", "action_frame", "hud_frame"]) {
+      assert.equal(existsSync(okDoc.keyframes[slot]), true, slot);
+    }
+
+    const fail = run(
+      cli,
+      "--url",
+      "http://127.0.0.1:5188",
+      "--out",
+      path.join(dir, "cap-fail"),
+      "--frames",
+      "12",
+      "--style-ref",
+      styleRef,
+      "--run-qa",
+      "--qa-mock-verdict",
+      "fail",
+      "--mock",
+    );
+    assert.equal(fail.status, 1);
+    const failDoc = JSON.parse(fail.stdout);
+    assert.equal(failDoc.ok, false);
+    assert.equal(failDoc.visualQa.pass, false);
+    assert.ok(failDoc.visualQa.fix_instructions.length > 0);
+  });
 });
 
 test("starter page names an icon, so the browser does not log a missing favicon.ico", () => {

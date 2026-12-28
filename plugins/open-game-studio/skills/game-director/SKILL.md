@@ -136,12 +136,29 @@ For larger jobs, `references/studio-roles.md` says who owns what when work is sp
   It inspects `process.env` only and prints `KEY=SET` or `KEY=MISSING`.
 - **Confirm before spending:** Always state an estimated cost and get explicit user approval before the first paid image/3D/audio API call.
 - **Confirm before publishing:** Never run live `butler push`, store uploads, or public releases without a passing dry-run/preview and explicit user approval.
-- **Confirm before a model licence:** Model weights can have different terms from their code. Show the user the terms before downloading.
+- **Confirm before a model licence:** Model weights (and LoRAs — strictly `.safetensors` only, with pinned repo/commit SHA, base model version, and license recorded in manifests/reports) can have different terms from their code. Show the user the terms before downloading.
 - **Keep local servers on loopback:** Bind Vite (`127.0.0.1`), ACE-Step (`127.0.0.1:8001`), Kimodo (`SERVER_NAME=127.0.0.1`), Unity MCP (`127.0.0.1:8080` or `stdio`), Unreal EngineWire (`127.0.0.1:3000`, remote tunnel off), and local Gradio model UIs to localhost.
 - **Ask before connecting to editor MCPs or running outside code:** Blender MCP, Unity MCP, Unreal EngineWire MCP, and Genex Desktop native plugins execute code inside live user tools — always save work and get explicit approval first.
 - **Package manager:** Use `pnpm` for JavaScript dependencies and install current patched stable versions (`vite >= 8.3.7`, `@capacitor/android|ios >= 8.5.1` or `9.x`, Tauri `>= 2.11.1`).
 
-## 6. Evidence Verification
+## 6. Evidence Verification & Jev Automated Visual-QA Checkpoints
+
+Before spending frontier tokens or waiting on manual visual review at any visual checkpoint (Stage 5 lighting lock, Stage 6 hero GLB/turntable swap, Stage 8 60 fps gameplay & intro video), run the cheap **Jev visual-QA gate** (`ai-asset-pipeline/scripts/visual_qa_jev.py` / `d20-visual-qa` / MCP `d20_visual_qa`, reading `JEV_API_KEY` from env; `--dry-run` / `--mock` for CI):
+
+```bash
+# Asset checkpoint (post-ComfyUI / TRELLIS.2 / Blender <25k-tri GLB + turntable)
+python3 ../ai-asset-pipeline/scripts/visual_qa_jev.py \
+  --mode asset --style-ref design/org1.jpg \
+  --candidate turntable=artifacts/hero-assets/hero/hero_turntable_sheet.png \
+  --glb artifacts/hero-assets/hero/hero_final.glb
+
+# Live gameplay checkpoint (post-Playwright 60 fps WebGL capture)
+node ../package-and-ship/scripts/capture_webgl_60fps.mjs \
+  --url http://127.0.0.1:5188 --out artifacts/capture-60fps \
+  --style-ref design/org1.jpg --run-qa
+```
+
+Fix every item in `fix_instructions` and re-run until `pass: true` before escalating to frontier qualitative review or human sign-off.
 
 Before claiming a browser game is complete, declare the expected viewport/state captures in `artifacts/evidence.json` (see `references/evidence-manifest.md`), capture them with `package-and-ship/scripts/inspect_canvas.mjs`, and verify coverage:
 

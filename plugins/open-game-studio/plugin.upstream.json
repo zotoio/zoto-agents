@@ -48,6 +48,8 @@
     "jev",
     "typesafe",
     "skill-chains",
-    "design-graph"
+    "design-graph",
+    "lora",
+    "comfyui"
   ]
 }

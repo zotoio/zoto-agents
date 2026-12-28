@@ -8,6 +8,7 @@ import traceback
 from pathlib import Path
 from typing import Any
 
+from ..lora import scan_loras_dir_for_unsafe_files
 from ..model_catalog import (
     expected_comfy_assets,
     expected_model_dir,
@@ -718,6 +719,7 @@ def install_comfyui(dest: Path, py: Path, pins: dict[str, Any], hf_py: Path) -> 
         _install_comfy_assets(hf_py, pins, pack)
     for folder in ("input", "output"):
         (dest / folder).mkdir(parents=True, exist_ok=True)
+    comfy_models_dir("loras").mkdir(parents=True, exist_ok=True)
     return warnings
 
 
@@ -1282,6 +1284,19 @@ def diagnose(root: Path, pins: dict[str, Any]) -> dict[str, Any]:
 
     if (root / "venvs" / "comfyui" / "bin" / "python").is_file() and not (comfyui_dir() / "main.py").is_file():
         issue(f"comfyui main.py missing under {comfyui_dir()}")
+
+    loras_dir = comfy_models_dir("loras")
+    unsafe_loras = scan_loras_dir_for_unsafe_files(loras_dir)
+    report["comfy_loras"] = {
+        "dir": str(loras_dir),
+        "present": loras_dir.is_dir(),
+        "unsafe_pickle_files": unsafe_loras,
+    }
+    if unsafe_loras:
+        issue(
+            f"unsafe non-safetensors LoRA weight(s) in {loras_dir}: {', '.join(unsafe_loras)} "
+            "(only .safetensors LoRAs are allowed)"
+        )
 
     tspec = (pins.get("models") or {}).get("trellis2") or {}
     companion = tspec.get("companion") or {}

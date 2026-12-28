@@ -6,6 +6,7 @@ Mesh I/O only — never enumerate Cycles devices.
 
 from __future__ import annotations
 
+import json
 import sys
 import traceback
 from pathlib import Path
@@ -32,7 +33,11 @@ def _ops_override():
     user interacts with the scene. Bundled glTF export then raises:
     AttributeError: 'Context' object has no attribute 'active_object'
     (see io_scene_gltf2 blender/exp/export.py save()). Headless `-b` still has
-    the attribute. temp_override supplies it for both modes.
+    the attribute.
+
+    After `read_factory_settings`, `context.window` is also often None in GUI
+    `-P`, and glTF export calls `context.window.cursor_set('WAIT')`. Supply
+    `window_manager.windows[0]` and its `screen` in the override.
     """
     meshes = _mesh_objects()
     active = meshes[0] if meshes else None
@@ -48,12 +53,27 @@ def _ops_override():
                 obj.select_set(True)
             except Exception:
                 pass
-    return bpy.context.temp_override(
-        active_object=active,
-        selected_objects=selected,
-        selected_editable_objects=selected,
-        object=active,
-    )
+
+    override: dict = {
+        "active_object": active,
+        "selected_objects": selected,
+        "selected_editable_objects": selected,
+        "object": active,
+    }
+    window = bpy.context.window
+    if window is None:
+        try:
+            windows = bpy.context.window_manager.windows
+            if windows:
+                window = windows[0]
+        except Exception:
+            window = None
+    if window is not None:
+        override["window"] = window
+        screen = getattr(window, "screen", None)
+        if screen is not None:
+            override["screen"] = screen
+    return bpy.context.temp_override(**override)
 
 
 def _quit_gui() -> None:
@@ -66,15 +86,24 @@ def _quit_gui() -> None:
         pass
 
 
+def _write_completion_marker(dst: str, outputs: list[str], run_id: str) -> None:
+    """Sidecar proving this run finished exports before Wayland quit may SIGSEGV."""
+    marker = Path(f"{dst}.ogs_done.json")
+    marker.write_text(
+        json.dumps({"ok": True, "run_id": run_id, "outputs": outputs}, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+
 def main() -> None:
     argv = sys.argv
     args = argv[argv.index("--") + 1 :]
     src, dst, scale_s, max_tris_s = args[0], args[1], float(args[2]), int(args[3])
     lod_ratios = []
     if len(args) > 4 and args[4]:
-        import json as _json
+        lod_ratios = json.loads(args[4])
+    run_id = args[5] if len(args) > 5 else ""
 
-        lod_ratios = _json.loads(args[4])
     bpy.ops.wm.read_factory_settings(use_empty=True)
     # Factory reset restores splash; re-disable without touching Cycles prefs.
     _ogs_disable_splash()
@@ -95,6 +124,10 @@ def main() -> None:
             mod.ratio = ratio
 
     Path(dst).parent.mkdir(parents=True, exist_ok=True)
+    # Drop a stale marker from a previous run before writing new exports.
+    stale_marker = Path(f"{dst}.ogs_done.json")
+    if stale_marker.is_file():
+        stale_marker.unlink()
 
     def export_to(path: str) -> None:
         with _ops_override():
@@ -106,6 +139,7 @@ def main() -> None:
             )
 
     ratios = lod_ratios if lod_ratios else [1.0]
+    written: list[str] = []
     for idx, ratio in enumerate(ratios):
         if idx > 0:
             for obj in _mesh_objects():
@@ -117,6 +151,9 @@ def main() -> None:
                     mod.ratio = max(0.02, ratio)
         out = dst if idx == 0 else str(Path(dst).with_suffix(f".lod{idx}.glb"))
         export_to(out)
+        written.append(str(Path(out).resolve()))
+
+    _write_completion_marker(dst, written, run_id)
 
 
 if __name__ == "__main__":

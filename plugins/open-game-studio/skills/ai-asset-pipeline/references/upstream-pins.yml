@@ -38,6 +38,18 @@ repos:
     url: https://github.com/Stability-AI/stable-audio-3
     commit: 4007b6f2987bcb760626c2b4ae3e3541753984e9
 
+lora_trainers:
+  ai_toolkit:
+    url: https://github.com/ostris/ai-toolkit
+    commit: 0ac1c820c2c52ee21a0244e5e17569b06ad0b92d
+    license: MIT
+    opt_in_required: true
+  sd_scripts:
+    url: https://github.com/kohya-ss/sd-scripts
+    commit: 88ff6b5391e89822d0463df8769591273d0d28b1
+    license: Apache-2.0
+    opt_in_required: true
+
 defaults:
   comfyui_host: 127.0.0.1
   comfyui_port: 8188
