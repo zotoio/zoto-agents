@@ -34,7 +34,13 @@ function applyCodex(pin) {
   writeFileSync(file, `${JSON.stringify(doc, null, 2)}\n`);
 }
 
-function syncPinFromUpstream() {
+function parseRefArg(argv) {
+  const idx = argv.indexOf("--ref");
+  if (idx >= 0 && argv[idx + 1]) return argv[idx + 1];
+  return null;
+}
+
+function syncPinFromUpstream(overrideRef) {
   const upstream = join(pluginDir, "upstream.json");
   const pin = loadPin();
   if (existsSync(upstream)) {
@@ -45,11 +51,15 @@ function syncPinFromUpstream() {
       pin.codex.sha = rec.commit;
     }
   }
+  if (overrideRef) {
+    pin.claude.ref = overrideRef;
+    pin.codex.ref = overrideRef;
+  }
   writeFileSync(pinPath, `${JSON.stringify(pin, null, 2)}\n`);
   return pin;
 }
 
-const pin = syncPinFromUpstream();
+const pin = syncPinFromUpstream(parseRefArg(process.argv.slice(2)));
 applyClaude(pin);
 applyCodex(pin);
-console.log(`apply-d20-release-pin: ${pin.repo} @ ${pin.commit} (${pin.tag})`);
+console.log(`apply-d20-release-pin: ${pin.repo} @ ${pin.commit} (ref=${pin.claude.ref}, tag=${pin.tag})`);

@@ -355,6 +355,42 @@ class BuildTmpAndFlashAttnTests(unittest.TestCase):
             self.assertFalse(any("--no-build-isolation" in c and "flash-attn" in c for c in calls))
             self.assertEqual(warnings, [])
 
+    def test_install_flash_attn_for_tool_shim_only_skintokens(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            site = Path(tmp) / "site"
+            site.mkdir()
+            py = Path(tmp) / "bin" / "python"
+            pins = {
+                "skintokens_python_stack": {"flash_attn_policy": "skip"},
+                "trellis2_python_stack": {
+                    "flash_attn": "2.8.3.post2",
+                    "flash_attn_policy": "try",
+                },
+            }
+
+            def fake_stack(_pins, tool):
+                return pins[f"{tool}_python_stack"]
+
+            with mock.patch.object(core, "pytorch_stack", side_effect=fake_stack), mock.patch.object(
+                core, "_site_packages_for_py", return_value=site
+            ):
+                skin_warn = core.install_flash_attn_for_tool(py, pins, "skintokens", root)
+                self.assertTrue((site / "flash_attn" / "__init__.py").is_file())
+                self.assertTrue(any("SDPA" in w and "shim" in w for w in skin_warn))
+
+                # Pretend a prior trellis install left a shim; try-path should remove it.
+                from local_gpu.install.upstream_compat import write_flash_attn_sdpa_shims
+
+                write_flash_attn_sdpa_shims(site)
+
+                with mock.patch.object(core, "install_flash_attn", return_value=[]), mock.patch.object(
+                    core, "install_env", return_value={}
+                ), mock.patch("subprocess.run", side_effect=subprocess.CalledProcessError(1, "x")):
+                    trellis_warn = core.install_flash_attn_for_tool(py, pins, "trellis2", root)
+                self.assertTrue(any("native SDPA" in w for w in trellis_warn))
+                self.assertFalse((site / "flash_attn").exists())
+
 
 class KimodoCmakeTests(unittest.TestCase):
     def test_ensure_cmake_tools_returns_native_bin_dir(self) -> None:
@@ -447,6 +483,20 @@ class KimodoCmakeTests(unittest.TestCase):
             self.assertTrue(any("setuptools" in " ".join(a) for a in pip_calls))
 
 
+class PipCheckAllowlistTests(unittest.TestCase):
+    def test_bpy_platform_mismatch_allowed(self) -> None:
+        detail = "bpy 5.0.1 is not supported on this platform"
+        self.assertEqual(core._pip_check_unallowlisted_lines(detail), [])
+
+    def test_mixed_pip_check_still_fails_on_unrelated_lines(self) -> None:
+        detail = (
+            "bpy 5.0.1 is not supported on this platform\n"
+            "foo 1.0 requires bar, which is not installed.\n"
+        )
+        leftover = core._pip_check_unallowlisted_lines(detail)
+        self.assertEqual(leftover, ["foo 1.0 requires bar, which is not installed."])
+
+
 class CheckoutManagedPatchTests(unittest.TestCase):
     def _init_repo(self, dest: Path) -> str:
         dest.mkdir(parents=True)
@@ -469,6 +519,48 @@ class CheckoutManagedPatchTests(unittest.TestCase):
                 dest,
                 commit,
                 allowed_dirty_paths=("pyproject.toml",),
+            )
+            self.assertEqual(head, commit)
+
+    def test_rerun_allows_benign_untracked_build_artifacts(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "nvdiffrast"
+            commit = self._init_repo(dest)
+            (dest / "build").mkdir()
+            (dest / "build" / "lib.linux-x86_64-3.11").mkdir()
+            (dest / "build" / "lib.linux-x86_64-3.11" / "x.so").write_text("x", encoding="utf-8")
+            egg = dest / "nvdiffrast.egg-info"
+            egg.mkdir()
+            (egg / "PKG-INFO").write_text("n", encoding="utf-8")
+            porcelain = subprocess.check_output(
+                ["git", "-C", str(dest), "status", "--porcelain"], text=True
+            )
+            self.assertIn("build/", porcelain)
+            self.assertTrue(core._is_benign_build_artifact("build/"))
+            self.assertTrue(core._is_benign_build_artifact("nvdiffrast.egg-info/"))
+            head = core.checkout_repo(
+                "https://example.invalid/repo.git",
+                dest,
+                commit,
+            )
+            self.assertEqual(head, commit)
+
+    def test_rerun_allows_stale_qwen_modeling_patch(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "qwen3_tts"
+            commit = self._init_repo(dest)
+            rel = Path("qwen_tts/core/models/modeling_qwen3_tts.py")
+            (dest / rel).parent.mkdir(parents=True)
+            (dest / rel).write_text('self.rope_type = "default"\n', encoding="utf-8")
+            subprocess.run(["git", "-C", str(dest), "add", "."], check=True)
+            subprocess.run(["git", "-C", str(dest), "commit", "-q", "-m", "add modeling"], check=True)
+            commit = subprocess.check_output(["git", "-C", str(dest), "rev-parse", "HEAD"], text=True).strip()
+            (dest / rel).write_text('self.rope_type = "linear"\n', encoding="utf-8")
+            head = core.checkout_repo(
+                "https://example.invalid/repo.git",
+                dest,
+                commit,
+                allowed_dirty_paths=(str(rel),),
             )
             self.assertEqual(head, commit)
 

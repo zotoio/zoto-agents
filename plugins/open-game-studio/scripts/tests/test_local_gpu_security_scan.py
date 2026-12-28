@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -76,6 +77,26 @@ class LocalGpuSecurityScanTests(unittest.TestCase):
         self.assertEqual(raw, 2)
         self.assertIn("GHSA-test-shared-torch", by_tool.get("comfyui", []))
         self.assertIn("GHSA-test-shared-torch", by_tool.get("trellis2", []))
+
+    def test_bundled_ace_step_excluded_without_venv(self) -> None:
+        pins = json.loads((ROOT / "skills/ai-asset-pipeline/references/upstream-pins.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rows = scan_mod.bundled_packages(pins, root)
+            tools = {r[0] for r in rows}
+            self.assertNotIn("ace_step", tools)
+
+    def test_packages_from_installed_venvs_includes_bootstrap(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            boot = root / "venvs" / "_bootstrap" / "bin" / "python"
+            boot.parent.mkdir(parents=True)
+            boot.write_text("#!/bin/sh\nexit 0\n")
+            boot.chmod(0o755)
+            with mock.patch.object(subprocess, "check_output", return_value="setuptools==84.1.0\n"):
+                rows = scan_mod.packages_from_installed_venvs(root, ("trellis2",))
+            tools = {r[0] for r in rows}
+            self.assertIn("_bootstrap", tools)
 
     def test_osv_report_passes_custom_ecosystem(self) -> None:
         captured: list[list[dict]] = []

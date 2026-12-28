@@ -2,7 +2,8 @@
 
 ## 1.2.0
 
-- Sync from public `zotoio/D20` @ `2409a08d05485460380e2f6936e24611a8c399d9` (pre-tag; `v1.2.0` tag lands after merge): MCP (`mcp.json`), local GPU pipeline and OSV/PyTorch/flash-attn security hardening (D20 #10), child-process secret stripping and `scan_agent_surface.py`, release tooling (D20 #7), CRUX memories scaffolding, `d20-inception`, `d20-orchestrator`, and `skill-chain-orchestrator` skills (19 skills total), and skill-chains scripts.
+- Sync from public `zotoio/D20` @ `8ca7ccacaf8e4da6ecaa47adb0a230a0c61b97fd` (includes D20 #14 local-GPU runtime/installer fixes for TRELLIS SDPA, Qwen3 TTS 5.27, Kimodo, RMBG, SkinTokens, and D20 #15 visible Blender 5.2.1 postprocess export + CRUX memory; previously `2409a08d`, pre-tag `v1.2.0` lands after release): MCP (`mcp.json`), local GPU pipeline and OSV/PyTorch/flash-attn security hardening (D20 #10), child-process secret stripping and `scan_agent_surface.py`, release tooling (D20 #7), CRUX memories scaffolding, `d20-inception`, `d20-orchestrator`, and `skill-chain-orchestrator` skills (19 skills total), and skill-chains scripts.
+- Wire `"mcpServers": "./mcp.json"` in `.cursor-plugin/plugin.json` so Cursor discovers the `d20-open-game-studio` stdio MCP server when installed as a local or marketplace plugin.
 - Federated marketplace install: Claude Code and Codex fetch pinned D20 releases (`d20-release-pin.json`); Cursor keeps the synced copy under `plugins/open-game-studio/`.
 - Add `apply-d20-release-pin.mjs`, `generate-site-docs.mjs`, and `ensure-skill-wrappers.mjs`; generated `site/open-game-studio/` docs from upstream README.
 - `/z-d20-inception`, `/z-d20-orchestrator`, and `/z-skill-chain-orchestrator` command wrappers and evals.
