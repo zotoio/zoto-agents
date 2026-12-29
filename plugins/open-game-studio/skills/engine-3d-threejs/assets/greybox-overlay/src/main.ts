@@ -3,6 +3,7 @@ import "./styles.css";
 import { createGreyLook, ROLE, type Look } from "./game/look.ts";
 import { SETTINGS as S } from "./game/settings.ts";
 import { bots, createSim, type Input, type Sim } from "./game/sim.ts";
+import { createAdaptiveQuality } from "./quality/index.ts";
 import { disposeObject } from "./utils/dispose.ts";
 
 const STEP = 1 / 60;
@@ -12,6 +13,10 @@ const params = new URLSearchParams(window.location.search);
 const canvas = document.getElementById("game-canvas") as HTMLCanvasElement;
 const hud = document.getElementById("hud") as HTMLDivElement;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+const qualityMount = document.createElement("div");
+qualityMount.id = "quality-mount";
+document.body.append(qualityMount);
+const quality = createAdaptiveQuality({ gameId: "greybox", canvas, mount: qualityMount });
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(ROLE.sky);
@@ -88,10 +93,11 @@ function step(): void {
 
 function resize(): void {
   const { innerWidth: w, innerHeight: h } = window;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, w < 700 ? 1.5 : 2));
+  quality.applyPixelRatio((ratio) => renderer.setPixelRatio(ratio));
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.fov = w < h ? 78 : 60;
+  camera.far = 200 * quality.current().budget.farScale;
   camera.updateProjectionMatrix();
 }
 window.addEventListener("resize", () => {
@@ -127,7 +133,18 @@ const hooks = {
     triangles: renderer.info.render.triangles,
     geometries: renderer.info.memory.geometries,
     textures: renderer.info.memory.textures,
+    quality: quality.preset,
+    qualityOverride: quality.override,
+    targetFps: quality.targetFps,
+    fpsPolicy: quality.fpsPolicy,
+    viewmodelLod: quality.viewmodelLod,
+    pixelRatio: renderer.getPixelRatio(),
   }),
+  setQuality: (next: string) => {
+    quality.setOverride(next as typeof quality.override);
+    resize();
+    render();
+  },
 };
 (window as unknown as Record<string, unknown>).__GAME_TEST_HOOKS__ = hooks;
 
@@ -138,12 +155,15 @@ if (params.get("capture") !== "1") {
   let last = performance.now();
   let owed = 0;
   renderer.setAnimationLoop((now) => {
-    owed += Math.min((now - last) / 1000, MAX_FRAME);
+    const dt = Math.min((now - last) / 1000, MAX_FRAME);
+    owed += dt;
     last = now;
+    const governed = quality.step(dt);
+    if (governed.changed) resize();
     while (owed >= STEP) {
       step();
       owed -= STEP;
     }
-    render();
+    if (governed.present) render();
   });
 }

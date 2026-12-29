@@ -4,7 +4,7 @@ description: D20 entry for template-guided, user-first game inception (no canned
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.4.0"
+  version: "1.5.0"
 ---
 
 # D20 inception
@@ -84,7 +84,7 @@ Use `<specPluginRoot>` from the ensure-spec-system JSON (`pluginRoot` / installe
 | 2. Grey box (Rung 1: Quick-win vertical slice) | Smallest playable browser loop (`one verb, one goal, one feedback moment`) + **"try it now"** | `greybox-and-feel` |
 | 3. Fun check (Rung 3: Objectives & clarity) | Success criteria & playtest check captured | `greybox-and-feel` |
 | 4. Game feel (Rung 2: Core loop feel) | Feel priorities & starter `jsfxr` feedback captured | `greybox-and-feel` |
-| 5–8. Content, art/audio, UX/mobile, polish/perf, intro video/release | Refinement-ladder execution guidance (Ultra 60 fps fallbacks, adaptive audio, `zoto` intro, security scan, no Docker Hub publish) | `worlds-and-atmosphere`, `audio-and-music`, `package-and-ship`, … |
+| 5–8. Content, art/audio, UX/mobile, polish/perf, intro video/release | Refinement-ladder execution guidance (Ultra 60 fps fallbacks, adaptive quality, adaptive audio, `zoto` intro, security scan, no Docker Hub publish) | `worlds-and-atmosphere`, `audio-and-music`, `package-and-ship`, … |
 
 Source of truth: `skills/game-director/SKILL.md` §4.
 

@@ -4,7 +4,7 @@ description: Compose Open Game Studio and admitted external skills for prototype
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.4.0"
+  version: "1.5.0"
 ---
 
 # D20 Orchestrator (contained UHD AAA)
@@ -19,7 +19,7 @@ Classify complexity first with `node scripts/classify-build-mode.mjs` (scoring s
 | **Staged** (`staged`) | `5–10 / 18` | Quick win first, then guided refinement ladder (Rungs 0–8) with playtest checkpoints |
 | **Full Studio** (`full-studio`) | `11–18 / 18` | Multi-agent, multi-stage pipeline with parallel lanes (art, audio, systems, QA) |
 
-**Every mode passes the same release gates** (`skills/game-director/references/production-gates.md`): visual QA (Jev gate), tests, locked 60 fps / Ultra default w/ fallbacks, mobile/touch support, `zoto` intro video & adaptive soundtrack, security scan (no Docker Hub publish), interactive mechanic onboarding & persistent Help Codex (`@demos/guidance` reference), and hero-quality first-person viewmodels (when hands/held objects exist). Fast Track skips stages, not quality. Log escalations and de-escalations mid-build via `scripts/classify-build-mode.mjs --switch` into `mode_switch_history`.
+**Every mode passes the same release gates** (`skills/game-director/references/production-gates.md`): visual QA (Jev gate), tests, locked 60 fps / Ultra default w/ fallbacks, adaptive quality (`@demos/quality`), mobile/touch support, `zoto` intro video & adaptive soundtrack, security scan (no Docker Hub publish), interactive mechanic onboarding & persistent Help Codex (`@demos/guidance` reference), and hero-quality first-person viewmodels (when hands/held objects exist). Fast Track skips stages, not quality. Log escalations and de-escalations mid-build via `scripts/classify-build-mode.mjs --switch` into `mode_switch_history`.
 
 **AI phase:** elicit the user's own idea first (never a canned starter concept), select the build mode (`Fast Track` / `Staged` / `Full Studio`), and advance through the chosen flow. **No local GPU** until the user approves `design/game-brief.md` and a `production-handoff.json`.
 

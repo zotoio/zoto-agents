@@ -1,16 +1,20 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import "./styles.css";
+import { createAdaptiveQuality } from "./quality/index.ts";
 import { SeededRng } from "./utils/random";
 
 const canvas = document.getElementById("game-canvas") as HTMLCanvasElement;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const quality = createAdaptiveQuality({ gameId: "threejs-starter", canvas, mount: document.getElementById("hud") });
+quality.applyPixelRatio((ratio) => renderer.setPixelRatio(ratio));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = quality.current().budget.shadowMapSize > 0;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0f172a);
@@ -67,6 +71,16 @@ const FIXED_DT = 1 / 60;
 let accumulator = 0;
 let lastMs = performance.now();
 
+function applyQuality(): void {
+  const step = quality.current();
+  quality.applyPixelRatio((ratio) => renderer.setPixelRatio(ratio));
+  camera.far = 200 * step.budget.farScale;
+  camera.updateProjectionMatrix();
+  scene.fog = new THREE.FogExp2(0x0f172a, 0.018 * step.budget.fogDensityScale);
+  sun.castShadow = step.budget.shadowMapSize >= 512;
+  sun.shadow.mapSize.set(step.budget.shadowMapSize, step.budget.shadowMapSize);
+}
+
 function stepFixed(dt: number): void {
   elapsed += dt;
   const speed = 6;
@@ -88,6 +102,7 @@ function renderFrame(): void {
 window.addEventListener("resize", () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
+  quality.applyPixelRatio((ratio) => renderer.setPixelRatio(ratio));
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
@@ -102,6 +117,11 @@ const captureMode = params.get("capture") === "1";
     state = next;
     renderFrame();
   },
+  setQuality(next: string) {
+    quality.setOverride(next as typeof quality.override);
+    applyQuality();
+    renderFrame();
+  },
   step(frames = 1) {
     for (let i = 0; i < frames; i++) stepFixed(FIXED_DT);
     renderFrame();
@@ -112,9 +132,17 @@ const captureMode = params.get("capture") === "1";
       drawCalls: renderer.info.render.calls,
       triangles: renderer.info.render.triangles,
       elapsed: Number(elapsed.toFixed(2)),
+      quality: quality.preset,
+      qualityOverride: quality.override,
+      targetFps: quality.targetFps,
+      fpsPolicy: quality.fpsPolicy,
+      viewmodelLod: quality.viewmodelLod,
+      pixelRatio: renderer.getPixelRatio(),
     };
   },
 };
+
+applyQuality();
 
 if (captureMode) {
   renderFrame();
@@ -122,11 +150,13 @@ if (captureMode) {
   renderer.setAnimationLoop((nowMs) => {
     const dt = Math.min((nowMs - lastMs) / 1000, 0.1);
     lastMs = nowMs;
+    const governed = quality.step(dt);
+    if (governed.changed) applyQuality();
     accumulator += dt;
     while (accumulator >= FIXED_DT) {
       stepFixed(FIXED_DT);
       accumulator -= FIXED_DT;
     }
-    renderFrame();
+    if (governed.present) renderFrame();
   });
 }
