@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.0
+
+- Sync from public `zotoio/D20` @ `2d44e6eacfcfed9ea20517cf7c58dc83b6dd7230` (D20 PR #22, `v1.5.0`; federated `ref: "main"` kept until the `v1.5.0` tag exists):
+  - **Adaptive quality template default:** Synced capability-based adaptive quality mirroring **`@demos/quality`** (`zotoio/D20-games` `packages/quality`) into the Three.js starter (`src/quality/`) and `--greybox` overlay, including `probeQualityPreset`, `ResolutionGovernor`, `QualityGovernor`, `DEFAULT_BUDGETS`, `targetFps`, `fpsPolicy`, and Auto/Mobile/Low/Medium/High/Ultra. Mobile and low-power default to `fpsPolicy: "quality-first"` (fps 60 → 40 → 30 before visual quality); desktop and capable hardware keep Ultra 60. Viewmodels stay at LOD0.
+  - **Adaptive quality production gate:** Synced the shared release gate in `production-gates.md`, `game-director`, `package-and-ship`, `engine-3d-threejs`, `engine-2d-phaser`, `AGENTS.md`, `README.md`, and `README.upstream.md`. Shipping is blocked unless adaptive quality is wired in, the QA matrix is recorded (low-end mobile `390x844` DPR 3 **6× throttle**, mid-range laptop `1080p` **4× throttle**, high-end **Ultra 60 fps locked**), mobile holds a stable locked **30 / 40 / 60** with **p90 within 10% of target** and **no quality drop below the starting tier**, desktop holds Ultra 60, there is no visible popping, and the manual override works.
+  - **Docs & validation:** Synced `skills/game-director/references/adaptive-quality.md`, inception checkpoint `adaptive-quality-gate`, `SHARED_RELEASE_GATES` entry `adaptive_quality`, `scripts/test-quality.mjs`, `validateV150Directives()` in `scripts/validate-plugin.mjs`, `memories/core/d20-adaptive-quality-gate.memory.md`, and rebuilt `.crux/memory-index.yml`.
+- Bumped marketplace plugin versions (`package.json`, `plugin.json`, `.cursor-plugin/plugin.json`, `.claude-plugin/plugin.json`, `d20-release-pin.json`) to `1.5.0` and updated federated pins in `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json` to `2d44e6eacfcfed9ea20517cf7c58dc83b6dd7230`.
+- Added `test:quality` script (and wired it into `test`) in `plugins/open-game-studio/package.json`.
+- Regenerated `site/open-game-studio/index.html` from `README.upstream.md`.
+
 ## 1.4.0
 
 - Sync from public `zotoio/D20` @ `85aae59fd83998964a4a3c313e17005b92c2dfbd` (D20 PR #21, `v1.4.0`; federated `ref: "main"` kept until the `v1.4.0` tag exists):

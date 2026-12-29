@@ -4,7 +4,7 @@ description: Build real-time fire, smoke, explosions, muzzle flashes, magic trai
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.4.0"
+  version: "1.5.0"
   repos: Alchemist0823/three.quarks, patch-gg/pixelfx, majidmanzarpour/threejs-game-skills
 ---
 

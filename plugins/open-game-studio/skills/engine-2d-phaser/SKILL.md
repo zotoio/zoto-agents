@@ -4,7 +4,7 @@ description: Build 2D browser and mobile games with Phaser 4 (v4.3+), Tiled tile
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.4.0"
+  version: "1.5.0"
   repos: phaserjs/phaser, mapeditor/tiled, Orama-Interactive/Pixelorama
 ---
 
@@ -82,7 +82,11 @@ Read `references/tiled-pixelorama-pipeline.md` for CLI export commands, tileset 
 - **Generated maps:** the solver in `procedural-levels` gives a grid of tile names. Map each to a tile number and pass the numbers to `this.make.tilemap({ data, tileWidth, tileHeight })`.
 - **Start grey:** use `this.add.rectangle(...)` in role colours until the fun check in `greybox-and-feel` passes.
 
-## 4. Security & Licensing Guardrails
+## 4. Adaptive Quality (Mandatory Default)
+
+Every web game, including Phaser 4, ships adaptive quality by default. Copy `engine-3d-threejs/assets/threejs-vite-starter/src/quality/` into `src/quality/` (or import `@demos/quality` in a D20-games workspace) and keep that API, including `targetFps` and `fpsPolicy` (`quality-first` default on mobile). On mobile and low-power devices, lower the fps target first (60 → 40 → 30 on refresh divisors, steady pacing) and degrade visual quality only as a last resort. Desktop keeps Ultra 60. Drive `game.scale` / resolution, filters, particles, and camera bounds from `DEFAULT_BUDGETS` + `QualityGovernor`. Offer **Auto / Mobile / Low / Medium / High / Ultra**; the manual override always wins. See `game-director/references/adaptive-quality.md`.
+
+## 5. Security & Licensing Guardrails
 
 - **Tiled project extensions:** Tiled's JS scripting API (`Process`, `TextFile`, `XMLHttpRequest`) is unsandboxed by design. Tiled disables project extensions by default for untrusted projects — never enable extensions on third-party `.tiled-project` files without auditing every `.js` script first.
 - **Tiled licensing:** Tiled's editor and plugins are **GPL-2.0-or-later** (`libtiled` is **BSD-2-Clause**). Exporting JSON/TMX maps you drew in Tiled puts no GPL requirement on your game; just do not link GPL Tiled editor code into a non-GPL binary.

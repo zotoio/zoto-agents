@@ -9,7 +9,7 @@ description: >-
   records build_mode, mode_reason, and mode_switch_history, defines the quick-win core loop (one verb,
   one goal, one feedback moment), and maps execution onto the guided refinement ladder (mechanic
   onboarding & always-available help, hero-quality first-person viewmodels, Ultra 60 fps fallbacks,
-  adaptive audio, intro video, security scanning, and no Docker Hub publish sequenced along the ladder).
+  adaptive quality, adaptive audio, intro video, security scanning, and no Docker Hub publish sequenced along the ladder).
 minSpecSystemVersion: "0.10.0"
 stageSource:
   label: Open Game Studio — Quick Win First → Guided Refinement Ladder
@@ -415,10 +415,11 @@ execution:
       Staged runs Rungs 0–8 with playtest checkpoints and multi-select refinement questions (+
       free-text 'other'); Full Studio runs multi-agent parallel lanes (art, audio, systems, QA).
       ALL modes must pass the exact same release gates: visual QA (Jev gate where present), tests,
-      locked 60 fps / Ultra default with fallbacks, mobile/touch support, zoto intro video and
-      adaptive soundtrack, security scanning (no Docker Hub publish), interactive mechanic
-      onboarding & persistent Help Codex (@demos/guidance reference), and hero-quality
-      first-person viewmodels (when hands/held objects exist). Do not front-load paid/slow
+      locked 60 fps / Ultra default with fallbacks, adaptive quality (@demos/quality),
+      mobile/touch support, zoto intro video and adaptive soundtrack, security scanning
+      (no Docker Hub publish), interactive mechanic onboarding & persistent Help Codex
+      (@demos/guidance reference), and hero-quality first-person viewmodels (when
+      hands/held objects exist). Do not front-load paid/slow
       ai-asset-pipeline work before fun check (stage 3) in Staged/Full Studio.
     subtaskAlignmentHint: >-
       Stage 2 (Rung 1 quick-win vertical slice) → greybox-and-feel (one verb, one goal, one feedback
@@ -513,6 +514,14 @@ execution:
           If hands or held objects exist: sculpted hands, hero PBR, separate viewmodel layer (own near
           plane & FOV), polished idle/move/action animations, and aspect-aware mobile placement
         skillRef: engine-3d-threejs
+      - id: adaptive-quality-gate
+        label: Adaptive quality (capability-based browser performance)
+        verification: >-
+          Adaptive quality wired via @demos/quality (targetFps / fpsPolicy, quality-first on mobile);
+          QA matrix recorded (390x844 DPR 3 6x throttle, 1080p 4x throttle, Ultra 60 fps locked);
+          mobile stable locked 30/40/60 with p90 within 10% of target and no quality drop below the
+          starting tier; desktop Ultra 60; no visible popping; manual override works; viewmodels stay at LOD0
+        skillRef: package-and-ship
 plan:
   handoffCommand: /z-spec-create
   executionHandoffCommand: /z-spec-execute

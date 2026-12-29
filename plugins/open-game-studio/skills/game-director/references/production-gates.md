@@ -15,12 +15,13 @@ Every build runs in one of three modes classified via `node scripts/classify-bui
 **Shared Release Gates (mandatory in EVERY mode — Fast Track, Staged, and Full Studio):**
 1. **Visual QA:** Jev visual-QA gate (`d20-visual-qa` / `d20_visual_qa`) pass where present, plus non-blank varied desktop & mobile captures.
 2. **Tests & build:** clean production build, unit/bot tests passing, zero console/page/404 errors.
-3. **Locked 60 fps / Ultra default with fallbacks:** WebGL2 fallback when WebGPU is absent, capped mobile DPR, reduced particle/effect budgets, `?grey` toggle.
+3. **Locked 60 fps / Ultra default with fallbacks:** WebGL2 fallback when WebGPU is absent, capped mobile DPR, reduced particle/effect budgets, `?grey` toggle. Desktop and capable hardware keep **Ultra 60 fps**. On mobile and low-power devices the governor may lock **30 / 40 / 60** to protect visual quality.
 4. **Mobile & touch support:** `viewport-fit=cover`, safe-area insets, `touch-action: none`, readable `390x844` layout, touch control parity.
-5. **`zoto` intro video & adaptive soundtrack:** GPU-rendered intro video with real mixed adaptive audio (`MusicSeed` + musical action SFX), poster fallback in `README.md` (for finished games).
-6. **Security scan:** secret scan, agent-surface scan, dependency audit, loopback defaults, strict CSP, `.safetensors`-only LoRAs, **no Docker Hub publish**.
-7. **Mechanic onboarding & always-available help** (see gate below).
-8. **Hero-quality first-person viewmodels** (mandatory whenever first-person hands or held objects exist — see gate below).
+5. **Adaptive quality (capability-based browser performance):** every web/3D game ships the `@demos/quality` contract by default (see gate below).
+6. **`zoto` intro video & adaptive soundtrack:** GPU-rendered intro video with real mixed adaptive audio (`MusicSeed` + musical action SFX), poster fallback in `README.md` (for finished games).
+7. **Security scan:** secret scan, agent-surface scan, dependency audit, loopback defaults, strict CSP, `.safetensors`-only LoRAs, **no Docker Hub publish**.
+8. **Mechanic onboarding & always-available help** (see gate below).
+9. **Hero-quality first-person viewmodels** (mandatory whenever first-person hands or held objects exist — see gate below).
 
 ## Required Gate: Mechanic Onboarding & Always-Available Help
 
@@ -30,6 +31,22 @@ Every mechanic (environment management, guns/weapons, tools, movement, and any m
 - **Persistent help codex:** always reachable across **desktop** (`H` / `?` / `F1` / button), **touch** (`>= 44×44px` safe-area-aware launcher), and **gamepad** (`Select`). Lists unlocked mechanics with controls and **Replay tutorial**; dismisses cleanly via tap outside, `X`, `Esc`, or the same key; pauses gameplay while open; never intercepts input once closed.
 - **Reference implementation:** reuse or mirror **`@demos/guidance`** in `zotoio/D20-games` (`packages/guidance`): `defineMechanic`, `GuidanceDirector` (`locked → unlocked → active → mastered` + `skipped`, persisted under `d20.guidance.<gameId>.v1`), `GuidanceCoachView`, `HelpCodex`, `InputDeviceDetector`, `createPictogram` (zero `innerHTML`, strict CSP-safe, `prefers-reduced-motion` aware).
 - **Evidence check:** capture active show-how prompt, open Help Codex on desktop (`1280x720`) and mobile (`390x844`), and confirm replay/skip/dismiss paths plus keyboard/touch/gamepad parity.
+
+## Required Gate: Adaptive Quality (Capability-Based Browser Performance)
+
+Browser performance must adapt to the player's device. Shipping is blocked unless:
+
+- **Adaptive quality is wired in** using the `@demos/quality` API (`packages/quality` in `zotoio/D20-games`; starter copy in `engine-3d-threejs/assets/threejs-vite-starter/src/quality/`). See `references/adaptive-quality.md`.
+- **Capability-based Auto preset:** GPU tier from WebGL/WebGPU renderer info, cores, `deviceMemory`, screen × DPR, touch, and battery/power-saving where available.
+- **Runtime frame-time governor with hysteresis** and the `targetFps` / `fpsPolicy` API (`quality-first` default on mobile and low-power devices).
+- **Mobile / low-power:** lower the fps target first (**60 → 40 → 30** on refresh divisors, steady frame pacing). Degrade visual quality only as a last resort.
+- **Desktop / capable hardware:** keep **Ultra 60**. Visual trims (resolution scale, DPR, post-FX, particles, shadows, draw distance, LOD) stay available without visible popping.
+- **Per-device persisted settled level**, plus a manual override (**Auto / Mobile / Low / Medium / High / Ultra**) that always wins.
+- **First-person hands and held objects stay at LOD0** on every preset.
+- **QA matrix recorded:** low-end mobile emulation (`390x844`, DPR 3, **6× throttle**), mid-range laptop (`1080p`, **4× throttle**), and high-end **Ultra at 60 fps locked** on capable GPUs.
+- **Mobile gate:** pass at a stable locked **30 / 40 / 60** with **p90 within 10% of the locked target** and **no quality drop below the starting tier**.
+- **Target fps held on each tier** with no visible popping, and the **manual override works**.
+- Existing **Ultra 60 fps** (desktop / capable) and **mobile/touch** requirements still apply.
 
 ## Required Gate: Hero-Quality First-Person Viewmodels
 
@@ -48,7 +65,7 @@ Whenever a game renders first-person hands, arms, tools, weapons, or any object 
 | --- | --- | --- | --- |
 | **Minimal** (default for quick wins) | quick ideas, spikes, jams, prototypes | `design/game-brief.md` (1 page) + playable browser vertical slice | Production build succeeds + non-blank active-play capture + zero console/page errors |
 | **Standard** | Multi-level games, upgrades, "polished" builds | Brief + `artifacts/game-progress.md` + asset manifest (`README.md`) | Desktop + mobile captures, real input loop (play → score/damage → fail → retry), Jev visual-QA gate (`d20-visual-qa` / `d20_visual_qa`) pass, visual scorecard check |
-| **Full** | "AAA / showcase / release-ready", multiplayer, store packaging | Brief + architecture notes + asset manifest + `artifacts/final-evidence.md` | Manifested multi-state captures, Ultra 60 fps default w/ fallbacks (`d20-capture-webgl`), Jev visual-QA gate (`--mode asset` + `--mode gameplay`) pass at every visual checkpoint, scripted playtest bot metrics, `zoto` intro video, security scanning & packaging checklist (no Docker Hub publish) |
+| **Full** | "AAA / showcase / release-ready", multiplayer, store packaging | Brief + architecture notes + asset manifest + `artifacts/final-evidence.md` | Manifested multi-state captures, Ultra 60 fps default w/ fallbacks (`d20-capture-webgl`), adaptive-quality QA matrix (mobile 6× / laptop 4× / Ultra 60), Jev visual-QA gate (`--mode asset` + `--mode gameplay`) pass at every visual checkpoint, scripted playtest bot metrics, `zoto` intro video, security scanning & packaging checklist (no Docker Hub publish) |
 
 ## Tiers and the Refinement Ladder
 

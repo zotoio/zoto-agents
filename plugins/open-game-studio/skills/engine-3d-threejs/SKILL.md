@@ -4,7 +4,7 @@ description: Build 3D browser games and interactive worlds with Three.js (0.188+
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.4.0"
+  version: "1.5.0"
   repos: mrdoob/three.js, dgreenheck/ez-tree, majidmanzarpour/threejs-game-skills
 ---
 
@@ -25,7 +25,7 @@ pnpm run dev
 - `--greybox` overlays a **structural technical reference harness** (rules, settings, visuals in separate files, bots, and test hooks). Use it for new browser games, and **immediately replace the placeholder rules in `src/game/sim.ts` with the user's own quick-win core loop** (one verb, one goal, one feedback moment) — never pitch or ship the bundled placeholder as a starter game idea (see `greybox-and-feel`).
 - `--three 0.187` picks an older three.js. Some libraries do not accept 0.188 yet: `postprocessing`, `weedsjs` and `procedural-terrains`. `game-director/scripts/check_stack.mjs` prints the right version for your picks.
 
-The scaffold uses `vite@^8.4.5` (patched against `GHSA-p4f5-76q4-ffq7`), binds `127.0.0.1`, wires a clamped fixed-timestep loop, seeded PRNG, clean GPU disposal, resize handling, and a deterministic `window.__GAME_TEST_HOOKS__` surface for `package-and-ship/scripts/inspect_canvas.mjs`.
+The scaffold uses `vite@^8.4.5` (patched against `GHSA-p4f5-76q4-ffq7`), binds `127.0.0.1`, wires a clamped fixed-timestep loop, seeded PRNG, clean GPU disposal, resize handling, a deterministic `window.__GAME_TEST_HOOKS__` surface for `package-and-ship/scripts/inspect_canvas.mjs`, and **adaptive quality by default** (`src/quality/`, mirroring `@demos/quality`).
 
 ## 2. Architecture & Update Order
 
@@ -70,7 +70,11 @@ For large forests (50+ trees), call `tree.createGeometry(detail)` once per tree 
 
 EZ-Tree changes built-in materials with `onBeforeCompile`, so use it with `WebGLRenderer`. For sky, water, grass, terrain, reflections and post-processing, load `worlds-and-atmosphere`.
 
-## 5. Hero-Quality First-Person Viewmodels (Mandatory Gate)
+## 5. Adaptive Quality (Mandatory Default)
+
+Every scaffold includes `src/quality/` — a vendored mirror of **`@demos/quality`** (`zotoio/D20-games` `packages/quality`). Keep that API (`probeQualityPreset`, `ResolutionGovernor`, `DEFAULT_BUDGETS`, `targetFps`, `fpsPolicy`, `loadQualityOverride`, Auto/Mobile/Low/Medium/High/Ultra). Auto picks a starting preset from GPU tier (WebGL/WebGPU), cores, `deviceMemory`, screen × DPR, touch, and battery/power-saving. Mobile and low-power default to `fpsPolicy: "quality-first"`: the governor lowers the fps target first (60, 40, then 30 on refresh divisors, with steady frame pacing) and degrades visual quality only as a last resort. Desktop and capable hardware keep Ultra 60 (`fps-first`) and may then step DPR, post-FX, particles, shadows, draw distance, and LOD. Persist the settled Auto level per device. The manual override always wins. First-person hands and held objects stay at **LOD0**. Full contract: `game-director/references/adaptive-quality.md`.
+
+## 6. Hero-Quality First-Person Viewmodels (Mandatory Gate)
 
 > **All hands or objects held by users must be super high quality.**
 
@@ -80,6 +84,6 @@ Whenever a 3D game renders first-person hands, tools, weapons, or held objects:
 - **Polished idle / move / action animations:** layered breathing idle, walk/sprint bob, look-sway lag, equip, recoil/use, reload/interact, and crisp follow-through (`characters-and-animation`).
 - **Aspect-aware placement on mobile:** dynamically adjust viewmodel FOV, horizontal/vertical anchor offset, and scale for portrait (`390x844`) and narrow viewports so held objects never clip awkwardly or obstruct center sightlines/touch HUD.
 
-## 6. Premium Lookdev & Visual Scorecard
+## 7. Premium Lookdev & Visual Scorecard
 
 When the user requests a polished, showcase, or release-ready 3D game (or passes any build mode's final visual gate), evaluate captures against `references/visual-scorecard.md` (10 categories, 0–3 scale: no category below `2`, average `>= 2.3`), including hero viewmodel close-ups and wall-hug clipping checks when first-person hands/objects exist. Pair with `vfx-and-particles` for `three.quarks` bursts/trails and `package-and-ship` for canvas pixel metrics.

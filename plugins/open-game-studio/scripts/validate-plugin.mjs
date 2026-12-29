@@ -573,6 +573,45 @@ function validateV140Directives() {
   console.log("Validated v1.4.0 build modes, inception build_mode fields, onboarding/help, and hero viewmodel gates.");
 }
 
+function validateV150Directives() {
+  const read = (rel) => readFileSync(path.join(ROOT, rel), "utf8");
+  const requiredChecks = [
+    ["skills/game-director/references/production-gates.md", /Adaptive Quality \(Capability-Based Browser Performance\)/i, "adaptive quality production gate heading"],
+    ["skills/game-director/references/production-gates.md", /@demos\/quality/, "@demos/quality reference in production gates"],
+    ["skills/game-director/references/production-gates.md", /6× throttle|6x throttle/i, "mobile 6x throttle QA matrix"],
+    ["skills/game-director/references/production-gates.md", /4× throttle|4x throttle/i, "laptop 4x throttle QA matrix"],
+    ["skills/game-director/references/production-gates.md", /Ultra at 60 fps locked|Ultra 60 fps locked/i, "Ultra 60 fps locked QA matrix"],
+    ["skills/game-director/references/production-gates.md", /quality-first/, "quality-first fps policy"],
+    ["skills/game-director/references/production-gates.md", /p90 within 10%/i, "mobile p90 fps gate"],
+    ["skills/game-director/references/production-gates.md", /no quality drop below the starting tier/i, "mobile quality floor"],
+    ["skills/game-director/references/production-gates.md", /manual override/i, "manual override requirement"],
+    ["skills/game-director/references/production-gates.md", /LOD0/, "viewmodel LOD0 requirement"],
+    ["skills/game-director/references/adaptive-quality.md", /@demos\/quality/, "adaptive quality reference API"],
+    ["skills/game-director/references/adaptive-quality.md", /ResolutionGovernor/, "ResolutionGovernor API"],
+    ["skills/game-director/references/adaptive-quality.md", /fpsPolicy/, "fpsPolicy API"],
+    ["skills/game-director/references/adaptive-quality.md", /quality-first/, "quality-first mobile default"],
+    ["skills/engine-3d-threejs/assets/threejs-vite-starter/src/quality/types.ts", /fpsPolicy/, "starter fpsPolicy field"],
+    ["skills/engine-3d-threejs/assets/threejs-vite-starter/src/quality/preset.ts", /quality-first/, "starter quality-first default"],
+    ["skills/game-director/references/adaptive-quality.md", /Auto \/ Mobile \/ Low \/ Medium \/ High \/ Ultra/, "quality override labels"],
+    ["skills/game-director/SKILL.md", /adaptive quality/i, "adaptive quality rule in game-director"],
+    ["skills/engine-3d-threejs/SKILL.md", /adaptive quality/i, "adaptive quality default in engine-3d-threejs"],
+    ["skills/engine-2d-phaser/SKILL.md", /Adaptive Quality/i, "adaptive quality default in engine-2d-phaser"],
+    ["skills/package-and-ship/SKILL.md", /Adaptive quality checklist/i, "adaptive quality ship checklist"],
+    ["AGENTS.md", /adaptive quality/i, "adaptive quality standing rule"],
+    ["README.md", /adaptive quality/i, "adaptive quality README rule"],
+    ["skills/d20-inception/templates/d20-game-inception.template.yml", /adaptive-quality-gate/, "inception adaptive quality checkpoint"],
+    ["skills/engine-3d-threejs/assets/threejs-vite-starter/src/quality/index.ts", /probeQualityPreset/, "starter quality API"],
+    ["skills/engine-3d-threejs/assets/threejs-vite-starter/src/main.ts", /createAdaptiveQuality/, "starter wires adaptive quality"],
+    ["skills/engine-3d-threejs/assets/greybox-overlay/src/main.ts", /createAdaptiveQuality/, "greybox overlay wires adaptive quality"],
+  ];
+  for (const [rel, re, label] of requiredChecks) {
+    if (!existsSync(path.join(ROOT, rel)) || !re.test(read(rel))) {
+      fail(`${rel} is missing required v1.5.0 directive: ${label}`);
+    }
+  }
+  console.log("Validated v1.5.0 adaptive quality template default and production gate.");
+}
+
 checkContainment(ROOT);
 validateManifest();
 validateMcpJson();
@@ -583,6 +622,7 @@ validateCrossSkillPaths();
 validateCatalog();
 validateNoCannedStarterIdeas();
 validateV140Directives();
+validateV150Directives();
 validateSecurityHygiene();
 
 for (const w of warnings) console.warn(`WARN  ${w}`);
