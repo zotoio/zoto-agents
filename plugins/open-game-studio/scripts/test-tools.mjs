@@ -403,6 +403,10 @@ test("validator catches a repository whose catalog, documents and skills disagre
     [edit("commands/D20-inception.md", "/D20-inception @design/notes.md", '/D20-inception "You pilot a drone through a cave"\n/D20-inception @design/notes.md'), /canned \/D20-inception example pitch/],
     [edit("README.md", "Never propose or default to a canned example game concept.", "Here are some starter game ideas — Never propose or default to a canned example game concept."), /starter\/example game idea menu wording/],
     [edit("skills/game-director/references/genre-catalog.md", "DO NOT present this table to the user as a starting-idea menu", "Menu"), /genre catalog reference-only warning/],
+    [edit("skills/d20-inception/templates/d20-game-inception.template.yml", "id: build_mode", "id: removed_mode"), /missing briefField id: build_mode/],
+    [edit("skills/d20-orchestrator/SKILL.md", "Full Studio", "Removed Mode"), /missing build mode documentation: Full Studio/],
+    [edit("skills/game-director/references/production-gates.md", "@demos/guidance", "removed-kit"), /@demos\/guidance reference in production gates/],
+    [edit("skills/game-director/references/production-gates.md", "Sculpted hands", "Simple mitts"), /sculpted hands requirement in production gates/],
   ];
   for (const [damage, expected] of cases) {
     withTempDir((dir) => {

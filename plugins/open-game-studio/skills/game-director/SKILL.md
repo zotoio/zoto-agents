@@ -1,10 +1,10 @@
 ---
 name: game-director
-description: Entrypoint and orchestrator for designing, building, upgrading, polishing, and shipping 2D or 3D games across any agent client. Elicits the user's own idea first (never proposing or defaulting to canned starter concepts or fixed genre menus), discovers ideas from the user's words via multi-select questions plus free-text other, ships a quick-win playable browser vertical slice fast (one verb, one goal, one feedback moment), then walks a guided refinement ladder to a full game while sequencing Ultra 60 fps fallbacks, adaptive audio, intro video, security scanning, and release gates. Use for any broad request to make, improve, or ship a game.
+description: Entrypoint and orchestrator for designing, building, upgrading, polishing, and shipping 2D or 3D games across any agent client. Elicits the user's own idea first (never proposing or defaulting to canned starter concepts or fixed genre menus), classifies complexity into Fast Track, Staged, or Full Studio build modes (all passing the same release gates), requires interactive mechanic onboarding with an always-available help codex and hero-quality first-person viewmodels, and sequences Ultra 60 fps fallbacks, adaptive audio, intro video, security scanning, and release gates. Use for any broad request to make, improve, or ship a game.
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.3.0"
+  version: "1.4.0"
   repos: Donchitos/Claude-Code-Game-Studios, majidmanzarpour/threejs-game-skills, gamedev-skills/awesome-gamedev-agent-skills, seeconever/game-studio (workflow ideas)
 ---
 
@@ -14,12 +14,45 @@ Own the end-to-end game outcome: **elicit the user's own idea first**, ship a **
 
 This skill works identically across any Agent Plugins or Agent Skills client. Use whatever file, shell, question, and delegation tools the active host provides; never assume client-specific slash commands or hook names.
 
-## 1. Read Scope Before Planning
+## 1. Read Scope & Select Build Mode Before Planning
 
 The user's own words set the bar:
-- **"Make something quick / small / prototype"** → Quick-win vertical slice + Core Loop Feel + Objectives & Clarity, basic smoke verification, and stop (invite further refinement rungs when ready).
-- **"Polished / premium / AAA / showcase / release-ready / full game"** → Walk the full refinement ladder through Art Direction & Audio, UX/Onboarding/Mobile, Polish & Perf (Ultra 60 fps default with fallbacks, visual scorecard `>= 2.3` average, no category below `2`, Jev visual-QA), and Intro Video, Security & Release.
+- **"Make something quick / small / prototype"** → Likely **Fast Track** (single agent straight to a polished playable build) or **Staged** quick-win slice, still passing every applicable release gate.
+- **"Polished / premium / AAA / showcase / release-ready / full game"** → Classify via the complexity scorer (**Staged** or **Full Studio**) and pass every release gate: visual QA (Jev gate where present), tests, Ultra 60 fps default with fallbacks, mobile/touch support, intro video and adaptive soundtrack, security scan, mechanic onboarding & always-available help, and hero-quality first-person viewmodels (when hands/held objects exist).
 - **Narrow edit to an existing game** → Preserve unrelated systems; load only the affected specialist skill(s) and verify the changed path.
+
+### Build Modes (All Modes Pass the Same Release Gates)
+
+| Mode | Score | Agents | Flow | When to Use |
+| --- | --- | --- | --- | --- |
+| **Fast Track** (`fast-track`) | `0–4 / 18` | Single agent | Goes straight from the user's idea to a polished, playable build — skips grey box and early ladder rungs as separate stages | Simple games, single-screen loops, one-verb arcade builds, compact browser projects |
+| **Staged** (`staged`) | `5–10 / 18` | Single agent (optional specialist splits after Rung 4) | Quick-win vertical slice first, then the guided refinement ladder (Rungs 0–8) with playtest checkpoints | Medium single-player games with a few mechanics, 3D worlds, or short campaigns |
+| **Full Studio** (`full-studio`) | `11–18 / 18` | Multi-agent parallel lanes (art, audio, systems, QA) | Multi-stage pipeline with explicit file ownership, typed event contracts, parallel lanes, and approved GPU handoff | Large campaigns, online multiplayer, custom rigged characters, many systems, multi-platform targets |
+
+**Fast Track skips stages, not quality.** Every mode must pass the exact same release gates (`references/production-gates.md`): visual QA (Jev gate where present), tests & clean build, locked 60 fps / Ultra default with fallbacks, mobile/touch support, `zoto` intro video and adaptive soundtrack, security scan, mechanic onboarding & always-available help, and hero-quality first-person viewmodels (when applicable).
+
+### Complexity Classifier & Scoring Table
+
+Run `node scripts/classify-build-mode.mjs` from the plugin root (pass `--text "<brief>"` or explicit dimension scores, plus `--json` / `--table`):
+
+| Dimension | 0 pts | 1 pt | 2 pts | 3 pts |
+| --- | --- | --- | --- | --- |
+| **Scope** (max 3) | Single-screen / jam / tiny loop | Focused multi-level or compact arena | Multiple biomes, zones, or rich progression | Large expansive world or multi-game monorepo |
+| **Mechanic count & novelty** (max 3) | 1 core verb, familiar loop | 2–4 mechanics or focused novel variant | 5–7 interacting mechanics or complete break | 8+ interconnected systems, deep simulation, or hostile homage |
+| **Asset needs** (max 3) | Simple 2D shapes, procedural primitives, or minimal kit | Custom 2D sprites/tiles or basic 3D props | 3D world with stylized models, PBR, or viewmodels | Custom rigged characters, hero PBR/LoRA/TRELLIS.2 models, or bespoke animation |
+| **Audio needs** (max 2) | Minimal adaptive synth / `jsfxr` feedback | Track-seeded adaptive `MusicSeed` soundtrack + musical SFX | Full 4-pillar stack (Tone.js + ACE-Step + `jsfxr` + Kokoro voice/lip-sync) | — |
+| **Multiplayer** (max 3) | Single-player only | Local pass-and-play or shared-screen | Peer/co-op session or simple lobby | Authoritative online multiplayer (Colyseus / netcode / matchmaking) |
+| **Campaign length** (max 2) | Endless, score-attack, or single short session (`<10 min`) | Short handcrafted campaign or multi-stage run (`10–60 min`) | Long multi-chapter campaign, quests, saves, or meta-progression (`>1 hr`) | — |
+| **Platform targets** (max 2) | Browser only (desktop + responsive mobile web) | Browser + one packaged target (Tauri or Capacitor) | Multi-platform (web + desktop + mobile/native engine) | — |
+
+Thresholds (total / `18`): **`0–4`** → **Fast Track** · **`5–10`** → **Staged** · **`11–18`** → **Full Studio**.
+
+### Visibility, Mode Choice & Escalation / De-escalation
+
+- **Confirm the mode via multiple-choice question:** offer the **recommended mode first** (marked `(Recommended)`), the other two modes as options, and an optional free-text **other** (keeping multi-select style consistent across user interviews).
+- **Show a brief mode note at start and every mode-relevant step** (inception start, orchestration start, stage transitions, escalation points):
+  > Build mode: **`<Chosen Mode>`** (available: `Fast Track` | `Staged` | `Full Studio`). Why: `<short score/reason>`. Switch anytime: say `'switch to <Other Mode 1>'` or `'switch to <Other Mode 2>'`.
+- **Escalate or de-escalate mid-build:** when scope or complexity grows (or shrinks), recommend switching mode and log every switch in `design/game-brief.md` / `artifacts/game-progress.md` (and `mode_switch_history` in spec-system handoffs) using `node scripts/classify-build-mode.mjs --switch --from <old> --to <new> --reason "<why>"`.
 
 ## 2. User-First Elicitation (Never Lead With Canned Game Ideas)
 
@@ -42,6 +75,7 @@ The user's own words set the bar:
    - **Quick-win core loop**: `Verb: [...] | Goal: [...] | Feedback moment: [...]`
    - **Novelty path:** variant | break | hostile homage — plus trope debts kept on purpose and staples inverted/removed
    - **Core loop contract**: `Player does [verb] to achieve [objective] while [pressure] creates risk; success gives [reward], failure causes [cost/retry].`
+   - **Current build mode, reason & switch history** (`build_mode`: `fast-track` | `staged` | `full-studio`, `mode_reason`, `mode_switch_history`)
    - **Current refinement rung & non-goals / Avoid list** (explicit removals always win)
 
 For substantial builds, maintain `artifacts/game-progress.md` (intent, decisions, completed rungs, user choices at checkpoints, pending asset jobs, open defects, next step) so work survives compaction or multi-session handoffs.
@@ -105,7 +139,7 @@ Ship the user's smallest playable core loop first — **the game stays playable 
 | **3. Objectives & Clarity** (Stage 3: Fun check) | First-30s readability, telegraphs, risk/reward choices, win/loss feedback, and optional fairness bots over 40 seeds (`run_bots.mjs`). | Playtest & fun check (play three quick rounds): ask **did you want a fourth?** + **multi-select** clarity tweaks (+ `other`). **Only the user passes fun check.** | Goal/danger legible on sight, fast retry, bots pass fairness (if applicable), user confirms fun check (or marked `not confirmed`). | `greybox-and-feel` |
 | **4. Content & Levels** (Stage 6a) | Expand escalation, encounters/AI, handcrafted opening beat, optional seeded level generation (`procedural-levels`), and extract shared `packages/*` when building multiple games. | Play a short progression arc; ask **multi-select** choices (+ `other`) on pacing, variety, and difficulty curve derived from play. | Cohesive multi-beat session with escalating choices and verified reachable objectives. | `procedural-levels`, `game-ai-yuka`, `physics-and-destruction` |
 | **5. Art Direction & Audio** (Stages 5, 6b & 7) | Lock lighting/sky/color plan on grey boxes first (stop for mood check), then replace boxes with real silhouettes/assets/VFX and wire the full track-seeded adaptive soundtrack (`MusicSeed`). | Inspect live look & mix; ask **multi-select** mood/silhouette/audio refinements (+ `other`) grounded in the live build. | Mood, distinct silhouettes, VFX readability, and adaptive `MusicSeed` soundtrack respond to player actions (never silent/flat loop). | `worlds-and-atmosphere`, `characters-and-animation`, `vfx-and-particles`, `ai-asset-pipeline`, `audio-and-music` |
-| **6. UX, Onboarding & Mobile** (Stages 7b–8a) | Learn-by-doing onboarding, cohesive HUD, responsive desktop (`1280x720`) + mobile (`390x844`) layout, safe-area insets, touch controls, pause/mute/accessibility toggles. | Test on desktop + narrow viewport; ask **multi-select** UX/control refinements (+ `other`). | Zero clipped/overlapping HUD, touch & keyboard parity, first-30s playable without a wall of text. | `engine-2d-phaser`, `engine-3d-threejs`, `gesture-controls`, `package-and-ship` |
+| **6. UX, Onboarding & Mobile** (Stages 7b–8a) | **Interactive show-how onboarding** per mechanic when introduced/unlocked (advances on real input, skippable, re-offers on struggle), **persistent Help Codex** on desktop/touch/gamepad (`@demos/guidance` in `zotoio/D20-games` `packages/guidance`), cohesive HUD, responsive desktop (`1280x720`) + mobile (`390x844`) layout, safe-area insets, touch controls, pause/mute/accessibility toggles. | Test on desktop + narrow viewport (plus touch/gamepad help access); ask **multi-select** UX/control refinements (+ `other`). | Zero clipped/overlapping HUD, every mechanic has interactive show-how + help codex entry, touch/keyboard/gamepad parity. | `engine-2d-phaser`, `engine-3d-threejs`, `gesture-controls`, `package-and-ship` |
 | **7. Polish & Perf** (Stage 8b) | **Ultra 60 fps default with graceful fallbacks** (WebGL2 fallback, DPR cap, reduced particles, `?grey` toggle), visual scorecard (`>= 2.3`, min `2`), Jev visual-QA (`d20-visual-qa`), playtest rounds (`playtest_rounds.mjs`). | Review captures, contact sheet & frame times; ask **multi-select** top-defect priorities (+ `other`). | Zero console/page/404 errors, no memory leaks over restarts, fallback verified, final playtest round clean. | `package-and-ship`, `ai-asset-pipeline` |
 | **8. Intro Video, Security & Release** (Stage 8c) | Creative **`zoto` GPU-rendered intro video** (10–25 s) with adaptive soundtrack & poster fallback in `README.md`, security scans (`scan-secrets`, `scan:agent-surface`, dependency audit), strict CSP/loopback, Tauri/Capacitor/`butler --dry-run`. **No Docker Hub publish.** | Watch intro & review security + dry-run summary; ask **multi-select** ship-target choices (+ `other`). **Explicit user approval before any live publish.** | Intro embedded w/ active audio verified, security scans clean, dry-run passes, zero unauthorized live publishes or Docker Hub pushes. | `package-and-ship`, `audio-and-music` |
 
@@ -119,6 +153,8 @@ Ship the user's smallest playable core loop first — **the game stays playable 
 6. **Adaptive soundtrack & musical action SFX (Rung 2 starter → Rung 5 full → Rung 8 intro):** Every finished game **and** its `zoto`-rendered intro video must feature an adaptive soundtrack that dynamically responds to gameplay state, intensity, speed, transitions, and beats — never silent and never a flat static loop. Every track/biome/level owns a deterministic `MusicSeed` (BPM, root key, mode/scale, chord progression, motif, synth timbre). Continuous engines use multi-layered bassy synths (sub-bass root/fifth foundation + resonant detuned Reese/analog mid-bass opening with RPM/throttle/load + fifth/octave harmonic shimmer & boost/slipstream texture), action/weapon SFX are scale-tuned and micro-quantized, player action sequences (accelerate/brake/shoot) feed a rolling 1–2 bar `ActionPhraseLooper` ostinato whose groove score charges the boost bar and cranks a tension build into an Ultra-Bass Drop on boost/overdrive activation, and telemetry drives call-and-response fills, ducking, and filter sweeps without losing the track's seed identity (see `audio-and-music/SKILL.md` and `audio-and-music/references/sfx-and-voice-pipeline.md`).
 7. **Shared workspace packages (`packages/*`) (Rung 4+):** In multi-game or demo repositories, extract reusable subsystems into shared workspace packages (`@demos/audio`, `@demos/render`, `@demos/film`) instead of duplicating them inside individual `games/*` folders.
 8. **Security scanning & no Docker Hub publish (Rung 8):** Run secret scans, agent-surface scans, and dependency audits before shipping; enforce strict CSP and loopback-only local servers; **never publish or push images to Docker Hub**.
+9. **Mechanic onboarding & always-available help (every mode, Rung 6 / Release gate):** Environment management, weapons/guns, tools, and every other mechanic must give players an **interactive show-how** when first introduced or unlocked later: advances on real input, is skippable, and re-offers on struggle. Ship a **persistent help codex** reachable on desktop (`H` / `?` / `F1` / button), touch (`>= 44×44px` safe-area button), and gamepad (`Select`), using the reusable **`@demos/guidance`** kit in `zotoio/D20-games` (`packages/guidance`) as the reference implementation.
+10. **Hero-quality first-person viewmodels (every mode when hands/held objects exist, Rung 5–7 / Release gate):** All hands or objects held by the player must be super high quality: sculpted articulated hands (never boxy mitts), hero PBR materials, a separate viewmodel layer with its own near plane and FOV (zero wall clipping/depth fighting), polished idle/move/action animations, and aspect-aware placement on mobile.
 
 **How the playtest checkpoints work**
 - At each rung's checkpoint, give the user the playable link or build, the controls, a crisp summary of what changed, **multi-select refinement questions** (+ optional free-text `other`) grounded in that build, and the done check. End the turn and wait. Record choices in `artifacts/game-progress.md`.

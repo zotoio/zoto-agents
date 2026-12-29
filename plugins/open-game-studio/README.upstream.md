@@ -23,9 +23,33 @@ Every game built with Open Game Studio follows standing studio rules — **seque
 6. **Engine sounds, shooting, and other action sounds must become part of the music during play, and the music must adapt to player actions while still owning its overall track-specific music seed (Art Direction & Audio rung).**
    Each track/level/biome owns a deterministic `MusicSeed`; engines are multi-layered bassy synths locked to the active chord, action/weapon SFX are scale-tuned and micro-quantized, sequences of player actions (accelerate/brake/shoot) feed a rolling 1–2 bar `ActionPhraseLooper` whose groove score charges the boost bar and cranks a tension build into an Ultra-Bass Drop on boost/overdrive, and player telemetry feeds back into fills, ducking, and filter sweeps (`skills/audio-and-music/references/sfx-and-voice-pipeline.md`).
 7. **Promote reusable subsystems into shared workspace packages (`packages/*`).**
-   Across multi-game/demo workspaces, extract shared subsystems (`@demos/audio`, `@demos/render` for NaN-safe HDR/PBR/terrain/water shaders, `@demos/film` for `zoto` GPU capture) into `packages/*` instead of duplicating them inside individual `games/*` folders.
+   Across multi-game/demo workspaces, extract shared subsystems (`@demos/audio`, `@demos/guidance` for mechanic onboarding & Help Codex, `@demos/render` for NaN-safe HDR/PBR/terrain/water shaders, `@demos/film` for `zoto` GPU capture) into `packages/*` instead of duplicating them inside individual `games/*` folders.
 8. **Security scanning and no Docker Hub publish (Intro Video & Release rung).**
    Run secret scans, agent-surface scans, and dependency audits; enforce loopback defaults and strict CSP; never publish or push images to Docker Hub or run live releases without explicit user approval after dry-run.
+9. **Mechanic onboarding & always-available help (every mode, release gate).**
+   Every mechanic (environment management, guns/weapons, tools, movement, later unlocks) provides an interactive show-how (advances on real input, skippable, re-offers on struggle) plus a persistent **Help Codex** reachable on desktop (`H` / `?` / `F1` / button), touch (`>= 44×44px` safe-area button), and gamepad (`Select`), referencing **`@demos/guidance`** in `zotoio/D20-games` (`packages/guidance`).
+10. **Hero-quality first-person viewmodels (every mode when hands/held objects exist, release gate).**
+    All hands or objects held by users must be super high quality: sculpted articulated hands, hero PBR materials, a separate viewmodel layer with its own near plane and FOV, polished idle/move/action animations, and aspect-aware placement on mobile.
+
+---
+
+## Build Modes (with Fast Track)
+
+Every game is classified with `node scripts/classify-build-mode.mjs` across seven dimensions (**scope**, **mechanic count & novelty**, **asset needs**, **audio needs**, **multiplayer**, **campaign length**, and **platform targets**):
+
+| Mode | Score (`/ 18`) | Agents | Flow | Release Gates |
+| --- | --- | --- | --- | --- |
+| **Fast Track** (`fast-track`) | `0–4` | Single agent | Goes straight from the user's idea to a polished, playable build (skips separate grey-box & early ladder stages) | **Same gates — skips stages, not quality** |
+| **Staged** (`staged`) | `5–10` | Single agent (optional splits after Rung 4) | Quick-win slice → guided refinement ladder (Rungs 0–8) with playtest checkpoints | **Same gates** |
+| **Full Studio** (`full-studio`) | `11–18` | Multi-agent parallel lanes (art, audio, systems, QA) | Multi-stage pipeline with explicit file ownership, typed event contracts, and approved GPU handoff | **Same gates** |
+
+```bash
+node scripts/classify-build-mode.mjs --text "Single-screen one-verb arcade loop in the browser"
+node scripts/classify-build-mode.mjs --table
+node scripts/classify-build-mode.mjs --switch --from fast-track --to staged --reason "Added unlockable tools"
+```
+
+Skills and spec-system templates (`d20-game-inception.template.yml`) surface the active mode, reason, and switch cue (e.g. `"say 'switch to Full Studio'"`) at start and transitions, offer the recommended mode first in multiple-choice prompts (+ free-text `other`), and record `build_mode`, `mode_reason`, and `mode_switch_history` (escalations and de-escalations). Every mode passes the exact same release gates: Jev visual QA, tests & clean build, locked 60 fps / Ultra default w/ fallbacks, mobile/touch support, `zoto` intro video & adaptive soundtrack, security scan, mechanic onboarding & Help Codex, and hero-quality first-person viewmodels (when applicable).
 
 ---
 
@@ -171,6 +195,7 @@ This runs:
 - `pnpm run validate` — validates `plugin.json`, `hooks.json`, `assets/`, path containment, all `skills/*/SKILL.md` frontmatter and local links, all 44 catalog entries against their schema, notices, security review and skills, and verifies zero Claude-only lock-in or hidden Unicode characters.
 - `pnpm run test:hooks` — tests all 3 portable hooks (`SessionStart`, `PreToolUse`, `PostToolUse`) against Agent Plugins v1.1.0 event inputs and outputs.
 - `pnpm run test:scripts` — unit-tests the bundled Python and Node scripts: assets, music, evidence, credentials, hardware, library checks, level solver, bots, scaffold and playtest options.
+- `pnpm run test:build-mode` — unit-tests `scripts/classify-build-mode.mjs` (Fast Track / Staged / Full Studio classification, exact threshold boundaries, escalation & de-escalation logging, CLI persistence).
 - `pnpm run test:skill-chains` — fixture-first skill-chain runtime, model router, Jev Box/image headers, and the seeded **1024-node** design graph (entropy fractal + human steering).
 
 ---

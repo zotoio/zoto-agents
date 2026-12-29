@@ -2,6 +2,46 @@
 
 Scale ceremony to the user's request. Never force enterprise documentation onto a weekend prototype, and never skip verification on a release-ready build.
 
+## Build Modes & Shared Release Gates
+
+Every build runs in one of three modes classified via `node scripts/classify-build-mode.mjs` (see `skills/game-director/SKILL.md` §1):
+
+| Mode | Agents | Stage Flow | Release Gates |
+| --- | --- | --- | --- |
+| **Fast Track** (`fast-track`, `0–4 pts`) | Single agent | Idea straight to polished, playable build (skips separate grey-box/early rungs) | **Identical — Fast Track skips stages, not quality** |
+| **Staged** (`staged`, `5–10 pts`) | Single agent (optional split after Rung 4) | Quick-win slice → refinement ladder (Rungs 0–8) with checkpoints | **Identical** |
+| **Full Studio** (`full-studio`, `11–18 pts`) | Multi-agent parallel lanes (art, audio, systems, QA) | Multi-stage pipeline with file ownership, typed event contracts, and approved GPU handoff | **Identical** |
+
+**Shared Release Gates (mandatory in EVERY mode — Fast Track, Staged, and Full Studio):**
+1. **Visual QA:** Jev visual-QA gate (`d20-visual-qa` / `d20_visual_qa`) pass where present, plus non-blank varied desktop & mobile captures.
+2. **Tests & build:** clean production build, unit/bot tests passing, zero console/page/404 errors.
+3. **Locked 60 fps / Ultra default with fallbacks:** WebGL2 fallback when WebGPU is absent, capped mobile DPR, reduced particle/effect budgets, `?grey` toggle.
+4. **Mobile & touch support:** `viewport-fit=cover`, safe-area insets, `touch-action: none`, readable `390x844` layout, touch control parity.
+5. **`zoto` intro video & adaptive soundtrack:** GPU-rendered intro video with real mixed adaptive audio (`MusicSeed` + musical action SFX), poster fallback in `README.md` (for finished games).
+6. **Security scan:** secret scan, agent-surface scan, dependency audit, loopback defaults, strict CSP, `.safetensors`-only LoRAs, **no Docker Hub publish**.
+7. **Mechanic onboarding & always-available help** (see gate below).
+8. **Hero-quality first-person viewmodels** (mandatory whenever first-person hands or held objects exist — see gate below).
+
+## Required Gate: Mechanic Onboarding & Always-Available Help
+
+Every mechanic (environment management, guns/weapons, tools, movement, and any mechanic unlocked later) must satisfy:
+
+- **Interactive show-how on introduction or unlock:** triggers when the mechanic is first introduced or unlocked, **advances on real player input/events** (never auto-dismiss walls of text), is **skippable**, and **re-offers gently on struggle** (repeated failures or idle).
+- **Persistent help codex:** always reachable across **desktop** (`H` / `?` / `F1` / button), **touch** (`>= 44×44px` safe-area-aware launcher), and **gamepad** (`Select`). Lists unlocked mechanics with controls and **Replay tutorial**; dismisses cleanly via tap outside, `X`, `Esc`, or the same key; pauses gameplay while open; never intercepts input once closed.
+- **Reference implementation:** reuse or mirror **`@demos/guidance`** in `zotoio/D20-games` (`packages/guidance`): `defineMechanic`, `GuidanceDirector` (`locked → unlocked → active → mastered` + `skipped`, persisted under `d20.guidance.<gameId>.v1`), `GuidanceCoachView`, `HelpCodex`, `InputDeviceDetector`, `createPictogram` (zero `innerHTML`, strict CSP-safe, `prefers-reduced-motion` aware).
+- **Evidence check:** capture active show-how prompt, open Help Codex on desktop (`1280x720`) and mobile (`390x844`), and confirm replay/skip/dismiss paths plus keyboard/touch/gamepad parity.
+
+## Required Gate: Hero-Quality First-Person Viewmodels
+
+Whenever a game renders first-person hands, arms, tools, weapons, or any object held by the player:
+
+- **Sculpted hands:** articulated palms, wrists, and fingers with natural proportions — never boxy, capsule, or tube mitts.
+- **Hero PBR materials:** dedicated albedo (`SRGBColorSpace`), normal, roughness, metallic, and AO maps (`NoColorSpace`), calibrated under `ACESFilmicToneMapping` + environment map.
+- **Separate viewmodel layer:** rendered in its own layer/pass with a **dedicated near plane and FOV** (depth buffer cleared or isolated) so held hands/objects never clip through world walls or suffer Z-fighting.
+- **Polished animations:** breathing idle, walk/sprint bob & sway, equip/unequip, recoil/use, reload/interact, and follow-through crossfaded cleanly.
+- **Aspect-aware placement on mobile:** adjust FOV/offset/anchor across narrow portrait (`390x844`) and wide desktop (`1280x720`) viewports so viewmodels never clip off-screen or block the crosshair/HUD.
+- **Evidence check:** inspect close-up viewmodel captures (`hero_closeup` + wall-hug clipping check) and mobile portrait framing via Jev visual-QA (`d20-visual-qa`).
+
 ## Rigor Tiers
 
 | Tier | When to Use | Required Artifacts | Verification Gate |
@@ -22,9 +62,13 @@ Scale ceremony to the user's request. Never force enterprise documentation onto 
 
 ## Progress File
 
-`artifacts/game-progress.md` holds the answers from each refinement-ladder checkpoint, so a later session does not repeat them:
+`artifacts/game-progress.md` holds the active `build_mode`, `mode_reason`, `mode_switch_history`, and answers from each refinement-ladder checkpoint, so a later session does not repeat them:
 
 ```markdown
+- **build_mode:** `staged` (available: `Fast Track` | `Staged` | `Full Studio`)
+- **mode_reason:** Complexity score 7/18 (5–10 → Staged; top drivers: assets=2/3, mechanics=1/3, campaign=1/2).
+- **mode_switch_history:** `[]`
+
 | Rung / Checkpoint | Result | Refinement Choices (multi-select / other) | User's words | Date |
 | --- | --- | --- | --- | --- |
 | 1. Quick-win slice ("try it now") | confirmed | crisp restart, earlier first cue | "controls feel immediate" | 2026-12-25 |
