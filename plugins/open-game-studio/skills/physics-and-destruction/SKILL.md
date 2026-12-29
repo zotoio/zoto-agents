@@ -4,7 +4,7 @@ description: Implement real 2D and 3D game physics, crashes, vehicles, character
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.3.0"
+  version: "1.4.0"
   repos: dimforge/rapier, jrouwe/JoltPhysics, majidmanzarpour/threejs-game-skills
 ---
 

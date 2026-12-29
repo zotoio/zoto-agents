@@ -48,7 +48,7 @@
         "source": "github",
         "repo": "zotoio/D20",
         "ref": "main",
-        "sha": "fd735fb083c68c57e609ea6cb920649ef565a87c"
+        "sha": "85aae59fd83998964a4a3c313e17005b92c2dfbd"
       },
       "description": "Vendor-neutral Open Game Studio (D20) Agent Plugin: idea-to-ship game workflows across 19 skills and 44 security-reviewed open-source repositories, with local GPU MCP, skill chains, spec-backed inception, grey-box-first fun checks, and shipping hooks.",
       "category": "developer-tools"

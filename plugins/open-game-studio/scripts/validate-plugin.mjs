@@ -495,6 +495,84 @@ function validateNoCannedStarterIdeas() {
   console.log("Validated user-first elicitation (no canned starter-idea lists) and refinement ladder guidance.");
 }
 
+function validateV140Directives() {
+  const read = (rel) => readFileSync(path.join(ROOT, rel), "utf8");
+
+  // 1. All three build modes must be documented consistently across key docs, skills, and templates.
+  const modeDocs = [
+    "AGENTS.md",
+    "README.md",
+    "commands/D20-inception.md",
+    "skills/game-director/SKILL.md",
+    "skills/game-director/references/production-gates.md",
+    "skills/game-director/references/studio-roles.md",
+    "skills/d20-inception/SKILL.md",
+    "skills/d20-inception/templates/d20-game-inception.template.yml",
+    "skills/d20-orchestrator/SKILL.md",
+    "skills/skill-chain-orchestrator/SKILL.md",
+  ];
+  for (const rel of modeDocs) {
+    const full = path.join(ROOT, rel);
+    if (!existsSync(full)) {
+      fail(`Missing build-mode doc/template: ${rel}`);
+      continue;
+    }
+    const text = read(rel);
+    for (const mode of ["Fast Track", "Staged", "Full Studio"]) {
+      if (!text.includes(mode)) {
+        fail(`${rel} is missing build mode documentation: ${mode}`);
+      }
+    }
+  }
+
+  // Classifier script & unit tests present
+  for (const rel of ["scripts/classify-build-mode.mjs", "scripts/test-build-mode.mjs"]) {
+    if (!existsSync(path.join(ROOT, rel))) {
+      fail(`Missing build-mode script: ${rel}`);
+    }
+  }
+
+  // 2. Inception template must define build_mode, mode_reason, and mode_switch_history.
+  const templatePath = "skills/d20-inception/templates/d20-game-inception.template.yml";
+  if (existsSync(path.join(ROOT, templatePath))) {
+    const tpl = read(templatePath);
+    for (const field of ["build_mode", "mode_reason", "mode_switch_history"]) {
+      if (!new RegExp(`^\\s*-\\s*id:\\s*${field}\\s*$`, "m").test(tpl)) {
+        fail(`${templatePath} is missing briefField id: ${field}`);
+      }
+    }
+  }
+
+  // 3. Onboarding/help and hero viewmodel gates in production-gates.md and specialist skills.
+  const requiredChecks = [
+    ["skills/game-director/references/production-gates.md", /Mechanic Onboarding & Always-Available Help/i, "onboarding/help production gate heading"],
+    ["skills/game-director/references/production-gates.md", /@demos\/guidance/, "@demos/guidance reference in production gates"],
+    ["skills/game-director/references/production-gates.md", /skippable/i, "skippable show-how rule in production gates"],
+    ["skills/game-director/references/production-gates.md", /struggle/i, "re-offer on struggle rule in production gates"],
+    ["skills/game-director/references/production-gates.md", /desktop.*touch.*gamepad/is, "help codex desktop/touch/gamepad parity in production gates"],
+    ["skills/game-director/references/production-gates.md", /Hero-Quality First-Person Viewmodels/i, "viewmodel production gate heading"],
+    ["skills/game-director/references/production-gates.md", /sculpted hands/i, "sculpted hands requirement in production gates"],
+    ["skills/game-director/references/production-gates.md", /hero PBR/i, "hero PBR requirement in production gates"],
+    ["skills/game-director/references/production-gates.md", /near plane/i, "separate viewmodel near plane in production gates"],
+    ["skills/game-director/references/production-gates.md", /FOV/, "separate viewmodel FOV in production gates"],
+    ["skills/game-director/references/production-gates.md", /mobile/i, "aspect-aware mobile viewmodel placement in production gates"],
+    ["skills/greybox-and-feel/SKILL.md", /@demos\/guidance/, "@demos/guidance reference in greybox-and-feel"],
+    ["skills/package-and-ship/SKILL.md", /@demos\/guidance/, "@demos/guidance reference in package-and-ship"],
+    ["skills/game-director/SKILL.md", /@demos\/guidance/, "@demos/guidance reference in game-director"],
+    ["skills/ai-asset-pipeline/SKILL.md", /Hero-Quality First-Person Viewmodels/i, "viewmodel rule in ai-asset-pipeline"],
+    ["skills/characters-and-animation/SKILL.md", /Hero-Quality First-Person Viewmodel/i, "viewmodel rule in characters-and-animation"],
+    ["skills/engine-3d-threejs/SKILL.md", /Hero-Quality First-Person Viewmodels/i, "viewmodel rule in engine-3d-threejs"],
+    ["skills/engine-3d-threejs/SKILL.md", /separate viewmodel layer/i, "separate viewmodel layer in engine-3d-threejs"],
+  ];
+  for (const [rel, re, label] of requiredChecks) {
+    if (!existsSync(path.join(ROOT, rel)) || !re.test(read(rel))) {
+      fail(`${rel} is missing required v1.4.0 directive: ${label}`);
+    }
+  }
+
+  console.log("Validated v1.4.0 build modes, inception build_mode fields, onboarding/help, and hero viewmodel gates.");
+}
+
 checkContainment(ROOT);
 validateManifest();
 validateMcpJson();
@@ -504,6 +582,7 @@ validateSkills();
 validateCrossSkillPaths();
 validateCatalog();
 validateNoCannedStarterIdeas();
+validateV140Directives();
 validateSecurityHygiene();
 
 for (const w of warnings) console.warn(`WARN  ${w}`);

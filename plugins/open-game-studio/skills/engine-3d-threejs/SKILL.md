@@ -4,7 +4,7 @@ description: Build 3D browser games and interactive worlds with Three.js (0.188+
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.3.0"
+  version: "1.4.0"
   repos: mrdoob/three.js, dgreenheck/ez-tree, majidmanzarpour/threejs-game-skills
 ---
 
@@ -70,6 +70,16 @@ For large forests (50+ trees), call `tree.createGeometry(detail)` once per tree 
 
 EZ-Tree changes built-in materials with `onBeforeCompile`, so use it with `WebGLRenderer`. For sky, water, grass, terrain, reflections and post-processing, load `worlds-and-atmosphere`.
 
-## 5. Premium Lookdev & Visual Scorecard
+## 5. Hero-Quality First-Person Viewmodels (Mandatory Gate)
 
-When the user requests a polished, showcase, or release-ready 3D game, evaluate captures against `references/visual-scorecard.md` (10 categories, 0–3 scale: no category below `2`, average `>= 2.3`). Pair with `vfx-and-particles` for `three.quarks` bursts/trails and `package-and-ship` for canvas pixel metrics.
+> **All hands or objects held by users must be super high quality.**
+
+Whenever a 3D game renders first-person hands, tools, weapons, or held objects:
+- **Sculpted hands & hero PBR:** articulated fingers/palms/wrists (never box/capsule mitts) with calibrated albedo (`SRGBColorSpace`), normal, roughness, metallic, and AO maps (`NoColorSpace`) lit by an environment map + `ACESFilmicToneMapping`.
+- **Separate viewmodel layer:** render viewmodels in their own scene/layer/pass with a **dedicated near plane** (e.g. `0.01–0.05` independent from world camera near plane) and **dedicated FOV**, clearing the depth buffer before the viewmodel pass (or isolating depth) so hands/weapons never clip into world walls or Z-fight.
+- **Polished idle / move / action animations:** layered breathing idle, walk/sprint bob, look-sway lag, equip, recoil/use, reload/interact, and crisp follow-through (`characters-and-animation`).
+- **Aspect-aware placement on mobile:** dynamically adjust viewmodel FOV, horizontal/vertical anchor offset, and scale for portrait (`390x844`) and narrow viewports so held objects never clip awkwardly or obstruct center sightlines/touch HUD.
+
+## 6. Premium Lookdev & Visual Scorecard
+
+When the user requests a polished, showcase, or release-ready 3D game (or passes any build mode's final visual gate), evaluate captures against `references/visual-scorecard.md` (10 categories, 0–3 scale: no category below `2`, average `>= 2.3`), including hero viewmodel close-ups and wall-hug clipping checks when first-person hands/objects exist. Pair with `vfx-and-particles` for `three.quarks` bursts/trails and `package-and-ship` for canvas pixel metrics.

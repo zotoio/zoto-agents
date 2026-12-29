@@ -4,7 +4,7 @@ description: Add authoritative real-time or turn-based online multiplayer to bro
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.3.0"
+  version: "1.4.0"
   repos: colyseus/colyseus, Donchitos/Claude-Code-Game-Studios
 ---
 

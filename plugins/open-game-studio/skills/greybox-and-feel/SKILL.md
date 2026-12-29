@@ -4,7 +4,7 @@ description: Prove a game is fun with flat boxes before spending effort on art, 
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.3.0"
+  version: "1.4.0"
   repos: seeconever/game-studio (workflow ideas), Donchitos/Claude-Code-Game-Studios
 ---
 
@@ -88,3 +88,27 @@ Five sounds cover most games: action, hit, hurt, reward, end. Use `jsfxr` (`audi
 **Always include** a switch for screen shake, and respect the system's reduced-motion setting. Never flash the full screen more than three times a second.
 
 **Playtest checkpoint & done definition:** Let the user replay their core verb, offer **multi-select** feel tweaks (+ free-text `other`) based on their feedback, and advance once controls respond cleanly, feedback hits clearly, and shake/reduced-motion toggles work.
+
+## 5. Mechanic Onboarding & Always-Available Help (Required in Every Mode)
+
+> Note: In **Fast Track** mode, skip separate grey-box staging — go straight to a polished playable build — **but do not skip this rule or any release gate**.
+
+Every mechanic — **environment management, guns/weapons, tools, movement, and any mechanic unlocked later** — must teach itself cleanly in play and stay documented on demand:
+
+1. **Interactive show-how on introduction or unlock:**
+   - Trigger one focused show-how signpost when the mechanic first enters play or unlocks later.
+   - **Advance on real player input/events** (never dump a wall of text or auto-advance before the player actually performs the action).
+   - **Skippable** at any time (`Skip` control or dismiss action) without blocking gameplay.
+   - **Re-offers on struggle** — gently re-surface the prompt if the player repeatedly fails or sits idle past the struggle threshold.
+2. **Persistent Help Codex reachable everywhere:**
+   - **Desktop:** integrated button + `H` / `?` / `F1` shortcut.
+   - **Touch / mobile:** `>= 44×44px` safe-area-aware launcher button (`touch-action: manipulation`).
+   - **Gamepad:** `Select` button toggle.
+   - Shows unlocked mechanics with live device-matched glyphs, animated pictograms (paused under `prefers-reduced-motion`), and **Replay tutorial**; locked mechanics render as silhouettes. Pauses gameplay while open, dismisses cleanly (tap outside, `X`, `Esc`, or the same key), and never intercepts input once closed.
+3. **Reference implementation — `@demos/guidance`:**
+   Reuse or mirror the shared **`@demos/guidance`** package in `zotoio/D20-games` (`packages/guidance`):
+   - `defineMechanic(def)` — validates and freezes mechanic descriptors (`id`, `title`, `verb`, `steps`, `unlockedWhen`, `triggerWhen`, `struggleWhen`, `pictogram`, `controls`).
+   - `GuidanceDirector<Ctx>` — pure state machine (`locked → unlocked → active → mastered`, plus `skipped`), persisted under `d20.guidance.<gameId>.v1` with strict Zod validation.
+   - `GuidanceCoachView<Ctx>` — non-blocking interactive signpost with step pips, live glyph, Skip button, and struggle re-offer chip.
+   - `HelpCodex<Ctx>` — accessible dialog (`role="dialog"`, `aria-modal="true"`, focus trap) and safe-area launcher.
+   - `InputDeviceDetector` & `createPictogram` — detects `keyboard` / `touch` / `gamepad` and renders CSP-safe SVG pictograms (zero `innerHTML`).
