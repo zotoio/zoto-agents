@@ -239,6 +239,9 @@ test("scaffold writes the grey box and keeps the three.js line it was given", ()
     const plain = path.join(dir, "plain");
     assert.equal(run(cli, plain).status, 0);
     assert.equal(existsSync(path.join(plain, "src/game/sim.ts")), false);
+    assert.equal(existsSync(path.join(plain, "src/quality/index.ts")), true);
+    assert.match(readFileSync(path.join(plain, "src/main.ts"), "utf8"), /createAdaptiveQuality/);
+    assert.match(readFileSync(path.join(grey, "src/main.ts"), "utf8"), /createAdaptiveQuality/);
     assert.match(json(path.join(plain, "package.json")).dependencies.three, /^\^0\.188/);
     assert.equal(run(cli, path.join(dir, "bad"), "--three", "latest; rm -rf /").status, 2);
     assert.equal(run(cli, plain).status, 1);

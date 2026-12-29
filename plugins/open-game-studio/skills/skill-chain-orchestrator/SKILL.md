@@ -4,14 +4,14 @@ description: Deterministic yet evolving skill chains orchestrated with TypeSafe 
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.4.0"
+  version: "1.5.0"
 ---
 
 # Skill Chain Orchestrator (Jev + Design Graph)
 
 Own **decision routing** for Open Game Studio: reproducible skill chains, build-mode routing (`Fast Track` | `Staged` | `Full Studio` via plugin-root scripts/classify-build-mode.mjs), a **1024-node** multidimensional design graph, and TypeSafe **Jev** as the bulk decision engine. Large language models only **generate the feed** Jev consumes (candidates, rubrics, compressed state). Opus, Astra, and other high-end models are reserved for **design / qualitative human-interaction review**.
 
-**Build-mode visibility:** include the active `build_mode`, `mode_reason`, and switch cue (e.g. `"say 'switch to Full Studio'"`) whenever a chain starts, transitions stages, or escalates. Fast Track skips early stage separation, **not** release gates (including Jev visual-QA, mechanic onboarding & Help Codex, and hero-quality viewmodels).
+**Build-mode visibility:** include the active `build_mode`, `mode_reason`, and switch cue (e.g. `"say 'switch to Full Studio'"`) whenever a chain starts, transitions stages, or escalates. Fast Track skips early stage separation, **not** release gates (including Jev visual-QA, adaptive quality, mechanic onboarding & Help Codex, and hero-quality viewmodels).
 
 **Novelty standing rule:** always bias walks and Jev feeds toward **novel variants or complete breaks** from existing games and pop culture (see `../game-director/references/novelty-and-tropes.md` and plugin-root scripts/skill-chains/novelty-steer.mjs). Saturated default cells are demoted; clone-risk Noul high or break Score low → escalate qualitative review, do not proceed to art spend.
 

@@ -165,6 +165,7 @@ test("scoring table covers all seven complexity dimensions and renders markdown"
   assert.deepEqual(BUILD_MODES, ["fast-track", "staged", "full-studio"]);
   assert.ok(SHARED_RELEASE_GATES.includes("mechanic_onboarding_and_help"));
   assert.ok(SHARED_RELEASE_GATES.includes("hero_viewmodel_quality"));
+  assert.ok(SHARED_RELEASE_GATES.includes("adaptive_quality"));
   const md = formatScoringTableMarkdown();
   assert.match(md, /\| Dimension \|/);
   assert.match(md, /Fast Track/);

@@ -14,8 +14,8 @@ Every game built with Open Game Studio follows standing studio rules — **seque
    Start by eliciting the user's own idea. If they do not have one yet, help them discover one from their own interests, feelings, references, or constraints using **multiple-choice questions with multi-select allowed** (plus optional free-text `other`), generating **every option from what the user already said** — never from a fixed genre or starter-idea list. Existing example games stay clearly labelled as reference case studies only, never offered as the starting idea.
 2. **Quick win first, then a guided refinement ladder.**
    Define the smallest playable core loop (**one verb, one goal, one feedback moment**) and ship a playable browser vertical slice fast with a clear **"try it now"** moment. Then iterate through the refinement ladder while keeping the game playable after every step.
-3. **Ultra 60 fps default with graceful fallbacks (Polish & Perf rung).**
-   Target Ultra 60 fps on capable GPUs by default, with automatic fallbacks (WebGL2 fallback, DPR capping, reduced particles, `?grey` mode) so players on modest hardware can still play cleanly.
+3. **Ultra 60 fps default with adaptive quality based on capability (Polish & Perf rung).**
+   Target Ultra 60 fps on capable GPUs by default. Browser performance adapts to the device (`@demos/quality`): capability-based Auto preset, `targetFps` / `fpsPolicy` (`quality-first` on mobile and low-power so fps drops to 60/40/30 before visual quality), hysteresis governor, persisted settled level, and a manual Auto/Mobile/Low/Medium/High/Ultra override. Keep WebGL2 fallback and `?grey` so players on modest hardware can still play cleanly.
 4. **All finished games must have creative and engaging intro videos, rendered on `zoto` (Intro Video & Release rung).**
    Rendered on real GPU hardware (`zoto` RTX 4090) with real mixed audio (never a silent software-rendered clip), embedded in the game's `README.md` with a clickable poster fallback image for GitHub, and optionally playable as a skippable in-game title/attract sequence (`skills/package-and-ship/SKILL.md`).
 5. **All intros and finished games must have an adaptive soundtrack (Art Direction & Audio / Release rungs).**
@@ -23,13 +23,15 @@ Every game built with Open Game Studio follows standing studio rules — **seque
 6. **Engine sounds, shooting, and other action sounds must become part of the music during play, and the music must adapt to player actions while still owning its overall track-specific music seed (Art Direction & Audio rung).**
    Each track/level/biome owns a deterministic `MusicSeed`; engines are multi-layered bassy synths locked to the active chord, action/weapon SFX are scale-tuned and micro-quantized, sequences of player actions (accelerate/brake/shoot) feed a rolling 1–2 bar `ActionPhraseLooper` whose groove score charges the boost bar and cranks a tension build into an Ultra-Bass Drop on boost/overdrive, and player telemetry feeds back into fills, ducking, and filter sweeps (`skills/audio-and-music/references/sfx-and-voice-pipeline.md`).
 7. **Promote reusable subsystems into shared workspace packages (`packages/*`).**
-   Across multi-game/demo workspaces, extract shared subsystems (`@demos/audio`, `@demos/guidance` for mechanic onboarding & Help Codex, `@demos/render` for NaN-safe HDR/PBR/terrain/water shaders, `@demos/film` for `zoto` GPU capture) into `packages/*` instead of duplicating them inside individual `games/*` folders.
+   Across multi-game/demo workspaces, extract shared subsystems (`@demos/audio`, `@demos/guidance` for mechanic onboarding & Help Codex, `@demos/quality` for capability-based adaptive quality, `@demos/render` for NaN-safe HDR/PBR/terrain/water shaders, `@demos/film` for `zoto` GPU capture) into `packages/*` instead of duplicating them inside individual `games/*` folders.
 8. **Security scanning and no Docker Hub publish (Intro Video & Release rung).**
    Run secret scans, agent-surface scans, and dependency audits; enforce loopback defaults and strict CSP; never publish or push images to Docker Hub or run live releases without explicit user approval after dry-run.
 9. **Mechanic onboarding & always-available help (every mode, release gate).**
    Every mechanic (environment management, guns/weapons, tools, movement, later unlocks) provides an interactive show-how (advances on real input, skippable, re-offers on struggle) plus a persistent **Help Codex** reachable on desktop (`H` / `?` / `F1` / button), touch (`>= 44×44px` safe-area button), and gamepad (`Select`), referencing **`@demos/guidance`** in `zotoio/D20-games` (`packages/guidance`).
 10. **Hero-quality first-person viewmodels (every mode when hands/held objects exist, release gate).**
-    All hands or objects held by users must be super high quality: sculpted articulated hands, hero PBR materials, a separate viewmodel layer with its own near plane and FOV, polished idle/move/action animations, and aspect-aware placement on mobile.
+    All hands or objects held by users must be super high quality: sculpted articulated hands, hero PBR materials, a separate viewmodel layer with its own near plane and FOV, polished idle/move/action animations, and aspect-aware placement on mobile. Viewmodels stay at LOD0 on every quality preset.
+11. **Adaptive quality production gate (every mode, release gate).**
+    Block shipping unless adaptive quality is wired in, the QA matrix was recorded (low-end mobile `390x844` DPR 3 6× throttle, mid-range laptop 1080p 4× throttle, high-end Ultra 60 fps locked), mobile holds a stable locked 30/40/60 with p90 within 10% of target and no quality drop below the starting tier, desktop holds Ultra 60, there is no visible popping, and the manual override works.
 
 ---
 
@@ -49,7 +51,7 @@ node scripts/classify-build-mode.mjs --table
 node scripts/classify-build-mode.mjs --switch --from fast-track --to staged --reason "Added unlockable tools"
 ```
 
-Skills and spec-system templates (`d20-game-inception.template.yml`) surface the active mode, reason, and switch cue (e.g. `"say 'switch to Full Studio'"`) at start and transitions, offer the recommended mode first in multiple-choice prompts (+ free-text `other`), and record `build_mode`, `mode_reason`, and `mode_switch_history` (escalations and de-escalations). Every mode passes the exact same release gates: Jev visual QA, tests & clean build, locked 60 fps / Ultra default w/ fallbacks, mobile/touch support, `zoto` intro video & adaptive soundtrack, security scan, mechanic onboarding & Help Codex, and hero-quality first-person viewmodels (when applicable).
+Skills and spec-system templates (`d20-game-inception.template.yml`) surface the active mode, reason, and switch cue (e.g. `"say 'switch to Full Studio'"`) at start and transitions, offer the recommended mode first in multiple-choice prompts (+ free-text `other`), and record `build_mode`, `mode_reason`, and `mode_switch_history` (escalations and de-escalations). Every mode passes the exact same release gates: Jev visual QA, tests & clean build, locked 60 fps / Ultra default w/ fallbacks, adaptive quality, mobile/touch support, `zoto` intro video & adaptive soundtrack, security scan, mechanic onboarding & Help Codex, and hero-quality first-person viewmodels (when applicable).
 
 ---
 
@@ -66,7 +68,7 @@ New games start with **your** idea — never a canned starter concept — and sh
 | **4. Content & Levels** | Escalation, encounters/AI, handcrafted opener, optional procgen | Play progression; pick content priorities (multi-select + `other`) | Complete short session arc with meaningful decisions |
 | **5. Art Direction & Audio** | Lighting/sky on boxes first, then silhouettes/assets/VFX + adaptive `MusicSeed` soundtrack | Inspect look & mix; pick visual/audio refinements (multi-select + `other`) | Mood, silhouettes, and adaptive music work together |
 | **6. UX, Onboarding & Mobile** | Learn-by-doing prompts, cohesive HUD, touch/safe-area layout | Test desktop + phone view; pick UX fixes (multi-select + `other`) | Playable cleanly on desktop & mobile with mute/pause |
-| **7. Polish & Perf** | Ultra 60 fps default + fallbacks, visual scorecard, Jev visual-QA, playtest rounds | Review captures & perf metrics; pick top defect fixes (multi-select + `other`) | Zero errors, fallback path works, clean playtest round |
+| **7. Polish & Perf** | Ultra 60 fps default + adaptive quality, visual scorecard, Jev visual-QA, playtest rounds | Review captures & perf metrics; pick top defect fixes (multi-select + `other`) | Zero errors, adaptive-quality QA matrix recorded, fallback path works, clean playtest round |
 | **8. Intro Video, Security & Release** | `zoto` GPU intro video w/ adaptive audio, security scans, Tauri/Capacitor/`butler --dry-run`, **no Docker Hub publish** | Watch intro & review dry-run summary; approve ship steps | Intro embedded in `README.md`, scans clean, dry-run approved |
 
 The game stays **playable after every step** (legacy stage mapping: stages 1–4 cover elicitation through feel; stages 5–8 cover lighting/art/audio, UX/perf, playtest, and intro video/release — see `skills/game-director/SKILL.md`).
@@ -92,7 +94,7 @@ The full catalog, with licences for code and model weights, hardware needs and s
 | `game-director` | `Claude-Code-Game-Studios`, `threejs-game-skills`, `awesome-gamedev-agent-skills`, `godogen` | **Entrypoint.** Elicits the user's own idea (never canned concepts), ships a quick-win playable slice first, then guides the refinement ladder with playtest checkpoints, hardware/library checks, studio rules, stack routing, safe credential probe, and QA evidence verification |
 | `greybox-and-feel` | `Claude-Code-Game-Studios`, `awesome-gamedev-agent-skills`; ideas from `seeconever/game-studio` | Grey-box rules, balance bots over many seeds, the fun check, starting numbers for jumps, hits and camera |
 | `engine-2d-phaser` | `phaser` (4.3+), `tiled` (1.12+), `Pixelorama` (1.2+) | Phaser 4 rules & v3→v4 migration traps, headless Tiled JSON map export, headless Pixelorama spritesheet export |
-| `engine-3d-threejs` | `three.js` (0.188+), `ez-tree` (1.1+), `threejs-game-skills` | Hardened Vite 8.4+ / TS 7 / Three.js starter scaffold, grey-box starter, procedural trees & LODs, PBR lighting, 10-category visual scorecard |
+| `engine-3d-threejs` | `three.js` (0.188+), `ez-tree` (1.1+), `threejs-game-skills` | Hardened Vite 8.4+ / TS 7 / Three.js starter scaffold with adaptive quality by default, grey-box starter, procedural trees & LODs, PBR lighting, 10-category visual scorecard |
 | `worlds-and-atmosphere` | `three-geospatial`, `postprocessing` (6.39+), `Ultra-Water`, `WeedsJS`, `ProceduralTerrains` (2.1+) | Lighting on boxes, realistic sky and haze, bloom, reflections, sea, grass, terrain, and which of these work together |
 | `procedural-levels` | `WaveFunctionCollapse` | Bundled tile solver that rejects levels with cut-off areas, plus layouts learned from a picture |
 | `gesture-controls` | `mediapipe` (tasks-vision 1.5+) | Webcam steering and pinch, keyboard fallback, self-hosted models, blocked usage reports |
@@ -196,6 +198,7 @@ This runs:
 - `pnpm run test:hooks` — tests all 3 portable hooks (`SessionStart`, `PreToolUse`, `PostToolUse`) against Agent Plugins v1.1.0 event inputs and outputs.
 - `pnpm run test:scripts` — unit-tests the bundled Python and Node scripts: assets, music, evidence, credentials, hardware, library checks, level solver, bots, scaffold and playtest options.
 - `pnpm run test:build-mode` — unit-tests `scripts/classify-build-mode.mjs` (Fast Track / Staged / Full Studio classification, exact threshold boundaries, escalation & de-escalation logging, CLI persistence).
+- `pnpm run test:quality` — unit-tests the starter `@demos/quality` mirror (capability classification, persistence, governor hysteresis, LOD0 viewmodels).
 - `pnpm run test:skill-chains` — fixture-first skill-chain runtime, model router, Jev Box/image headers, and the seeded **1024-node** design graph (entropy fractal + human steering).
 
 ---

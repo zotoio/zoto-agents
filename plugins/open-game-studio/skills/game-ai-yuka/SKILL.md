@@ -4,7 +4,7 @@ description: "Build autonomous game enemies, NPCs, guards, and companions with Y
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.4.0"
+  version: "1.5.0"
   repos: Mugen87/yuka, Donchitos/Claude-Code-Game-Studios
 ---
 
