@@ -4,7 +4,7 @@ description: "Run browser QA, canvas pixel inspection, performance profiling, zo
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.3.0"
+  version: "1.4.0"
   repos: tauri-apps/tauri, ionic-team/capacitor, itchio/butler, genex-games/genex-desktop, majidmanzarpour/threejs-game-skills
 ---
 
@@ -66,10 +66,17 @@ It plays four rounds: a bot, a player who does nothing, random key mashing, and 
 - **Fix the worst problem, then run again.** Do at least three rounds. Add a round played by the user, because scripts cannot judge fun.
 - If the report says frame time was **not measured**, the browser had no real GPU. Measure on real hardware.
 
-**Before shipping web builds:**
+**Before shipping web builds (every build mode — Fast Track, Staged, and Full Studio):**
 - Set relative `base: "./"` in `vite.config.ts` so the game works on itch.io subpaths, Tauri WebViews, and Capacitor assets.
 - Gate debug overlays (`lil-gui`, stats, test hooks) behind dev mode or an explicit query flag.
 - Confirm zero console errors, zero page errors, zero 404 asset requests, non-blank varied pixels, and responsive HUD fit on desktop (`1280x720`) and mobile (`390x844`).
+- **Mechanic onboarding & always-available help checklist (required):**
+  - Every mechanic (environment management, guns/weapons, tools, movement, later unlocks) triggers an **interactive show-how** on first intro/unlock that advances on real input, is skippable, and re-offers on struggle.
+  - Persistent **Help Codex** is reachable on desktop (`H` / `?` / `F1` / button), touch (`>= 44×44px` safe-area button), and gamepad (`Select`), pauses gameplay while open, supports **Replay tutorial**, and dismisses cleanly (`tap outside`, `X`, `Esc`, same key) with zero lingering input interception (`@demos/guidance` in `zotoio/D20-games` `packages/guidance`).
+  - Capture evidence of both an active show-how prompt and the open Help Codex on desktop and mobile.
+- **Hero-quality first-person viewmodel checklist (required whenever hands/held objects exist):**
+  - Sculpted articulated hands (no boxy/capsule mitts), hero PBR materials, separate viewmodel layer with its own near plane & FOV (verify zero clipping when hugging walls), polished idle/move/action animations, and aspect-aware mobile portrait placement.
+- **Build-mode parity:** Fast Track skips stages, not gates — confirm visual QA (Jev gate where present), tests, locked 60 fps / Ultra default w/ fallbacks, mobile/touch support, `zoto` intro video, adaptive soundtrack, and security scans all passed.
 
 ## 2. Standing Studio Rules: `zoto` Intro Videos & Adaptive Soundtracks
 

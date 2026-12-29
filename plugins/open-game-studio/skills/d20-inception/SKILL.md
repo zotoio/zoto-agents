@@ -1,10 +1,10 @@
 ---
 name: d20-inception
-description: D20 entry for template-guided, user-first game inception (no canned starter concepts or fixed genre menus). Ensures Zoto Spec System 0.10.0+ from zotoio/zoto-agents (install/upgrade), elicits the user's own idea (or discovers it from their words via multi-select questions plus free-text other), defines the quick-win core loop (one verb, one goal, one feedback moment), obtains plan approval, and hands off to /z-spec-create and /z-spec-execute along the refinement ladder.
+description: D20 entry for template-guided, user-first game inception (no canned starter concepts or fixed genre menus). Ensures Zoto Spec System 0.10.0+ from zotoio/zoto-agents (install/upgrade), classifies complexity into Fast Track, Staged, or Full Studio build modes (recording build_mode, mode_reason, and mode_switch_history), elicits the user's own idea (or discovers it from their words via multi-select questions plus free-text other), defines the quick-win core loop (one verb, one goal, one feedback moment), obtains plan approval, and hands off to /z-spec-create and /z-spec-execute with identical release gates across all modes.
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.3.0"
+  version: "1.4.0"
 ---
 
 # D20 inception
@@ -16,6 +16,7 @@ Bridge **Open Game Studio** user-first discovery and quick-win framing (legacy s
 - **Never propose or default to a canned example game concept.** Ask the user for their own idea first.
 - **If the user has no idea yet**, help them discover one from their own interests, feelings, references, or constraints using **multiple-choice questions with multi-select allowed**, plus an optional free-text **other**. Build **every option from what the user already said**, never from a fixed genre or starter-idea list.
 - **Quick win first:** capture the smallest playable core loop (**one verb, one goal, one feedback moment**) so the first build delivers an immediate **"try it now"** browser vertical slice.
+- **Build modes & visibility:** run `node scripts/classify-build-mode.mjs --text "<brief>"` (scoring scope, mechanic count & novelty, asset needs, audio needs, multiplayer, campaign length, platform targets) to recommend **`Fast Track`** (`0–4`), **`Staged`** (`5–10`), or **`Full Studio`** (`11–18`). At inception start and every mode-relevant transition, display a brief note naming all three modes, which one was chosen and why, and how to switch (e.g. `"say 'switch to Full Studio'"`). Confirm the mode via multiple-choice with the recommended mode first, the others as options, plus free-text **other**. Capture `build_mode`, `mode_reason`, and `mode_switch_history` in the brief/handoff — log every mid-build escalation or de-escalation with reason. **Every mode passes the same release gates** (Fast Track skips stages, not quality).
 - Existing example games and starter templates may be mentioned **only as clearly labelled reference case studies**, never offered as the starting idea.
 
 ## When to use

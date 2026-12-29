@@ -4,7 +4,7 @@ description: Source, generate, slice, and validate 2D sprites, procedural PBR te
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.3.0"
+  version: "1.4.0"
   repos: htdt/godogen, majidmanzarpour/threejs-game-skills, ahujasid/mcp-for-blender, img2threejs/img2threejs, microsoft/TRELLIS, microsoft/TRELLIS.2, RodZill4/material-maker
 ---
 
@@ -49,6 +49,15 @@ Pick the asset source from the user's constraints (**"free / local only"**, a **
 - **ComfyUI LoRAs (consistent art direction, sheets, & 3D-ready turntables):** Read `references/lora-pipeline.md` and `references/lora-presets.json`. Supports single and stacked `LoraLoader` / `LoraLoaderModelOnly` nodes (`flux_lora_concept.api.json`, `sdxl_lora_concept.api.json`, `turntable_lora_sheet.api.json`), base-checkpoint compatibility checks (`flux2_klein`/`flux1`/`z_image_turbo`/`sdxl`), trigger-word merging, and curated style presets (`wool_felt_diorama`, `low_poly_handpainted`, `cel_shaded_ink`, `pixel_art_crisp`, `studio_turntable_3d`, `bespoke_art_bible`). Build, inspect, validate, or generate bespoke 10–20 frame art-bible training configs (`ostris/ai-toolkit` MIT or `kohya-ss/sd-scripts` Apache-2.0) via `scripts/lora_workflow.py`. **Mandatory rules:** `.safetensors` only (legacy `.ckpt`/`.pt`/`.bin` pickle formats are rejected everywhere) and mandatory provenance (`hf_repo` + 40-char `revision` SHA or `local_trained` + `sha256`, `base_model_version`, `license`) recorded in manifests and `batch-result.json`.
 - **Procedural PBR textures & 3D painting (`RodZill4/material-maker`, MIT):** Author seamless `.ptex` procedural PBR materials (albedo/normal/roughness/metallic/AO) and batch-export headlessly via `material_maker --export`. Open trusted `.ptex` graphs only; see `references/trellis-and-material-maker.md`.
 - **ACE-Step 1.5 music** integrates via the batch `music` stage (loopback client in `audio-and-music`).
+
+### Hero-Quality First-Person Viewmodels (Mandatory Gate)
+
+> **All hands or objects held by users must be super high quality.**
+
+Whenever a game shows first-person hands, arms, tools, weapons, or held objects, prioritize hero asset fidelity — never ship placeholder boxes, capsules, or low-craft flat-shaded mitts:
+- **Sculpted hands:** articulated palms, wrists, knuckles, and individual fingers built via high-craft Blender/TRELLIS.2 hero pipeline (staying clean under LOD/triangle budgets with crisp silhouette bevels).
+- **Hero PBR maps:** full albedo (`SRGBColorSpace`), normal, roughness, metallic, and AO maps (`NoColorSpace`) authored in Material Maker / Blender / TRELLIS.2 with close-up texel density sized for first-person inspection.
+- **Asset QA gate:** pass the turntable contact-sheet check through `visual_qa_jev.py --mode asset` (`d20-visual-qa`) specifically inspecting fingers, grips, seams, surface response, and held-object contact points before wiring into the viewmodel layer (`engine-3d-threejs`, `characters-and-animation`).
 
 ## 2. Sprite Kits & Animation Loops (Bundled Scripts)
 
