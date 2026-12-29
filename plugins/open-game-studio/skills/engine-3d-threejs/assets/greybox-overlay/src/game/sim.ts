@@ -1,4 +1,8 @@
 /**
+ * REFERENCE CASE STUDY / TECHNICAL FIXTURE ONLY — not a starter game idea.
+ * Replace these placeholder rules immediately with the user's own quick-win core loop
+ * (one verb, one goal, one feedback moment) while keeping the decoupled structure.
+ *
  * Rules only. This file must never import three, touch the DOM, or read a clock: the same seed and
  * the same inputs always give the same run, so bots can play it in Node and bugs can be replayed.
  */

@@ -2,13 +2,16 @@ apiVersion: spec-inception-template/v1
 id: d20-game-inception
 displayName: D20 Game Inception
 description: >-
-  Captures the Open Game Studio discovery slice before engineering specs: game-director
-  stages 1–4 (Pitch, Grey box, Fun check, Game feel) plus rigor tier and novelty constraints.
-  Template-guided spec creation and execution align with game-director stages 5–8 after plan approval.
+  Captures the Open Game Studio user-first discovery slice before engineering specs: never proposes
+  canned example games or fixed genre menus; elicits the user's own idea (or discovers it via
+  multi-select questions plus free-text 'other' derived from what the user already said), defines
+  the quick-win core loop (one verb, one goal, one feedback moment), and maps execution onto the
+  guided refinement ladder (Ultra 60 fps fallbacks, adaptive audio, intro video, security scanning,
+  and no Docker Hub publish sequenced along the ladder).
 minSpecSystemVersion: "0.10.0"
 stageSource:
-  label: Open Game Studio — The Eight Stages
-  docRef: skills/game-director/SKILL.md#4-the-eight-stages
+  label: Open Game Studio — Quick Win First → Guided Refinement Ladder
+  docRef: skills/game-director/SKILL.md#4-quick-win-first--guided-refinement-ladder-legacy-8-stages-mapped
   stageIds: [1, 2, 3, 4]
 persistence:
   sessionArtifact: .zoto/spec-system/inception/d20-game-inception.session.yml
@@ -148,7 +151,9 @@ stages:
     questions:
       - id: pitch_core
         prompt: >-
-          Finish the pitch sentence — "You [verb] a [thing] through [place], and [what goes wrong]."
+          In your own words, what game do you want to make (or if you have no idea yet, share an
+          interest, feeling, reference, or constraint so we can discover one together with
+          multi-select questions generated from what you say — never a canned concept or fixed genre list)?
         mapsTo: pitch_sentence
         askWhen: missing
         priority: 1
@@ -177,7 +182,7 @@ stages:
               capturedAnswerPatterns:
                 - ".{8,}"
           - id: pitch_audience
-            prompt: Who is this for (jam demo, portfolio piece, commercial hobby project)?
+            prompt: Who is this for (in your own words — plus any delivery or scope constraint)?
             mapsTo: player_fantasy
             priority: 12
             when:
@@ -242,7 +247,9 @@ stages:
               capturedAnswerPatterns:
                 - ".{8,}"
       - id: greybox_scope_q
-        prompt: What is playable in the first grey-box milestone (one sentence)?
+        prompt: >-
+          What is the smallest playable quick-win core loop for the first browser slice
+          (one verb, one goal, one feedback moment) so you can try it now fast?
         mapsTo: greybox_scope
         askWhen: missing
         priority: 4
@@ -331,14 +338,22 @@ execution:
   createGuidance:
     skillRef: zoto-create-spec
     generatorPreamble: >-
-      Use the captured D20 inception brief as authoritative for game-director stages 1–4 (Pitch,
-      Grey box, Fun check, Game feel). Engineering subtasks must map to stages 2–8 per
-      skills/game-director/SKILL.md §4 and cite artifacts/d20-inception-brief.md in the spec overview.
-      Do not schedule paid/slow ai-asset-pipeline work before fun check (stage 3) passes.
+      Use the captured D20 inception brief as authoritative for the user's own idea (never substitute
+      a canned example game concept) and the quick-win core loop (one verb, one goal, one feedback
+      moment). Engineering subtasks must keep the game playable after every step, map to stages 2–8
+      per skills/game-director/SKILL.md §4 (the guided refinement ladder), include a playtest
+      checkpoint with multi-select refinement questions (+ free-text 'other') and done definition per
+      rung, and cite artifacts/d20-inception-brief.md in the spec overview. Sequence Ultra 60 fps
+      fallbacks, adaptive soundtrack, intro video, security scanning, and no-Docker-Hub-publish rules
+      along the ladder — do not front-load paid/slow ai-asset-pipeline work before fun check (stage 3).
     subtaskAlignmentHint: >-
-      Stage 2–4 → greybox-and-feel; stage 5 → worlds-and-atmosphere (lighting on boxes); stage 6 →
-      worlds-and-atmosphere + characters-and-animation + game-ai-yuka + procedural-levels; stage 7 →
-      vfx-and-particles + audio-and-music; stage 8 → package-and-ship + intro video pipeline.
+      Stage 2 (Rung 1 quick-win vertical slice) → greybox-and-feel (one verb, one goal, one feedback
+      moment); Stage 4 (Rung 2 core loop feel) & Stage 3 (Rung 3 objectives/clarity + fun check) →
+      greybox-and-feel; Stage 5 (Rung 5a lighting on boxes) → worlds-and-atmosphere; Stage 6 (Rung 4
+      content/levels + Rung 5b world/assets) → procedural-levels + game-ai-yuka +
+      characters-and-animation; Stage 7 (Rung 5c VFX + adaptive audio, Rung 6 UX/onboarding/mobile) →
+      vfx-and-particles + audio-and-music; Stage 8 (Rung 7 polish/perf + Rung 8 intro video, security
+      scans, release — no Docker Hub publish) → package-and-ship.
   executeGuidance:
     skillRef: zoto-execute-spec
     assetPipelineAfterStageNumber: 3

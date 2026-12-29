@@ -122,31 +122,39 @@ This repository is a vendor-neutral **Agent Plugin (v1.1.0)** combining security
 
 ## Standing Studio Rules
 
-These studio-wide quality and architecture rules apply to **every** game built with this plugin:
+These studio-wide quality and architecture rules apply to **every** game built with this plugin. **Sequence them along the refinement ladder — do not front-load late-stage polish, audio stems, GPU capture, or packaging ahead of the user's first playable quick win:**
 
-1. **Always steer to novel variants or complete breaks from existing games and pop culture.**
+1. **Never propose or default to a canned example game concept — elicit the user's own idea first.**
+   Start by asking what the user wants to make in their own words. If they have no idea yet, help them discover one from their own interests, feelings, references, or constraints using **multiple-choice questions with multi-select allowed** (plus optional free-text `other`) — and generate **every option from what the user already said**, never from a fixed genre or starter-idea list. Existing example games and starter templates may be cited **only as clearly labelled reference case studies**, never offered as the starting idea.
+2. **Quick win first, then a guided refinement ladder to a full game.**
+   From the user's idea, define the smallest playable core loop (**one verb, one goal, one feedback moment**) and ship a playable browser vertical slice fast with a clear **"try it now"** moment. Then advance step-by-step through the explicit refinement ladder (`Core Loop Feel` → `Objectives & Clarity` → `Content & Levels` → `Art Direction & Audio` → `UX, Onboarding & Mobile` → `Polish & Perf` → `Intro Video, Security & Release`), keeping the game **playable after every step**, with a playtest checkpoint, multi-select refinement questions (+ free-text `other`), and a clear done definition at each rung.
+3. **Always steer to novel variants or complete breaks from existing games and pop culture.**
    Genre labels and tropes are scaffolding, not a license to clone. Prefer a novel variant (keep one verb; invert at least two staples), a complete break (refuse the cluster's expected win condition), or a hostile homage (looks familiar for ~10s, then reveals a different contract). Do not recreate named franchises, mascots, or "X but with Y skin." Extract mechanical feeling from references, invent new fiction + verb sets. See `skills/game-director/references/novelty-and-tropes.md` and the novelty gate in `skills/skill-chain-orchestrator/SKILL.md`. User **Avoid** lists and explicit homage requests override — otherwise novelty wins.
-2. **All games must have creative and engaging intro videos, rendered on `zoto`.**
-   Capture every game's intro video on real GPU hardware (`zoto` RTX 4090) with real mixed audio (never a silent software-rendered clip), embed it in the game's `README.md` with a clickable poster fallback image for GitHub, and optionally wire it as a skippable in-game title/attract sequence (see `skills/package-and-ship/SKILL.md`).
-3. **All intros and games must have an adaptive soundtrack.**
-   Every game **and** its `zoto`-rendered intro video must feature an adaptive soundtrack that dynamically responds to gameplay state, intensity, speed, transitions, and beats — never silent and never a flat static loop (see the 4-pillar audio stack in `skills/audio-and-music/SKILL.md`: Tone.js + ACE-Step + jsfxr + Kokoro).
-4. **Engine sounds, shooting, and other action sounds must become part of the music during play, and the music must adapt to player actions while still owning its overall track-specific music seed.**
+4. **Ultra 60 fps default with graceful fallbacks (Polish & Perf rung).**
+   Target **Ultra 60 fps** on capable GPUs by default (`d20-capture-webgl` / `d20-visual-qa`), with automatic graceful fallbacks (WebGL2 when WebGPU is unavailable, capped DPR on mobile, reduced particles/effects, and `?grey` toggle) so the game stays playable across hardware.
+5. **All finished games must have creative and engaging intro videos, rendered on `zoto` (Intro Video & Release rung).**
+   Capture every finished game's intro video on real GPU hardware (`zoto` RTX 4090) with real mixed audio (never a silent software-rendered clip), embed it in the game's `README.md` with a clickable poster fallback image for GitHub, and optionally wire it as a skippable in-game title/attract sequence (see `skills/package-and-ship/SKILL.md`).
+6. **All intros and finished games must have an adaptive soundtrack (Art Direction & Audio / Release rungs).**
+   Start with zero-asset `jsfxr` feedback during Core Loop Feel, then build the full adaptive soundtrack so every game **and** its `zoto`-rendered intro video dynamically respond to gameplay state, intensity, speed, transitions, and beats — never silent and never a flat static loop (see the 4-pillar audio stack in `skills/audio-and-music/SKILL.md`: Tone.js + ACE-Step + jsfxr + Kokoro).
+7. **Engine sounds, shooting, and other action sounds must become part of the music during play, and the music must adapt to player actions while still owning its overall track-specific music seed (Art Direction & Audio rung).**
    Each track/level/biome owns a deterministic `MusicSeed` (BPM, root key, scale/mode, chord progression, motif, timbre). Build continuous engines as multi-layered bassy synths (sub-bass root/fifth foundation + resonant detuned Reese/analog mid-bass opening with RPM/throttle/load + fifth/octave shimmer & boost/slipstream texture), tune and micro-quantize weapon/action SFX to the active chord and groove pocket, capture player action sequences (accelerate/brake/shoot) into a rolling 1–2 bar `ActionPhraseLooper` ostinato whose groove score charges the boost meter and cranks a tension build into an Ultra-Bass Drop on boost/overdrive activation, and feed player action telemetry back into fills, ducking, and filter sweeps without losing the track's seed identity (`skills/audio-and-music/references/sfx-and-voice-pipeline.md`).
-5. **Promote reusable game subsystems into shared monorepo packages (`packages/*`).**
+8. **Promote reusable game subsystems into shared monorepo packages (`packages/*`).**
    When generating multiple games or demos in a workspace, extract shared subsystems — adaptive audio & musical SFX (`@demos/audio`), NaN-safe HDR rendering/post-processing and procedural PBR/terrain/water shaders (`@demos/render`), and `zoto` GPU filming pipelines (`@demos/film`) — into shared `packages/*` libraries rather than duplicating them inside individual `games/*` folders.
+9. **Security scanning and no Docker Hub publish (Intro Video & Release rung).**
+   Run secret scans, agent-surface scans, and dependency checks before shipping, keep all servers loopback-only with strict CSP, and **never publish or push images to Docker Hub** (nor run live `butler push`, package publishes, or public releases without explicit user approval after dry-run).
 
 ## Entrypoint
 
-For any request to design, build, upgrade, polish, or ship a game, start with **`skills/game-director/SKILL.md`**. It runs a short genre-aware brief when needed and loads specialist skills phase-by-phase instead of pulling every reference into context at once.
+For any request to design, build, upgrade, polish, or ship a game, start with **`skills/game-director/SKILL.md`**. It elicits the user's own idea (never offering canned starter concepts), ships a quick-win playable browser slice first, then guides refinement step-by-step while loading specialist skills phase-by-phase instead of pulling every reference into context at once.
 
-When the user wants a **spec-backed plan** before building (structured brief, engineering spec, adversarial review), start with **`/D20-inception`** (`skills/d20-inception/SKILL.md`), which captures game-director stages **1–4** via the Zoto Spec System inception template, then hands off to **`/z-spec-create`** in the game workspace.
+When the user wants a **spec-backed plan** before building (structured brief, engineering spec, adversarial review), start with **`/D20-inception`** (`skills/d20-inception/SKILL.md`), which captures the user-elicited pitch and quick-win discovery slice via the Zoto Spec System inception template, then hands off to **`/z-spec-create`** in the game workspace.
 
-**Fun before polish.** New games start as flat grey boxes and move through eight stages. Stop and show the user after the grey box, after game feel, and after lighting. Before adding libraries, run `probe_hardware.mjs` and `check_stack.mjs` from `skills/game-director/scripts/`, and pick two to four.
+**Quick win first, then refine.** Ship the user's smallest playable core loop in plain grey shapes first with a clear **"try it now"** moment, then walk the guided refinement ladder — pausing at each playtest checkpoint with multi-select questions (+ free-text `other`). Before adding libraries, run `probe_hardware.mjs` and `check_stack.mjs` from `skills/game-director/scripts/`, and pick two to four.
 
 | Domain | Skill | Stack covered |
 | --- | --- | --- |
-| Spec-backed planning | `skills/d20-inception/SKILL.md` | `/D20-inception`, Zoto Spec System template, game-director stages 1–4, `/z-spec-create` handoff |
-| Direction & lifecycle | `skills/game-director/SKILL.md` | Briefs, genre defaults, stage gates, QA evidence, awesome-gamedev-agent-skills patterns |
+| Spec-backed planning | `skills/d20-inception/SKILL.md` | `/D20-inception`, Zoto Spec System template, user-first elicitation, quick-win slice, `/z-spec-create` handoff |
+| Direction & lifecycle | `skills/game-director/SKILL.md` | User-first elicitation, quick-win core loop, guided refinement ladder, genre reference (internal only), QA evidence, awesome-gamedev-agent-skills patterns |
 | Grey box, fairness & game feel | `skills/greybox-and-feel/SKILL.md` | Bundled starter, balance bots, feel numbers |
 | 2D games & pixel maps | `skills/engine-2d-phaser/SKILL.md` | Phaser 4, Tiled, Pixelorama |
 | 3D browser worlds & lookdev | `skills/engine-3d-threejs/SKILL.md` | Three.js, EZ-Tree, PBR/shaders, visual scorecard |
