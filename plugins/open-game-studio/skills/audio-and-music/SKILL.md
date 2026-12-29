@@ -4,7 +4,7 @@ description: Complete 4-pillar local-first game audio stack unifying Tone.js (v1
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.2.0"
+  version: "1.3.0"
   repos: Tonejs/Tone.js, ACE-Step/ACE-Step-1.5, ACE-Music/ACE-Step, chr15m/jsfxr, hexgrad/kokoro, htdt/godogen
 ---
 
@@ -23,7 +23,7 @@ Open Game Studio unifies **four complementary, local-first, commercially safe au
 | **3. Instant Arcade / Retro SFX** | **jsfxr** (`chr15m/jsfxr@1.4.1`) | Unlicense (Public Domain) | Zero-asset coins, lasers, jumps, hits, explosions, UI blips — live or baked to `.wav` | 0 runtime deps, 0 CVEs, browser/Node/CLI |
 | **4. Local Voice Acting & Lip-Sync** | **Kokoro-82M** (`hexgrad/kokoro@0.9.4`, `kokoro-js@1.2.1`) | Apache-2.0 (code & weights) | NPC barks, narrator/intro voiceover, 54 voices across 8 languages, viseme lip-sync handoff | Local Python 24 kHz WAV (preferred) or WebGPU/WASM |
 
-**Rule of thumb:** Start Stage 4 (game feel) with **`jsfxr` + `Tone.js`** (zero asset wait, five sounds cover 80% of game feel: action, hit, hurt, reward, end). Add **`ACE-Step 1.5`** music loops and **`Kokoro-82M`** voice lines in Stage 7 once the core loop is proven fun, then mix all four into the **`zoto`-rendered intro video** in Stage 8.
+**Sequencing along the refinement ladder:** Start **Rung 2 (Core Loop Feel)** with **`jsfxr` + `Tone.js`** (zero asset wait, five sounds cover 80% of game feel: action, hit, hurt, reward, end). Add **`ACE-Step 1.5`** adaptive music loops, full `MusicSeed` coupling, and **`Kokoro-82M`** voice lines at **Rung 5 (Art Direction & Audio)** once the quick-win core loop is proven fun, then mix all four into the **`zoto`-rendered intro video** at **Rung 8 (Intro Video, Security & Release)**. Do not front-load GPU audio generation ahead of the quick win.
 
 ---
 
@@ -175,8 +175,8 @@ Action sounds should never clash harmonically or rhythmically with the soundtrac
 6. **Bidirectional Music Adaptation (`ActionAdaptiveConductor`):** Live player action telemetry (`engineLoad`, `fireCadence`, `weaponHeat`, `driftChain`, `combo`, `impactEnergy`) plus the looper's active step mask feed back into the soundtrack to trigger scale-locked call-and-response fills, stem ducking/re-voicing, rhythmic sidechain accents, and filter/resonance sweeps — always bounded by the track's own `MusicSeed`.
 
 ```ts
-// High-level wiring (see references/sfx-and-voice-pipeline.md for full classes)
-const seed = createTrackMusicSeed("neon-canyon-01"); // deterministic BPM, key, mode, chords, motif, timbre
+// High-level API wiring (placeholder IDs — substitute the user's own track/level ID; see references/sfx-and-voice-pipeline.md for full classes)
+const seed = createTrackMusicSeed("track-01"); // deterministic BPM, key, mode, chords, motif, timbre
 const harmony = new TrackHarmonyClock(seed);
 const engine = new HarmonicEngine(audio.sfxBus, harmony);     // 3-layer bassy synth (sub + Reese mid-bass + shimmer/air)
 const actions = new MusicalActionSfx(audio.sfxBus, harmony);  // scale-tuned, <=32ms micro-quantized weapons/drifts/pickups
@@ -216,18 +216,19 @@ Use the hardened env-var client bundled with this skill (loopback `http://127.0.
 ```bash
 python3 <this-skill-dir>/scripts/acestep_client.py health
 
+# CLI syntax example only — replace caption, BPM, and key with the user's own game mood
 python3 <this-skill-dir>/scripts/acestep_client.py generate \
-  --caption "16-bit synthwave dungeon exploration, driving bassline, crisp arpeggios, instrumental only" \
+  --caption "<mood, instrumentation, energy from the user's brief>, instrumental only" \
   --bpm 120 --key-scale "D minor" --duration 32 \
-  -o assets/audio/dungeon_raw.mp3
+  -o assets/audio/track_raw.mp3
 ```
 
 Cut a bar-aligned seamless loop with equal-power crossfading (`ffmpeg`/`ffprobe` + `numpy`):
 
 ```bash
-python3 <this-skill-dir>/scripts/loop_audio.py assets/audio/dungeon_raw.mp3 \
+python3 <this-skill-dir>/scripts/loop_audio.py assets/audio/track_raw.mp3 \
   --bpm 120 --bars 8 --start-bars 2 --xfade 0.5 \
-  -o public/assets/audio/dungeon_loop.ogg
+  -o public/assets/audio/track_loop.ogg
 ```
 
 Write `.ogg` (Ogg Vorbis) for Godot/Bevy/Unity and `.ogg` + `.mp3`/`.m4a` fallback for Safari/iOS browsers.

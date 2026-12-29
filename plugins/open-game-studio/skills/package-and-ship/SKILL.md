@@ -4,13 +4,15 @@ description: "Run browser QA, canvas pixel inspection, performance profiling, zo
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.2.0"
+  version: "1.3.0"
   repos: tauri-apps/tauri, ionic-team/capacitor, itchio/butler, genex-games/genex-desktop, majidmanzarpour/threejs-game-skills
 ---
 
 # QA, Packaging & Shipping: Canvas Inspector + Tauri 2 + Capacitor 9 + `butler`
 
 Verify the game as a real player sees it, then package safely for Web, PC/Mac/Linux (**Tauri 2**), iOS/Android (**Capacitor 9**), and **itch.io** (`butler`).
+
+**Sequencing along the refinement ladder:** Skip heavy capture, intro video, and packaging work during the quick-win vertical slice (Rung 1). Bring in responsive mobile/HUD QA at **Rung 6 (UX, Onboarding & Mobile)**, **Ultra 60 fps default with graceful fallbacks** + Jev visual-QA + playtest rounds at **Rung 7 (Polish & Perf)**, and the `zoto` intro video + security scans + packaging/dry-run (never Docker Hub publish) at **Rung 8 (Intro Video, Security & Release)**.
 
 ## 1. Browser QA & Canvas Inspection
 
@@ -50,7 +52,9 @@ python3 ../ai-asset-pipeline/scripts/visual_qa_jev.py \
 
 **Automatic visual checkpoint rule:** Run the cheap Jev visual-QA gate (`d20-visual-qa --mode gameplay` or MCP `d20_visual_qa`) at every live visual checkpoint (lighting lock, hero swap, playtest polish, and intro video) **before** spending frontier tokens or waiting on manual review. Feed any returned `findings` and `fix_instructions` (contact shadows, lighting contrast, foliage density, tilt-shift on wide shots/sweeps, zero UI/title edge clipping, 60 fps errors) straight back into the build loop until `pass: true`. See `ai-asset-pipeline/references/visual-qa-and-workflows.md`.
 
-### Playtest Rounds (Stage 8)
+### Playtest Rounds & Ultra 60 fps Fallbacks (Rung 7 / Legacy Stage 8b)
+
+Default to **Ultra 60 fps** on capable GPUs, with automatic graceful fallbacks (WebGL2 fallback when WebGPU is absent, capped mobile DPR, reduced particle/post-processing budget, and `?grey` toggle) so weaker devices stay playable.
 
 ```bash
 node <this-skill-dir>/scripts/playtest_rounds.mjs --url http://127.0.0.1:5188 --out artifacts/playtest
@@ -139,17 +143,19 @@ pnpm exec cap sync
 
 Read `references/tauri-capacitor-butler.md` for full configs and multi-platform channel layouts.
 
-**Mandatory `butler` release workflow (human approval required before live upload):**
-1. Authenticate via `BUTLER_API_KEY` environment variable (never commit `butler_creds`, never enable `BUTLER_DEBUG_PORT` on non-localhost).
-2. Validate the build folder first:
+**Mandatory `butler` & release security workflow (Rung 8 — human approval required before any live publish):**
+1. **No Docker Hub publish:** Never build-and-push or publish container images to Docker Hub. Keep local GPU/dev workflows local and loopback-only.
+2. **Security scans first:** Run `pnpm run scan-secrets`, `pnpm run scan:agent-surface`, dependency audits, and confirm strict CSP (never `"csp": null`) and zero `.ckpt`/`.pt`/`.bin` LoRAs.
+3. Authenticate via `BUTLER_API_KEY` environment variable (never commit `butler_creds`, never enable `BUTLER_DEBUG_PORT` on non-localhost).
+4. Validate the build folder first:
    ```bash
    butler validate dist/
    ```
-3. Preview the upload without mutating itch.io:
+5. Preview the upload without mutating itch.io:
    ```bash
    butler push --dry-run --if-changed --userversion 1.0.0 dist/ youruser/your-game:html5
    # Or inspect exact diff against the live channel:
    butler push-preview dist/ youruser/your-game:html5
    ```
-4. Present the dry-run summary (target channel, version, file count/size) to the user and wait for explicit approval before executing a live `butler push`.
-5. Never run `butler upgrade --force` unattended in CI; pin official `butler` release checksums instead.
+6. Present the dry-run summary (target channel, version, file count/size) to the user and wait for explicit approval before executing a live `butler push`.
+7. Never run `butler upgrade --force` unattended in CI; pin official `butler` release checksums instead.

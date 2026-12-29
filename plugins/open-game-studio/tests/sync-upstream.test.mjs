@@ -104,6 +104,8 @@ function writeFixtureCheckout(root, { envLeak = false } = {}) {
   mkdirSync(join(root, "assets"), { recursive: true });
   writeFileSync(join(root, "plugin.json"), '{"name":"open-game-studio"}\n');
   writeFileSync(join(root, "hooks.json"), "{}\n");
+  mkdirSync(join(root, "commands"), { recursive: true });
+  writeFileSync(join(root, "commands/D20-inception.md"), "---\nname: D20-inception\ndescription: fixture\n---\n");
   writeFileSync(
     join(root, "mcp.json"),
     '{"$schema":"https://agent-plugins.org/schemas/1.1.0/mcp.schema.json","mcpServers":{}}\n',

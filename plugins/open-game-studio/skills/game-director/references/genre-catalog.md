@@ -1,10 +1,11 @@
-# Genre Catalog & Mashup Defaults
+# Genre Patterns — Internal Reference Case Studies Only
 
-Use this reference during the one-round brief to ask sharper questions and supply proven first-minute defaults without showing raw internal labels as a menu. Always let the user's explicit words and **Avoid** removals override defaults.
+> **DO NOT present this table to the user as a starting-idea menu, genre picker, or default list.**
+> Elicit the **user's own idea first**. Consult this reference **only after** the user has described what they want to make, to recognize mechanical vocabulary and sanity-check camera/verb/feel details. These rows are **reference case studies**, never starter game concepts. Always let the user's explicit words and **Avoid** removals override everything here.
 
-**Novelty first:** these rows are scaffolding (camera, verb, feel staples) — not a recipe to ship another stock clone. After matching a genre, read `novelty-and-tropes.md` and commit to a **novel variant**, **complete break**, or **hostile homage**. Saturated clusters (survivors XP-gem clocks, soulslike parry stacks, cozy craft loops, franchise reskins) require an explicit break in the brief before grey-box spend.
+**Novelty first:** these rows are mechanical scaffolding (camera, verb, feel staples) — not a recipe to ship another stock clone. After matching a pattern in the user's own idea, read `novelty-and-tropes.md` and commit to a **novel variant**, **complete break**, or **hostile homage**. Saturated clusters require an explicit break in the brief before moving past the quick-win vertical slice.
 
-## Core Genre Patterns
+## Reference Case Study Patterns (Internal Vocabulary Only)
 
 | Genre | Typical Camera | Core Verb & First-Minute Loop | Signature Feel & Staples | First-Slice Enemy / Hazard Floor |
 | --- | --- | --- | --- | --- |

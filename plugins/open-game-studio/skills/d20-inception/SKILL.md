@@ -1,22 +1,29 @@
 ---
 name: d20-inception
-description: D20 entry for template-guided game inception. Ensures Zoto Spec System 0.10.0+ from zotoio/zoto-agents (install/upgrade), runs d20-game-inception with adaptive branches, plan approval, and template-guided spec create/execute. Use for spec-backed game planning.
+description: D20 entry for template-guided, user-first game inception (no canned starter concepts or fixed genre menus). Ensures Zoto Spec System 0.10.0+ from zotoio/zoto-agents (install/upgrade), elicits the user's own idea (or discovers it from their words via multi-select questions plus free-text other), defines the quick-win core loop (one verb, one goal, one feedback moment), obtains plan approval, and hands off to /z-spec-create and /z-spec-execute along the refinement ladder.
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # D20 inception
 
-Bridge **Open Game Studio** discovery (eight-stage workflow, stages **1–4** here) with **Zoto Spec System** (template-guided interview → brief → approved plan → `/z-spec-create` → `/z-spec-execute`).
+Bridge **Open Game Studio** user-first discovery and quick-win framing (legacy stages **1–4** / refinement rungs **0–3**) with **Zoto Spec System** (template-guided interview → brief → approved plan → `/z-spec-create` → `/z-spec-execute`).
+
+## Non-negotiable elicitation rules
+
+- **Never propose or default to a canned example game concept.** Ask the user for their own idea first.
+- **If the user has no idea yet**, help them discover one from their own interests, feelings, references, or constraints using **multiple-choice questions with multi-select allowed**, plus an optional free-text **other**. Build **every option from what the user already said**, never from a fixed genre or starter-idea list.
+- **Quick win first:** capture the smallest playable core loop (**one verb, one goal, one feedback moment**) so the first build delivers an immediate **"try it now"** browser vertical slice.
+- Existing example games and starter templates may be mentioned **only as clearly labelled reference case studies**, never offered as the starting idea.
 
 ## When to use
 
 - User runs **`/D20-inception`** or asks to plan a game with specs before coding.
-- User supplies either a **detailed brief** (fill gaps only) or a **vague idea** (full guided interview).
+- User supplies either a **detailed brief** (fill gaps only), a **rough idea**, or **no idea yet** (user-derived discovery interview).
 
-For immediate grey-box building without specs, keep using **`game-director`**.
+For immediate quick-win building without specs, keep using **`game-director`**.
 
 ## Step 0 — Ensure Spec System (install or upgrade)
 
@@ -68,15 +75,15 @@ Use `<specPluginRoot>` from the ensure-spec-system JSON (`pluginRoot` / installe
 
 4. After the spec is **Ready for Review**, run **`/z-spec-execute`** on that spec path. Template stages and checkpoints come from `{specDir}/.zoto/spec-system/inception.spec-binding.json` — even in a **new chat/session** without re-attaching the handoff file.
 
-## Eight stages referenced
+## Refinement ladder referenced (legacy stages mapped)
 
-| Stage | This command | Later |
+| Stage / Rung | This command | Later |
 | --- | --- | --- |
-| 1. Pitch | Interview | `game-director` |
-| 2. Grey box | Plan scope in brief | `greybox-and-feel` |
-| 3. Fun check | Success criteria captured | `greybox-and-feel` |
-| 4. Game feel | Feel priorities captured | `greybox-and-feel` |
-| 5–8. World, VFX/audio, playtest | Template execution guidance | `worlds-and-atmosphere`, `package-and-ship`, … |
+| 1. Pitch (Rung 0: Elicitation) | User-first interview (no canned concepts; multi-select + free-text `other` derived from user's words) | `game-director` |
+| 2. Grey box (Rung 1: Quick-win vertical slice) | Smallest playable browser loop (`one verb, one goal, one feedback moment`) + **"try it now"** | `greybox-and-feel` |
+| 3. Fun check (Rung 3: Objectives & clarity) | Success criteria & playtest check captured | `greybox-and-feel` |
+| 4. Game feel (Rung 2: Core loop feel) | Feel priorities & starter `jsfxr` feedback captured | `greybox-and-feel` |
+| 5–8. Content, art/audio, UX/mobile, polish/perf, intro video/release | Refinement-ladder execution guidance (Ultra 60 fps fallbacks, adaptive audio, `zoto` intro, security scan, no Docker Hub publish) | `worlds-and-atmosphere`, `audio-and-music`, `package-and-ship`, … |
 
 Source of truth: `skills/game-director/SKILL.md` §4.
 

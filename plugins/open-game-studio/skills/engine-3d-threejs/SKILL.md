@@ -4,7 +4,7 @@ description: Build 3D browser games and interactive worlds with Three.js (0.188+
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.2.0"
+  version: "1.3.0"
   repos: mrdoob/three.js, dgreenheck/ez-tree, majidmanzarpour/threejs-game-skills
 ---
 
@@ -22,7 +22,7 @@ pnpm run dev
 ```
 
 **Two options**
-- `--greybox` starts with a playable grey-box game, with rules, settings and pictures in separate files. Use it for every new game (see the `greybox-and-feel` skill).
+- `--greybox` overlays a **structural technical reference harness** (rules, settings, visuals in separate files, bots, and test hooks). Use it for new browser games, and **immediately replace the placeholder rules in `src/game/sim.ts` with the user's own quick-win core loop** (one verb, one goal, one feedback moment) — never pitch or ship the bundled placeholder as a starter game idea (see `greybox-and-feel`).
 - `--three 0.187` picks an older three.js. Some libraries do not accept 0.188 yet: `postprocessing`, `weedsjs` and `procedural-terrains`. `game-director/scripts/check_stack.mjs` prints the right version for your picks.
 
 The scaffold uses `vite@^8.4.5` (patched against `GHSA-p4f5-76q4-ffq7`), binds `127.0.0.1`, wires a clamped fixed-timestep loop, seeded PRNG, clean GPU disposal, resize handling, and a deterministic `window.__GAME_TEST_HOOKS__` surface for `package-and-ship/scripts/inspect_canvas.mjs`.
