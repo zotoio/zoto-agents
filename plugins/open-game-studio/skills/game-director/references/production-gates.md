@@ -6,29 +6,29 @@ Scale ceremony to the user's request. Never force enterprise documentation onto 
 
 | Tier | When to Use | Required Artifacts | Verification Gate |
 | --- | --- | --- | --- |
-| **Minimal** (default for quick ideas) | "make me a game", spikes, jams, prototypes | `design/game-brief.md` (1 page) + playable build | Production build succeeds + non-blank active-play capture + zero console/page errors |
+| **Minimal** (default for quick wins) | quick ideas, spikes, jams, prototypes | `design/game-brief.md` (1 page) + playable browser vertical slice | Production build succeeds + non-blank active-play capture + zero console/page errors |
 | **Standard** | Multi-level games, upgrades, "polished" builds | Brief + `artifacts/game-progress.md` + asset manifest (`README.md`) | Desktop + mobile captures, real input loop (play → score/damage → fail → retry), Jev visual-QA gate (`d20-visual-qa` / `d20_visual_qa`) pass, visual scorecard check |
-| **Full** | "AAA / showcase / release-ready", multiplayer, store packaging | Brief + architecture notes + asset manifest + `artifacts/final-evidence.md` | Manifested multi-state captures, 1080p60 WebGL capture (`d20-capture-webgl`), Jev visual-QA gate (`--mode asset` + `--mode gameplay`) pass at every visual checkpoint, scripted playtest bot metrics, security & packaging checklist |
+| **Full** | "AAA / showcase / release-ready", multiplayer, store packaging | Brief + architecture notes + asset manifest + `artifacts/final-evidence.md` | Manifested multi-state captures, Ultra 60 fps default w/ fallbacks (`d20-capture-webgl`), Jev visual-QA gate (`--mode asset` + `--mode gameplay`) pass at every visual checkpoint, scripted playtest bot metrics, `zoto` intro video, security scanning & packaging checklist (no Docker Hub publish) |
 
-## Tiers and the Eight Stages
+## Tiers and the Refinement Ladder
 
-`SKILL.md` lists the eight stages. Each tier uses them differently:
+`SKILL.md` lists the **Quick Win First → Guided Refinement Ladder** (Rungs 0–8, mapped to the legacy 8 stages). Each tier uses it differently — **never front-load later rungs ahead of the user's first playable quick win**:
 
-| Tier | Stages | Stops for the user |
+| Tier | Rungs | Playtest Checkpoints & Stops |
 | --- | --- | --- |
-| **Minimal** | 1 to 4, then one playtest round. Add light only if asked | Grey box and feel, which can be shown together |
-| **Standard** | All eight, with three playtest rounds | After grey box, feel and lighting |
-| **Full** | All eight, with playtest rounds until one is clean on every target device | The same three, plus approval of the final look and of the release |
+| **Minimal** | 0 (Elicitation) → 1 (Quick-Win Slice) → 2 (Core Loop Feel) → 3 (Objectives & Clarity) | **"Try it now"** after Rung 1, plus multi-select refinement questions after Rungs 2–3 |
+| **Standard** | Rungs 0–7 (add Content, Art/Audio, UX/Mobile, Polish & Perf) | Checkpoint after each rung with multi-select questions (+ free-text `other`); game stays playable after every step |
+| **Full** | Rungs 0–8 (add Intro Video, Security & Release — **no Docker Hub publish**) | Same per-rung checkpoints, plus final look, intro video, security scan, and release dry-run sign-off |
 
 ## Progress File
 
-`artifacts/game-progress.md` holds the answers from each stop, so a later session does not repeat them:
+`artifacts/game-progress.md` holds the answers from each refinement-ladder checkpoint, so a later session does not repeat them:
 
 ```markdown
-| Stop | Result | User's words | Date |
-| --- | --- | --- | --- |
-| Grey box | confirmed | "jump feels late but I like the coins" | 2026-12-25 |
-| Fun check | not confirmed (no one to play) | - | - |
+| Rung / Checkpoint | Result | Refinement Choices (multi-select / other) | User's words | Date |
+| --- | --- | --- | --- | --- |
+| 1. Quick-win slice ("try it now") | confirmed | crisp restart, earlier first cue | "controls feel immediate" | 2026-12-25 |
+| 3. Objectives & clarity (fun check) | not confirmed (no one to play) | - | - | - |
 ```
 
 ## 7-Stage Lifecycle (For Multi-Session Projects)

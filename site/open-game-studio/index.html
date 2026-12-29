@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><title>Open Game Studio</title><link rel=stylesheet href=../css/style.css></head><body class=container><p><a href=../index.html>Home</a></p><h1>Open Game Studio</h1><p>D20 @ 2c0bcb2ab714d4a7bb28c30556c6f89c5c738664</p><p># Open Game Studio — Vendor-Neutral Agent Plugin</p>
+<!DOCTYPE html><html><head><title>Open Game Studio</title><link rel=stylesheet href=../css/style.css></head><body class=container><p><a href=../index.html>Home</a></p><h1>Open Game Studio</h1><p>D20 @ fd735fb083c68c57e609ea6cb920649ef565a87c</p><p># Open Game Studio — Vendor-Neutral Agent Plugin</p>
 
 <p>A single, security-hardened **[Agent Plugin (v1.1.0)](https://agent-plugins.org/specification)** that unifies 44 reviewed open-source game-making tools, engines, and workflows — **not tied to Claude** and ready for **Cursor, Codex, GitHub Copilot, VS Code, Google Antigravity, Kiro, Claude Code, Grok Build, Gemini CLI, OpenHands**, and any other Agent Plugins or Agent Skills client.</p>
 
@@ -8,33 +8,44 @@
 
 <p>## Standing Studio Rules</p>
 
-<p>Every game produced with Open Game Studio follows four non-negotiable studio rules:</p>
+<p>Every game built with Open Game Studio follows standing studio rules — **sequenced along the refinement ladder so quality bars never block the user's first playable quick win:**</p>
 
-<p>1. **All games must have creative and engaging intro videos, rendered on `zoto`.**</p>
+<p>1. **Never propose or default to a canned example game concept.**</p>
+<p>   Start by eliciting the user's own idea. If they do not have one yet, help them discover one from their own interests, feelings, references, or constraints using **multiple-choice questions with multi-select allowed** (plus optional free-text `other`), generating **every option from what the user already said** — never from a fixed genre or starter-idea list. Existing example games stay clearly labelled as reference case studies only, never offered as the starting idea.</p>
+<p>2. **Quick win first, then a guided refinement ladder.**</p>
+<p>   Define the smallest playable core loop (**one verb, one goal, one feedback moment**) and ship a playable browser vertical slice fast with a clear **"try it now"** moment. Then iterate through the refinement ladder while keeping the game playable after every step.</p>
+<p>3. **Ultra 60 fps default with graceful fallbacks (Polish &amp; Perf rung).**</p>
+<p>   Target Ultra 60 fps on capable GPUs by default, with automatic fallbacks (WebGL2 fallback, DPR capping, reduced particles, `?grey` mode) so players on modest hardware can still play cleanly.</p>
+<p>4. **All finished games must have creative and engaging intro videos, rendered on `zoto` (Intro Video &amp; Release rung).**</p>
 <p>   Rendered on real GPU hardware (`zoto` RTX 4090) with real mixed audio (never a silent software-rendered clip), embedded in the game's `README.md` with a clickable poster fallback image for GitHub, and optionally playable as a skippable in-game title/attract sequence (`skills/package-and-ship/SKILL.md`).</p>
-<p>2. **All intros and games must have an adaptive soundtrack.**</p>
-<p>   Every game **and** its `zoto`-rendered intro video must feature an adaptive soundtrack that dynamically responds to gameplay state, intensity, speed, transitions, and beats — never silent and never a flat static loop — built on our 4-pillar local audio stack (**Tone.js + ACE-Step + jsfxr + Kokoro-82M** in `skills/audio-and-music/SKILL.md`).</p>
-<p>3. **Engine sounds, shooting, and other action sounds must become part of the music during play, and the music must adapt to player actions while still owning its overall track-specific music seed.**</p>
+<p>5. **All intros and finished games must have an adaptive soundtrack (Art Direction &amp; Audio / Release rungs).**</p>
+<p>   Start with zero-asset `jsfxr` SFX in Core Loop Feel, then wire an adaptive soundtrack that dynamically responds to gameplay state, intensity, speed, transitions, and beats — never silent and never a flat static loop — built on our 4-pillar local audio stack (**Tone.js + ACE-Step + jsfxr + Kokoro-82M** in `skills/audio-and-music/SKILL.md`).</p>
+<p>6. **Engine sounds, shooting, and other action sounds must become part of the music during play, and the music must adapt to player actions while still owning its overall track-specific music seed (Art Direction &amp; Audio rung).**</p>
 <p>   Each track/level/biome owns a deterministic `MusicSeed`; engines are multi-layered bassy synths locked to the active chord, action/weapon SFX are scale-tuned and micro-quantized, sequences of player actions (accelerate/brake/shoot) feed a rolling 1–2 bar `ActionPhraseLooper` whose groove score charges the boost bar and cranks a tension build into an Ultra-Bass Drop on boost/overdrive, and player telemetry feeds back into fills, ducking, and filter sweeps (`skills/audio-and-music/references/sfx-and-voice-pipeline.md`).</p>
-<p>4. **Promote reusable subsystems into shared workspace packages (`packages/*`).**</p>
+<p>7. **Promote reusable subsystems into shared workspace packages (`packages/*`).**</p>
 <p>   Across multi-game/demo workspaces, extract shared subsystems (`@demos/audio`, `@demos/render` for NaN-safe HDR/PBR/terrain/water shaders, `@demos/film` for `zoto` GPU capture) into `packages/*` instead of duplicating them inside individual `games/*` folders.</p>
+<p>8. **Security scanning and no Docker Hub publish (Intro Video &amp; Release rung).**</p>
+<p>   Run secret scans, agent-surface scans, and dependency audits; enforce loopback defaults and strict CSP; never publish or push images to Docker Hub or run live releases without explicit user approval after dry-run.</p>
 
 <p>---</p>
 
-<p>## Fun Before Polish: Eight Stages</p>
+<p>## Quick Win First → Guided Refinement Ladder</p>
 
-<p>New games start as flat grey boxes. Art, effects and downloads wait until the game is worth them.</p>
+<p>New games start with **your** idea — never a canned starter concept — and ship a tiny playable browser vertical slice before adding layers. Quality bars are sequenced along the ladder instead of front-loaded:</p>
 
-<p>| Stage | Result | You decide |</p>
-<p>| --- | --- | --- |</p>
-<p>| 1. Pitch | One sentence | |</p>
-<p>| 2. Grey box | A playable game in plain shapes, checked by bots over 40 random levels | **Does it work?** |</p>
-<p>| 3. Fun check | You play three rounds | **Did you want a fourth?** |</p>
-<p>| 4. Game feel | Controls, hits, sound and camera respond well | **Does it feel right?** |</p>
-<p>| 5. Lighting and reflections | Sun, sky and colour, still on boxes | **Is this the mood?** |</p>
-<p>| 6. World and biomes | Real shapes, characters and enemies | |</p>
-<p>| 7. VFX and adaptive audio | Every important event can be seen and heard, backed by an adaptive soundtrack | |</p>
-<p>| 8. Playtest &amp; intro video | At least three playtest rounds (fixing the worst problem each time) plus a creative `zoto`-rendered intro video with an adaptive soundtrack | |</p>
+<p>| Rung | Focus | Playtest Checkpoint &amp; Refinement | Done When |</p>
+<p>| --- | --- | --- | --- |</p>
+<p>| **0. Idea Elicitation** | User's own idea first (no canned concepts; no fixed genre menu) | If blank, discover from your words via multi-select MCQs + free-text `other` | One-sentence pitch in your words + `one verb, one goal, one feedback moment` |</p>
+<p>| **1. Quick-Win Vertical Slice** | Smallest playable browser core loop in flat grey shapes | **Try it now:** live link, controls, one-key restart | Playable end-to-end in the browser with clear feedback |</p>
+<p>| **2. Core Loop Feel** | Responsiveness, hitstop/squash, camera, starter `jsfxr` SFX | Play a quick run; pick feel tweaks (multi-select + `other`) | Core verb feels crisp; shake toggle &amp; reduced motion wired |</p>
+<p>| **3. Objectives &amp; Clarity** | First-30s readability, win/loss/retry, risk/reward, fairness bots | Fun check: did you want another round? Pick clarity fixes (multi-select + `other`) | Player sees goal &amp; danger immediately; user confirms fun check |</p>
+<p>| **4. Content &amp; Levels** | Escalation, encounters/AI, handcrafted opener, optional procgen | Play progression; pick content priorities (multi-select + `other`) | Complete short session arc with meaningful decisions |</p>
+<p>| **5. Art Direction &amp; Audio** | Lighting/sky on boxes first, then silhouettes/assets/VFX + adaptive `MusicSeed` soundtrack | Inspect look &amp; mix; pick visual/audio refinements (multi-select + `other`) | Mood, silhouettes, and adaptive music work together |</p>
+<p>| **6. UX, Onboarding &amp; Mobile** | Learn-by-doing prompts, cohesive HUD, touch/safe-area layout | Test desktop + phone view; pick UX fixes (multi-select + `other`) | Playable cleanly on desktop &amp; mobile with mute/pause |</p>
+<p>| **7. Polish &amp; Perf** | Ultra 60 fps default + fallbacks, visual scorecard, Jev visual-QA, playtest rounds | Review captures &amp; perf metrics; pick top defect fixes (multi-select + `other`) | Zero errors, fallback path works, clean playtest round |</p>
+<p>| **8. Intro Video, Security &amp; Release** | `zoto` GPU intro video w/ adaptive audio, security scans, Tauri/Capacitor/`butler --dry-run`, **no Docker Hub publish** | Watch intro &amp; review dry-run summary; approve ship steps | Intro embedded in `README.md`, scans clean, dry-run approved |</p>
+
+<p>The game stays **playable after every step** (legacy stage mapping: stages 1–4 cover elicitation through feel; stages 5–8 cover lighting/art/audio, UX/perf, playtest, and intro video/release — see `skills/game-director/SKILL.md`).</p>
 
 <p>Local **NVIDIA GPUs and Linux are optional** — you do not need them to use D20. Make games your own way: start with the computer and tools you already have, then choose, adapt, and build your own setup. Some technical pipelines may assume a capable GPU host when you opt into them.</p>
 
@@ -53,8 +64,8 @@
 
 <p>| Skill (`skills/&lt;name>/`) | Upstream Repos Unified | Capabilities |</p>
 <p>| --- | --- | --- |</p>
-<p>| `d20-inception` | Zoto Spec System (`zoto-spec-system` 0.9.0+ from zotoio/zoto-agents) | **`/D20-inception`.** Template-guided interview for game-director stages 1–4, captured brief/plan artifacts, handoff to `/z-spec-create` before `game-director` execution |</p>
-<p>| `game-director` | `Claude-Code-Game-Studios`, `threejs-game-skills`, `awesome-gamedev-agent-skills`, `godogen` | **Entrypoint.** One-round genre-aware brief, eight stages with user checkpoints, hardware and library checks, standing studio rules, studio roles, rigor scaling, stack routing, safe credential probe, QA evidence verification |</p>
+<p>| `d20-inception` | Zoto Spec System (`zoto-spec-system` 0.9.0+ from zotoio/zoto-agents) | **`/D20-inception`.** User-first elicitation and quick-win slice capture (no canned starter concepts), multi-select discovery questions, handoff to `/z-spec-create` and guided refinement execution |</p>
+<p>| `game-director` | `Claude-Code-Game-Studios`, `threejs-game-skills`, `awesome-gamedev-agent-skills`, `godogen` | **Entrypoint.** Elicits the user's own idea (never canned concepts), ships a quick-win playable slice first, then guides the refinement ladder with playtest checkpoints, hardware/library checks, studio rules, stack routing, safe credential probe, and QA evidence verification |</p>
 <p>| `greybox-and-feel` | `Claude-Code-Game-Studios`, `awesome-gamedev-agent-skills`; ideas from `seeconever/game-studio` | Grey-box rules, balance bots over many seeds, the fun check, starting numbers for jumps, hits and camera |</p>
 <p>| `engine-2d-phaser` | `phaser` (4.3+), `tiled` (1.12+), `Pixelorama` (1.2+) | Phaser 4 rules &amp; v3→v4 migration traps, headless Tiled JSON map export, headless Pixelorama spritesheet export |</p>
 <p>| `engine-3d-threejs` | `three.js` (0.188+), `ez-tree` (1.1+), `threejs-game-skills` | Hardened Vite 8.4+ / TS 7 / Three.js starter scaffold, grey-box starter, procedural trees &amp; LODs, PBR lighting, 10-category visual scorecard |</p>
@@ -137,14 +148,14 @@
 
 <p>## Usage</p>
 
-<p>Open any compatible agent in a new or existing game project and describe **intent** — the game idea, player experience, mood, and goals. D20 chooses frameworks, tools, and best practices. Prefer `/D20-inception` when you want a guided plan before building; otherwise a plain paragraph is enough for **`game-director`**.</p>
+<p>Open any compatible agent in a new or existing game project and describe **your own intent** — whatever fantasy, feeling, reference, or constraint you actually want to explore. D20 never drops you into a canned starter concept or a fixed genre menu.</p>
 
-<p>Examples (intent only — do not paste library shopping lists):</p>
-<p>- *"/D20-inception — I want a tense 3D survival arena in a dense forest where I hunt and am hunted. Mood: humid dusk, low visibility, sudden chases. Goal: last until extraction while rival packs close in. Music should swell when I am spotted."*</p>
-<p>- *"/D20-inception — I want a 2D pixel-art dungeon crawl where talking to NPCs matters as much as fighting. Mood: torchlit halls, dry humour, growing dread deeper down. Goal: rescue a companion and escape with the loot; friends should play on phone or browser."*</p>
-<p>- *"/D20-inception — I want online co-op for a small party game friends can install on PC or Mac. Mood: chaotic short rounds. Goal: finish a campaign together without soft-locks, then package a desktop build ready for an itch.io dry-run."*</p>
+<p>- **Have an idea?** Share it in a sentence or two (or start `/D20-inception` with `@design/notes.md`).</p>
+<p>- **No idea yet?** Just say so (or run `/D20-inception` with no prompt). The agent helps you discover one from your own interests, feelings, references, or constraints using **multi-select multiple-choice questions** plus an optional free-text **other** — building every option from what you already said.</p>
 
-<p>The agent loads **`game-director`** (or **`d20-inception`** when invoked), asks at most one short round of design questions when needed, and pulls in only the specialist skills required for each phase.</p>
+<p>The agent loads **`game-director`** (or **`d20-inception`** when invoked), turns your idea into the smallest playable browser quick win (**one verb, one goal, one feedback moment**), gives you a **"try it now"** build, and then guides you step-by-step up the refinement ladder — keeping the game playable after every step and pulling in specialist skills only when the current rung needs them.</p>
+
+<p>*Reference case studies note:* Existing sample files bundled in the plugin (for example, the structural `--greybox` template in `skills/engine-3d-threejs/assets/greybox-overlay/` and `skills/procedural-levels/assets/example-tiles.json`) are **technical reference case studies and test fixtures only** — never starting game ideas.</p>
 
 <p>---</p>
 

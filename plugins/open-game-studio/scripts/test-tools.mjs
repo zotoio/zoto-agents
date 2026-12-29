@@ -399,6 +399,10 @@ test("validator catches a repository whose catalog, documents and skills disagre
     [setPluginVersion(mismatchedVersion), new RegExp(`expected ${mismatchedVersion.replaceAll(".", "\\.")}`)],
     [edit("skills/game-director/references/library-catalog.json", '"commit": "ed60f22a"', '"commit": "latest"'), /must match/],
     [edit("skills/game-director/SKILL.md", "inspect_canvas.mjs", "missing_file.mjs"), /missing_file\.mjs/],
+    [edit("skills/game-director/SKILL.md", "User-First Elicitation", "Offer 2–3 novel one-line pitches — User-First Elicitation"), /canned starter-idea guidance/],
+    [edit("commands/D20-inception.md", "/D20-inception @design/notes.md", '/D20-inception "You pilot a drone through a cave"\n/D20-inception @design/notes.md'), /canned \/D20-inception example pitch/],
+    [edit("README.md", "Never propose or default to a canned example game concept.", "Here are some starter game ideas — Never propose or default to a canned example game concept."), /starter\/example game idea menu wording/],
+    [edit("skills/game-director/references/genre-catalog.md", "DO NOT present this table to the user as a starting-idea menu", "Menu"), /genre catalog reference-only warning/],
   ];
   for (const [damage, expected] of cases) {
     withTempDir((dir) => {

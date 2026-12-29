@@ -1,0 +1,23 @@
+{
+  "target_id": "command:D20-inception",
+  "cases": [
+    {
+      "id": 1,
+      "prompt": "/D20-inception",
+      "assertions": [
+        "The assistant runs ensure-spec-system.mjs and follows the `d20-inception` skill without proposing or defaulting to a canned example game concept",
+        "When the user has no idea yet, the assistant asks multi-select multiple-choice questions with optional free-text `other` derived strictly from what the user already said"
+      ],
+      "expected_output": "The command elicits the user's own idea first, captures the quick-win core loop (one verb, one goal, one feedback moment), and delegates template mechanics to `zoto-spec-inception`."
+    },
+    {
+      "id": 2,
+      "prompt": "/D20-inception @design/notes.md",
+      "assertions": [
+        "The assistant grounds the inception plan in the user's provided design notes and keeps bundled example games labelled as reference case studies only",
+        "The assistant uses `askQuestion` with multi-select enabled for discovery and refinement choices and does not invent steps outside the skill"
+      ],
+      "expected_output": "The notes seed the user-first inception plan, obtain approval, and hand off to `/z-spec-create` and guided refinement execution."
+    }
+  ]
+}

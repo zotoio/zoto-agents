@@ -4,7 +4,7 @@ description: Deterministic yet evolving skill chains orchestrated with TypeSafe 
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # Skill Chain Orchestrator (Jev + Design Graph)
@@ -45,6 +45,8 @@ First design graph: plugin-root scripts/skill-chains/dimensions.json.
 
 **16 × 8 × 8 = 1024** nodes. Edges combine local axis neighbors, **entropy-weighted fractal sibling jumps**, and optional **human steering** (pins, forbids, reshape bias, edge boost/suppress). Same seed → same graph fingerprint and walks.
 
+> **Internal routing space only:** never present `dimensions.json` labels to the user as a fixed genre or starter-idea option list. Always elicit the user's own idea first (`game-director` §2) before orienting on the graph.
+
 Human steer (persisted in local memory JSON — never secrets):
 
 ```bash
@@ -72,7 +74,7 @@ node skills/game-director/scripts/probe_credentials.mjs   # includes TYPESAFE_AP
 
 ## 4. Wire Into Game Director
 
-1. After the one-round brief (with novelty path recorded), orient on the graph (`cli.mjs graph` / `walk`) using intent, innovation, and focus — novelty edge bias is on by default.
+1. After **user-first elicitation** (user's own idea + quick-win core loop captured in `design/game-brief.md`, novelty path recorded — never a canned starter concept), orient on the graph (`cli.mjs graph` / `walk`) using intent, innovation, and focus — novelty edge bias is on by default.
 2. Run `game-production` chain (fixture or live): `S02b_novelty_gate` forces clone-risk / novelty-path / break-strength decisions before branch Choice.
 3. When reuse signals set `escalateQualitativeReview` (including high clone-risk), call a **high-end** model for human-facing design review only — do not dump token-heavy generation onto Opus/Astra, and do not spend art until novelty is cleared.
 4. Persist optimizer memory under `artifacts/chain-memory.json` so token use improves organically across sessions.

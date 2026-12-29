@@ -4,7 +4,7 @@ description: Generate tile-based levels, dungeons, mazes, caves and city layouts
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.2.0"
+  version: "1.3.0"
   repos: mxgmn/WaveFunctionCollapse
 ---
 
@@ -14,7 +14,7 @@ metadata:
 
 | The game needs | Use |
 | --- | --- |
-| Rows, waves or lanes in a runner | a seeded loop in the rules file, as in the grey-box starter |
+| Rows, waves or lanes (reference pattern) | a seeded loop in the rules file (see the `--greybox` structural fixture as a reference case study only) |
 | Rooms, corridors, caves, streets from tiles | the bundled solver below |
 | A layout or texture that imitates a picture you drew | [WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse) |
 | A few memorable levels | hand-made maps in Tiled (`engine-2d-phaser`) |

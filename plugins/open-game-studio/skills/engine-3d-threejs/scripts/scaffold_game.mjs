@@ -3,7 +3,8 @@
  * Scaffolds a clean, security-hardened Vite 8.4+ / TypeScript / Three.js 0.188+
  * browser game starter from assets/threejs-vite-starter.
  *
- * --greybox        Overlay a playable grey-box game: seeded rules with no three import, bots, one settings file.
+ * --greybox        Overlay a structural reference harness (seeded rules with no three import, bots, one settings file).
+ *                  Replace src/game/sim.ts with the user's own quick-win core loop — never ship the fixture rules as a game concept.
  * --three <x.y>    Pin three and @types/three to one release line when a chosen library needs an older three
  *                  (for example 0.187 for postprocessing, 0.185 for procedural-terrains).
  */
