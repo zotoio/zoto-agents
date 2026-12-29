@@ -5,16 +5,17 @@ description: "Use /D20-inception for spec-backed game planning; ensure Spec Syst
 type: "core"
 strength: 1
 created: 2026-12-27
-modified: 2026-12-27
+modified: 2026-12-29
 source: "d20-public-notes"
-tags: [d20-inception, spec-system, zoto-agents, game-director]
+tags: [d20-inception, spec-system, zoto-agents, game-director, build-modes]
 ---
 
 ## Workflow
 
-- Start with **`/D20-inception`** (`skills/d20-inception/SKILL.md`). Provide a detailed brief or let the assistant guide you through complexity-scaled questions.
+- Start with **`/D20-inception`** (`skills/d20-inception/SKILL.md`). Provide a detailed brief or let the assistant guide you through user-first discovery and complexity-scaled questions.
+- Classify complexity via `scripts/classify-build-mode.mjs` into **`Fast Track`** (`0–4`), **`Staged`** (`5–10`), or **`Full Studio`** (`11–18`); show all three modes, chosen mode + reason, and switch cue (`"say 'switch to Full Studio'"`) at start/transitions; record `build_mode`, `mode_reason`, and `mode_switch_history` in `d20-game-inception.template.yml` (`briefFields`, schema-valid against `inception-template.schema.json`).
 - D20 checks for the Zoto Spec System plugin and installs it from GitHub when missing. Requires **Spec System 0.10.0 or later**.
-- After plan approval, inception artifacts are saved **inside that spec's directory**. **`/z-spec-execute`** follows the saved stages and review checkpoints automatically, including in a later session. Other specs are unaffected.
+- After plan approval, inception artifacts are saved **inside that spec's directory**. **`/z-spec-execute`** follows the saved stages, build mode, and review checkpoints automatically, including in a later session. Other specs are unaffected.
 
 ## Release coordination
 

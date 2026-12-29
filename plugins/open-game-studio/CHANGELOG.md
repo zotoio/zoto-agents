@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.0
+
+- Sync from public `zotoio/D20` @ `85aae59fd83998964a4a3c313e17005b92c2dfbd` (D20 PR #21, `v1.4.0`; federated `ref: "main"` kept until the `v1.4.0` tag exists):
+  - **Build modes with Fast Track:** Added **`Fast Track`** (`0–4 / 18`, single agent straight to polished playable build), **`Staged`** (`5–10 / 18`, quick win + guided refinement ladder w/ checkpoints), and **`Full Studio`** (`11–18 / 18`, multi-agent parallel lanes for art, audio, systems, and QA) across `game-director`, `d20-inception`, `commands/D20-inception.md`, `d20-orchestrator`, `skill-chain-orchestrator`, `studio-roles.md`, `production-gates.md`, `AGENTS.md`, `README.md`, and `README.upstream.md`. Every mode passes the exact same release gates (Fast Track skips stages, not quality).
+  - **Complexity classifier & mode-switch logging:** Synced `scripts/classify-build-mode.mjs` (scoring scope, mechanic count & novelty, asset needs, audio needs, multiplayer, campaign length, and platform targets) with explicit scoring table, `formatModeNote()` visibility banner, `recordModeSwitch()` escalation/de-escalation logging, and unit tests in `scripts/test-build-mode.mjs`.
+  - **Spec-system inception template wiring:** Synced `build_mode`, `mode_reason`, and `mode_switch_history` `briefFields`, mode-selection interview prompt (recommended mode first, others, + free-text `other`), and verification checkpoints (`build-mode-gate`, `onboarding-help-gate`, `viewmodel-quality-gate`) in `skills/d20-inception/templates/d20-game-inception.template.yml`.
+  - **Mechanic onboarding & always-available Help Codex:** Synced mandatory rules and release checklist items in `game-director`, `greybox-and-feel`, `production-gates.md`, `package-and-ship`, `AGENTS.md`, `README.md`, and `README.upstream.md` referencing `@demos/guidance` in `zotoio/D20-games` (`packages/guidance`).
+  - **Hero-quality first-person viewmodels:** Synced mandatory rule and production gate in `ai-asset-pipeline`, `characters-and-animation`, `engine-3d-threejs`, `visual-scorecard.md`, `production-gates.md`, `package-and-ship`, `AGENTS.md`, `README.md`, and `README.upstream.md`.
+  - **CRUX memory & validation:** Synced `memories/core/d20-build-modes-onboarding-viewmodels.memory.md`, updated `memories/core/d20-inception-spec-handoff.memory.md`, rebuilt `.crux/memory-index.yml`, synced `validateV140Directives()` in `scripts/validate-plugin.mjs`, and synced regression tests in `scripts/test-tools.mjs`.
+- Bumped marketplace plugin versions (`package.json`, `plugin.json`, `.cursor-plugin/plugin.json`, `.claude-plugin/plugin.json`, `d20-release-pin.json`) to `1.4.0` and updated federated pins in `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json` to `85aae59fd83998964a4a3c313e17005b92c2dfbd`.
+- Added `test:build-mode` script (and wired it into `test`) in `plugins/open-game-studio/package.json`.
+- Regenerated `site/open-game-studio/index.html` from `README.upstream.md`.
+
 ## 1.3.0
 
 - Sync from public `zotoio/D20` @ `fd735fb083c68c57e609ea6cb920649ef565a87c` (D20 PR #20, `v1.3.0`; federated `ref: "main"` kept until the `v1.3.0` tag exists):

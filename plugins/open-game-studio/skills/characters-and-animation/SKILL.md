@@ -4,7 +4,7 @@ description: Rig, animate, and integrate 2D and 3D heroes, enemies, and VRM anim
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.3.0"
+  version: "1.4.0"
   repos: Mesh2Motion/mesh2motion-app, pixiv/three-vrm, jaisurya-dev-art/rigby2d, VAST-AI-Research/UniRig, nv-tlabs/kimodo, Tencent-Hunyuan/HY-Motion-1.0, htdt/godogen
 ---
 
@@ -61,6 +61,16 @@ Read `references/vrm-and-mesh2motion.md` for `AnimationMixer` state machines, VR
 - **Smooth state transitions:** Crossfade (`next.reset().fadeIn(0.15).play(); prev.fadeOut(0.15)`) instead of snapping clips abruptly; use `THREE.LoopOnce` + `clampWhenFinished = true` for attacks, dodges, and death clips.
 - **Held weapons / props:** Attach props to the rig's right-hand bone (`vrm.humanoid.getNormalizedBoneNode("rightHand")` or `skeleton.getBoneByName(...)`) rather than manually chasing world coordinates each frame.
 - **Inspect motion, not just stills:** Capture an unpaused short sequence covering idle → run → turn → action to catch foot sliding, inverted facing, or collapsed limbs.
+
+### Hero-Quality First-Person Viewmodel Rigging & Animation (Mandatory Gate)
+
+> **All hands or objects held by users must be super high quality.**
+
+When rigging or animating first-person hands and held objects:
+- **Sculpted, articulated rigs:** full wrist, palm, thumb, and individual finger bone chains (no rigid mittens or fused slabs); clean skin weighting at knuckle/wrist bends under close-up FOV.
+- **Hero PBR alignment:** keep vertex normals, tangents, and UV seams clean through skinning and glTF export so normal/roughness/metallic maps read sharply inches from the camera.
+- **Polished animation set:** author and crossfade **idle** (subtle breathing/sway), **move** (walk/sprint bob, inertia/lag, turn sway), and **action** (equip/unequip, primary use/fire recoil, secondary action, reload/interact, follow-through) clips with zero pops or floating grips.
+- **Exact contact sockets:** anchor held weapons/tools to dedicated grip/hand bones and validate grip alignment across desktop and narrow mobile aspect ratios (`engine-3d-threejs`).
 
 ## 4. 2D Skeletal Animation & Audio Lip-Sync (`jaisurya-dev-art/rigby2d`)
 

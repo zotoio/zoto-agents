@@ -2,7 +2,12 @@
 
 Use this when a job is large enough to share between agents, or as a checklist of viewpoints when one agent does everything. Role ideas adapted from [Donchitos/Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) and [seeconever/game-studio](https://github.com/seeconever/game-studio), both MIT.
 
-**Stages 1 to 4 need one agent.** Splitting a grey box costs more than it saves. Split from stage 6, when the rules are stable.
+**Mode mapping:**
+- **Fast Track (`fast-track`):** one agent executes end-to-end straight to a polished, playable build (skips separate grey-box and early ladder rungs; passes all release gates).
+- **Staged (`staged`):** stages 1 to 4 stay on **one agent** (splitting a grey box costs more than it saves); optionally split specialist roles after Rung 4 once the rules are stable.
+- **Full Studio (`full-studio`):** multi-agent, multi-stage pipeline with parallel lanes for **art, audio, systems, and QA** using the table below.
+
+Show a brief mode visibility note at start and every handoff/escalation (naming `Fast Track | Staged | Full Studio`, chosen mode + reason, and how to switch). Log escalations/de-escalations via `scripts/classify-build-mode.mjs --switch`.
 
 | Role | Owns | Decides | Hands over |
 | --- | --- | --- | --- |
