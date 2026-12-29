@@ -1,7 +1,7 @@
 schema_version: 1
 created_at: 2026-05-03T07:47:43+00:00
-updated_at: 2026-12-29T07:19:39.249Z
-git_ref: a612edc7e0e8f9f10e5c460f11bcd93f5a6f9500
+updated_at: 2026-12-29T12:04:58.974Z
+git_ref: 7deb662b88f8b1d92fb491fae5bde450dbf2f338
 generated_by: zoto-update-evals
 discovery_config:
   discoveryTargets:
@@ -561,7 +561,7 @@ targets:
   - id: skill:ai-asset-pipeline
     kind: skill
     path: plugins/open-game-studio/skills/ai-asset-pipeline/SKILL.md
-    content_hash: 3fbe2e5ad923a85ad81f651c04af8197d17bae528edaea85c4e356a8e2b3dec2
+    content_hash: a8031f01ddff368e9c364d361255d955dd8a04fc20819a9b9deb775f43ce2695
     public_surface:
       frontmatter:
         name: ai-asset-pipeline
@@ -577,7 +577,7 @@ targets:
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.4.0"'
+        version: '"1.5.0"'
         repos: htdt/godogen, majidmanzarpour/threejs-game-skills,
           ahujasid/mcp-for-blender, img2threejs/img2threejs, microsoft/TRELLIS,
           microsoft/TRELLIS.2, RodZill4/material-maker
@@ -586,7 +586,7 @@ targets:
   - id: skill:audio-and-music
     kind: skill
     path: plugins/open-game-studio/skills/audio-and-music/SKILL.md
-    content_hash: 65a11ef9748f233ea2c727dee58f94b88a3296b33f514f583affe9681450deca
+    content_hash: 4389378b188f43ec7bcf903861881515675151cf792b04b8819d63dfd8f16ee6
     public_surface:
       frontmatter:
         name: audio-and-music
@@ -603,7 +603,7 @@ targets:
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.4.0"'
+        version: '"1.5.0"'
         repos: Tonejs/Tone.js, ACE-Step/ACE-Step-1.5, ACE-Music/ACE-Step, chr15m/jsfxr,
           hexgrad/kokoro, htdt/godogen
     eval_files:
@@ -611,7 +611,7 @@ targets:
   - id: skill:characters-and-animation
     kind: skill
     path: plugins/open-game-studio/skills/characters-and-animation/SKILL.md
-    content_hash: 0540b60134e526a818282e19e5ee3b1fd563e3daef6a25b528202de7ef5481d9
+    content_hash: bbf8a9a1d56e1989841835b65646a2c077154280f6bc37b44aa56dc8b25b8c9f
     public_surface:
       frontmatter:
         name: characters-and-animation
@@ -629,7 +629,7 @@ targets:
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.4.0"'
+        version: '"1.5.0"'
         repos: Mesh2Motion/mesh2motion-app, pixiv/three-vrm, jaisurya-dev-art/rigby2d,
           VAST-AI-Research/UniRig, nv-tlabs/kimodo,
           Tencent-Hunyuan/HY-Motion-1.0, htdt/godogen
@@ -638,7 +638,7 @@ targets:
   - id: skill:d20-inception
     kind: skill
     path: plugins/open-game-studio/skills/d20-inception/SKILL.md
-    content_hash: d1130eb2e21970bf2e3d448022b209c4c459ec6d948880c697a76c9c68e1f04c
+    content_hash: ec65213342dd7db01838bc4bfb6687a925a0d609835d0a435fb683f8ddfba9d7
     public_surface:
       frontmatter:
         name: d20-inception
@@ -655,13 +655,13 @@ targets:
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.4.0"'
+        version: '"1.5.0"'
     eval_files:
       - plugins/open-game-studio/skills/d20-inception/evals/evals.json
   - id: skill:d20-orchestrator
     kind: skill
     path: plugins/open-game-studio/skills/d20-orchestrator/SKILL.md
-    content_hash: bfa26a76d1c84569e2d7ef5ac8d4f423d83472ffe4bdb6c89732b7fc9bcecc82
+    content_hash: 697e4a8bdd042cb6cf05bd73751386ba8bf2331244a9404c53bf65c605a47167
     public_surface:
       frontmatter:
         name: d20-orchestrator
@@ -673,13 +673,13 @@ targets:
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.4.0"'
+        version: '"1.5.0"'
     eval_files:
       - plugins/open-game-studio/skills/d20-orchestrator/evals/evals.json
   - id: skill:engine-2d-phaser
     kind: skill
     path: plugins/open-game-studio/skills/engine-2d-phaser/SKILL.md
-    content_hash: 9a003e35d94b1ea560b4f32a481314104960e389fe2d3947503b8307926c0829
+    content_hash: c237aa7f06dee2bdc1369ae8fdbb314b5725c57dc23cae01f02c1bf5d2ab7e79
     public_surface:
       frontmatter:
         name: engine-2d-phaser
@@ -694,14 +694,14 @@ targets:
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.4.0"'
+        version: '"1.5.0"'
         repos: phaserjs/phaser, mapeditor/tiled, Orama-Interactive/Pixelorama
     eval_files:
       - plugins/open-game-studio/skills/engine-2d-phaser/evals/evals.json
   - id: skill:engine-3d-threejs
     kind: skill
     path: plugins/open-game-studio/skills/engine-3d-threejs/SKILL.md
-    content_hash: 28ead857bba304b2e4db3db806f5e26f97e9de47b6373c938efd4fcc0e92b361
+    content_hash: dea946e853b6ed19529509bde141e06c21fc637e3b032a72bace8b9a574db2b9
     public_surface:
       frontmatter:
         name: engine-3d-threejs
@@ -717,14 +717,14 @@ targets:
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.4.0"'
+        version: '"1.5.0"'
         repos: mrdoob/three.js, dgreenheck/ez-tree, majidmanzarpour/threejs-game-skills
     eval_files:
       - plugins/open-game-studio/skills/engine-3d-threejs/evals/evals.json
   - id: skill:engine-native-godot-bevy
     kind: skill
     path: plugins/open-game-studio/skills/engine-native-godot-bevy/SKILL.md
-    content_hash: c42d58ac296be03e20d5ae634dd7869f8244f50c2886b7ccea0ca352900c38af
+    content_hash: 18e7daa66f017713781f4cf5964c583f0f19a79277929e32eaab619867eb85e3
     public_surface:
       frontmatter:
         name: engine-native-godot-bevy
@@ -742,7 +742,7 @@ targets:
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.4.0"'
+        version: '"1.5.0"'
         repos: htdt/godogen, Donchitos/Claude-Code-Game-Studios, jrouwe/JoltPhysics,
           CoplayDev/unity-mcp, ChiR24/Unreal_mcp
     eval_files:
@@ -750,7 +750,7 @@ targets:
   - id: skill:game-ai-yuka
     kind: skill
     path: plugins/open-game-studio/skills/game-ai-yuka/SKILL.md
-    content_hash: b69bfb7ff14c2e88ffd0146d82c8995b6379d369b140d2664bdcaa12da9ea3fb
+    content_hash: dfc1886432acfb15e1bbdd87ec8bbad59a1d7e6124a5f95c31de69478e97e519
     public_surface:
       frontmatter:
         name: game-ai-yuka
@@ -764,14 +764,14 @@ targets:
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.4.0"'
+        version: '"1.5.0"'
         repos: Mugen87/yuka, Donchitos/Claude-Code-Game-Studios
     eval_files:
       - plugins/open-game-studio/skills/game-ai-yuka/evals/evals.json
   - id: skill:game-director
     kind: skill
     path: plugins/open-game-studio/skills/game-director/SKILL.md
-    content_hash: d568eb049cf7fe5e476a4caa3464367f7148d78646d947fdfcb69e8fef8e0c91
+    content_hash: 411417562fa66b8e87e2789b9bb34ac73378abf55c06a593b1248ec3bde25c5f
     public_surface:
       frontmatter:
         name: game-director
@@ -781,14 +781,14 @@ targets:
           canned starter concepts or fixed genre menus), classifies complexity
           into Fast Track, Staged, or Full Studio build modes (all passing the
           same release gates), requires interactive mechanic onboarding with an
-          always-available help codex and hero-quality first-person viewmodels,
-          and sequences Ultra 60 fps fallbacks, adaptive audio, intro video,
-          security scanning, and release gates. Use for any broad request to
-          make, improve, or ship a game.
+          always-available help codex, hero-quality first-person viewmodels, and
+          capability-based adaptive quality, and sequences Ultra 60 fps
+          fallbacks, adaptive audio, intro video, security scanning, and release
+          gates. Use for any broad request to make, improve, or ship a game.
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.4.0"'
+        version: '"1.5.0"'
         repos: Donchitos/Claude-Code-Game-Studios, majidmanzarpour/threejs-game-skills,
           gamedev-skills/awesome-gamedev-agent-skills, seeconever/game-studio
           (workflow ideas)
@@ -797,7 +797,7 @@ targets:
   - id: skill:gesture-controls
     kind: skill
     path: plugins/open-game-studio/skills/gesture-controls/SKILL.md
-    content_hash: 31bc04c8594d7a2d526f9cce86b7d0afc318dc8ac3c1d2ab4e68f1f1d30ae0b6
+    content_hash: eb7b8e907de16f150c65ef133924b0a943a888633adaf37c4398fbba8e54aba2
     public_surface:
       frontmatter:
         name: gesture-controls
@@ -810,14 +810,14 @@ targets:
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.4.0"'
+        version: '"1.5.0"'
         repos: google-ai-edge/mediapipe
     eval_files:
       - plugins/open-game-studio/skills/gesture-controls/evals/evals.json
   - id: skill:greybox-and-feel
     kind: skill
     path: plugins/open-game-studio/skills/greybox-and-feel/SKILL.md
-    content_hash: 4b86f80f873fa0570e20f4738058bdb68f10b3ddb0ce5e3b5df9e3f58e0b9452
+    content_hash: fc3bfaf499efebef8452c6ec14ec173f2f77b016871dadc96ebc17e25b4b6326
     public_surface:
       frontmatter:
         name: greybox-and-feel
@@ -831,7 +831,7 @@ targets:
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.4.0"'
+        version: '"1.5.0"'
         repos: seeconever/game-studio (workflow ideas),
           Donchitos/Claude-Code-Game-Studios
     eval_files:
@@ -839,7 +839,7 @@ targets:
   - id: skill:multiplayer-colyseus
     kind: skill
     path: plugins/open-game-studio/skills/multiplayer-colyseus/SKILL.md
-    content_hash: 2d1eaff200e59f4f9c199440dc24ea77823e2a3fca48201dfa9f616cde774118
+    content_hash: 08c785657a690aa6e8f6527e6c93e20a2af4d012eabde0ac21006206822c5eba
     public_surface:
       frontmatter:
         name: multiplayer-colyseus
@@ -855,14 +855,14 @@ targets:
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.4.0"'
+        version: '"1.5.0"'
         repos: colyseus/colyseus, Donchitos/Claude-Code-Game-Studios
     eval_files:
       - plugins/open-game-studio/skills/multiplayer-colyseus/evals/evals.json
   - id: skill:package-and-ship
     kind: skill
     path: plugins/open-game-studio/skills/package-and-ship/SKILL.md
-    content_hash: 40417558b79ffbebde435dacf084d67a5f094abba6736cfa27475be8def1ad7b
+    content_hash: e6c77ae5326d76703b9b43af68d8312be4e7230a33a38e7234c99ee89ef47db5
     public_surface:
       frontmatter:
         name: package-and-ship
@@ -880,7 +880,7 @@ targets:
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.4.0"'
+        version: '"1.5.0"'
         repos: tauri-apps/tauri, ionic-team/capacitor, itchio/butler,
           genex-games/genex-desktop, majidmanzarpour/threejs-game-skills
     eval_files:
@@ -888,7 +888,7 @@ targets:
   - id: skill:physics-and-destruction
     kind: skill
     path: plugins/open-game-studio/skills/physics-and-destruction/SKILL.md
-    content_hash: 70e68eb4e9c285c1c9be3ca83ed5c665d9c512e4d792bcd2f7ffb14ca60b9e90
+    content_hash: ff00eee1b9b9b2efc34a92719da4814e89a173ccc7739a2d7aa6343b98bf2696
     public_surface:
       frontmatter:
         name: physics-and-destruction
@@ -903,14 +903,14 @@ targets:
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.4.0"'
+        version: '"1.5.0"'
         repos: dimforge/rapier, jrouwe/JoltPhysics, majidmanzarpour/threejs-game-skills
     eval_files:
       - plugins/open-game-studio/skills/physics-and-destruction/evals/evals.json
   - id: skill:procedural-levels
     kind: skill
     path: plugins/open-game-studio/skills/procedural-levels/SKILL.md
-    content_hash: cd64a19b15bf5c89c94c133084e002e38986084ae53585817c72a654f786e45a
+    content_hash: 3adc5f702974cf31156d9fb1d7a88ca845ba9ad4c780a2d423f290d69eebcc9e
     public_surface:
       frontmatter:
         name: procedural-levels
@@ -924,14 +924,14 @@ targets:
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.4.0"'
+        version: '"1.5.0"'
         repos: mxgmn/WaveFunctionCollapse
     eval_files:
       - plugins/open-game-studio/skills/procedural-levels/evals/evals.json
   - id: skill:skill-chain-orchestrator
     kind: skill
     path: plugins/open-game-studio/skills/skill-chain-orchestrator/SKILL.md
-    content_hash: 3ab5b95b87ab9fd296c61475358e22cc34ba550b283c50324b960efda7e558cc
+    content_hash: 50fc5fd7e4837d70b78cfa82d0a1be776403090f5f014cf9d4b0bee3dd6d85a9
     public_surface:
       frontmatter:
         name: skill-chain-orchestrator
@@ -945,13 +945,13 @@ targets:
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.4.0"'
+        version: '"1.5.0"'
     eval_files:
       - plugins/open-game-studio/skills/skill-chain-orchestrator/evals/evals.json
   - id: skill:vfx-and-particles
     kind: skill
     path: plugins/open-game-studio/skills/vfx-and-particles/SKILL.md
-    content_hash: 9e9c67a7c668c6e8d9078f7eaf394dd8d23dcc4eec154c583ce856742fd72c9c
+    content_hash: 4ece875a58b0a72716381bd2d117cecccfd2bf230c0005287a9249aea1672900
     public_surface:
       frontmatter:
         name: vfx-and-particles
@@ -966,7 +966,7 @@ targets:
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.4.0"'
+        version: '"1.5.0"'
         repos: Alchemist0823/three.quarks, patch-gg/pixelfx,
           majidmanzarpour/threejs-game-skills
     eval_files:
@@ -974,7 +974,7 @@ targets:
   - id: skill:worlds-and-atmosphere
     kind: skill
     path: plugins/open-game-studio/skills/worlds-and-atmosphere/SKILL.md
-    content_hash: cb0bf435e161f3ad4ea27ade93326c1c67236202677b4e73a07034f46b95ea3c
+    content_hash: 76c6d79f08c36b18cbd8d8d0762b46113f9295489f16e4b94732bc9ff5f79b53
     public_surface:
       frontmatter:
         name: worlds-and-atmosphere
@@ -989,7 +989,7 @@ targets:
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.4.0"'
+        version: '"1.5.0"'
         repos: IanCadle/Ultra-Water, maxliebscher/WeedsJS, ZyFou/ProceduralTerrains,
           takram-design-engineering/three-geospatial, pmndrs/postprocessing
     eval_files:
@@ -1709,7 +1709,7 @@ targets:
   - id: command:D20-inception
     kind: command
     path: plugins/open-game-studio/commands/D20-inception.md
-    content_hash: 3f152bbab2ea748962773ecdfc08ab0eda34b0d47425ed2e98caad1a7a2a1c93
+    content_hash: f986fc4c469d11f06781e108ae4ebd6daeeabd4e9ec8c9f435be46f5f2753cad
     public_surface:
       frontmatter:
         name: D20-inception

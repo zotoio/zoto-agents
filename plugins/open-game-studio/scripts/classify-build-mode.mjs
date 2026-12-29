@@ -67,6 +67,7 @@ export const SHARED_RELEASE_GATES = Object.freeze([
   "visual_qa_jev",
   "tests_and_build",
   "ultra_60fps_fallbacks",
+  "adaptive_quality",
   "mobile_touch_support",
   "intro_video_zoto",
   "adaptive_soundtrack",
