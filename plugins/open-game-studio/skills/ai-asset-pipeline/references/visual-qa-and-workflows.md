@@ -113,11 +113,12 @@ Runs the complete local-GPU hero asset pipeline in one command:
 5. **Optional Jev asset visual-QA gate** (`--run-qa --style-ref design/org1.jpg`)
 
 ```bash
+# CLI syntax example only (reference case study — substitute the user's own asset ID, prompt, and style)
 python3 skills/ai-asset-pipeline/scripts/hero_asset_build.py \
   --project . \
-  --id highland_warrior \
-  --prompt "stylized highland warrior with woven tartan cloak and claymore, studio turnaround" \
-  --lora-preset wool_felt_diorama \
+  --id <asset_id> \
+  --prompt "<subject and style from the user's brief>, studio turnaround" \
+  --lora-preset <preset_id> \
   --loras design/hero_loras.json \
   --max-tris 24500 \
   --style-ref design/org1.jpg \

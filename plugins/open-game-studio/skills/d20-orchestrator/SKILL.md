@@ -4,12 +4,12 @@ description: Compose Open Game Studio and admitted external skills for prototype
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # D20 Orchestrator (contained UHD AAA)
 
-**AI phase:** brief, scaffold, placeholder gameplay (`game-director`, engine skills). **No local GPU** until the user approves `design/game-brief.md` and a `production-handoff.json`.
+**AI phase:** elicit the user's own idea first (never a canned starter concept), ship the quick-win playable browser slice (`game-director`, engine skills), and advance through the early refinement rungs. **No local GPU** until the user approves `design/game-brief.md` and a `production-handoff.json`.
 
 **Deterministic phase:** `d20_handoff_compile` → `d20_batch_start` → `d20_batch_await` (single blocking MCP call), or use the one-command workflow MCP tools:
 - `d20_hero_asset_build` (`d20-hero-asset`) — ComfyUI (+ `.safetensors` LoRA) → TRELLIS.2 → Blender 5.2.1 visible `<25k`-tri GLB → turntable contact sheet → optional Jev visual-QA.

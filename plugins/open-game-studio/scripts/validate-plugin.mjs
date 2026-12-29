@@ -423,6 +423,78 @@ function validateSecurityHygiene() {
   console.log("Validated repo-wide hidden Unicode and embedded credential hygiene.");
 }
 
+function validateNoCannedStarterIdeas() {
+  const BANNED_PATTERNS = [
+    {
+      label: "instruction to offer canned/multi-pitch starter lists",
+      re: /\b(?:offer|suggest|propose|give|present)\s+(?:\d+\s*[–-]\s*\d+|\d+|two|three|a few|some)\s+(?:novel\s+)?(?:one-line\s+)?(?:starter\s+)?pitches\b/i,
+    },
+    {
+      label: "starter/example game idea menu wording",
+      re: /\b(?:here are|pick from|choose from)\s+(?:some\s+)?(?:starter|example)\s+(?:game\s+)?ideas\b/i,
+    },
+    {
+      label: "defaulting to a canned game genre or runner",
+      re: /\bdefault\s+to\s+(?:a\s+)?(?:dodge-the-rows|runner|platformer|shooter|dungeon|rpg|puzzle|racer)\b/i,
+    },
+    {
+      label: "canned /D20-inception example pitch",
+      re: /\/D20-inception\s+"You\s+(?:pilot|play|drive|fight|build)/i,
+    },
+    {
+      label: "canned open-ended genre prompt examples",
+      re: /"a survivors-like"|"a 3D racer"|\bExamples \(intent only/i,
+    },
+  ];
+
+  const scanTargets = [
+    path.join(ROOT, "README.md"),
+    path.join(ROOT, "AGENTS.md"),
+    ...(existsSync(path.join(ROOT, "commands")) ? markdownUnder(path.join(ROOT, "commands")) : []),
+    ...(existsSync(path.join(ROOT, "skills")) ? markdownUnder(path.join(ROOT, "skills")) : []),
+  ];
+
+  for (const file of scanTargets) {
+    if (!existsSync(file)) continue;
+    const rel = path.relative(ROOT, file);
+    const text = readFileSync(file, "utf8");
+    for (const { label, re } of BANNED_PATTERNS) {
+      if (re.test(text)) {
+        fail(`${rel} contains forbidden canned starter-idea guidance (${label})`);
+      }
+    }
+  }
+
+  const read = (rel) => readFileSync(path.join(ROOT, rel), "utf8");
+  const requiredChecks = [
+    ["skills/game-director/SKILL.md", /never propose, invent, or default to a canned example game concept/i, "user-first no-canned-concept rule"],
+    ["skills/game-director/SKILL.md", /multi-select/i, "multi-select elicitation/refinement rule"],
+    ["skills/game-director/SKILL.md", /free-text \*\*other\*\*|free-text `other`/i, "free-text other option"],
+    ["skills/game-director/SKILL.md", /one verb.*one goal.*one feedback moment/is, "quick-win core loop definition"],
+    ["skills/game-director/SKILL.md", /try it now/i, "try-it-now checkpoint"],
+    ["skills/game-director/SKILL.md", /Core Loop Feel/, "refinement rung: Core Loop Feel"],
+    ["skills/game-director/SKILL.md", /Objectives & Clarity/, "refinement rung: Objectives & Clarity"],
+    ["skills/game-director/SKILL.md", /Content & Levels/, "refinement rung: Content & Levels"],
+    ["skills/game-director/SKILL.md", /Art Direction & Audio/, "refinement rung: Art Direction & Audio"],
+    ["skills/game-director/SKILL.md", /UX, Onboarding & Mobile/, "refinement rung: UX, Onboarding & Mobile"],
+    ["skills/game-director/SKILL.md", /Polish & Perf/, "refinement rung: Polish & Perf"],
+    ["skills/game-director/SKILL.md", /Intro Video, Security & Release/, "refinement rung: Intro Video, Security & Release"],
+    ["skills/game-director/SKILL.md", /Ultra 60 fps/i, "Ultra 60 fps default rule"],
+    ["skills/game-director/SKILL.md", /no Docker Hub/i, "no Docker Hub publish rule"],
+    ["skills/d20-inception/SKILL.md", /Never propose or default to a canned example game concept/i, "inception no-canned-concept rule"],
+    ["skills/d20-inception/SKILL.md", /multi-select/i, "inception multi-select rule"],
+    ["skills/d20-inception/SKILL.md", /one verb.*one goal.*one feedback moment/is, "inception quick-win loop"],
+    ["skills/game-director/references/genre-catalog.md", /DO NOT present this table to the user as a starting-idea menu/i, "genre catalog reference-only warning"],
+    ["skills/greybox-and-feel/SKILL.md", /Reference case study \/ technical fixture only/i, "greybox overlay reference-only label"],
+  ];
+  for (const [rel, re, label] of requiredChecks) {
+    if (!existsSync(path.join(ROOT, rel)) || !re.test(read(rel))) {
+      fail(`${rel} is missing required guidance: ${label}`);
+    }
+  }
+  console.log("Validated user-first elicitation (no canned starter-idea lists) and refinement ladder guidance.");
+}
+
 checkContainment(ROOT);
 validateManifest();
 validateMcpJson();
@@ -431,6 +503,7 @@ validateHooks();
 validateSkills();
 validateCrossSkillPaths();
 validateCatalog();
+validateNoCannedStarterIdeas();
 validateSecurityHygiene();
 
 for (const w of warnings) console.warn(`WARN  ${w}`);
