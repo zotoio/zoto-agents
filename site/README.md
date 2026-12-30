@@ -36,6 +36,10 @@ site/
 ├── crux-compress/      CRUX Compress documentation
 ├── botz-skills/        Botz Skills documentation
 │   └── index.html
+├── model-analysis-tools/  Model Analysis Tools documentation
+│   └── index.html
+├── open-game-studio/   Open Game Studio documentation
+│   └── index.html
 ├── sitemap.xml
 └── robots.txt
 ```
@@ -67,14 +71,16 @@ The site is deployed automatically by `.github/workflows/deploy-pages.yml` on ev
 
 After modifying the site, run a local preview and verify:
 
-1. Landing page (`/`) renders with the falling-glyphs rain canvas and a six-plugin grid (spec-system, eval-system, cursor-top, botz-mcp-swarm, crux-compress, zoto-botz-skills).
-2. All three top-nav dropdown menus (Spec System, Eval System, Cursor Top) open and close, and the MCP Swarm, CRUX Compress, and Botz Skills links work.
+1. Landing page (`/`) renders with the falling-glyphs rain canvas and the plugin grid (spec-system, eval-system, cursor-top, botz-mcp-swarm, crux-compress, zoto-botz-skills, model-analysis-tools, open-game-studio).
+2. All three top-nav dropdown menus (Spec System, Eval System, Cursor Top) open and close, and the MCP Swarm, CRUX Compress, Botz Skills, Model Analysis, and Open Game Studio links work.
 3. All four Spec System pages load without errors.
 4. All four Eval System pages load without errors.
 5. Both Cursor Top pages (Overview, Quickstart) load without errors.
    The MCP Swarm page (`/mcp-swarm/`) loads without errors.
    The CRUX Compress page (`/crux-compress/`) loads without errors.
    The Botz Skills page (`/botz-skills/`) loads without errors.
+   The Model Analysis Tools page (`/model-analysis-tools/`) loads without errors.
+   The Open Game Studio page (`/open-game-studio/`) loads without errors.
 6. The 404 page (`/nonexistent`) renders the custom layout.
 7. Enable reduced-motion (browser DevTools → Rendering → Emulate CSS media `prefers-reduced-motion: reduce`) — the rain stops.
 8. Browser console is clean: no 404s, no script errors.
