@@ -21,9 +21,7 @@ export function workspaceRoot(env = process.env) {
   if (env.MODEL_ANALYSIS_WORKSPACE) return resolve(env.MODEL_ANALYSIS_WORKSPACE);
   const cwd = process.cwd();
   if (existsSync(join(cwd, "prompt-suites"))) return cwd;
-  if (env.CURSOR_PROJECT_DIR && existsSync(join(env.CURSOR_PROJECT_DIR, "prompt-suites"))) {
-    return resolve(env.CURSOR_PROJECT_DIR);
-  }
+  if (env.CURSOR_PROJECT_DIR) return resolve(env.CURSOR_PROJECT_DIR);
   return cwd;
 }
 
