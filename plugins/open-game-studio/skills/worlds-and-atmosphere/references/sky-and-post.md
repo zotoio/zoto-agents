@@ -1,5 +1,7 @@
 # Sky, Haze, Reflections and Post-Processing
 
+Use when: adding bloom, tone mapping, a physical sky, haze or scene reflections.
+
 Tested with `three@0.187.0`, `postprocessing@6.39.6`, `@takram/three-atmosphere@0.19.1`, `@takram/three-geospatial@0.9.1`.
 
 ```bash

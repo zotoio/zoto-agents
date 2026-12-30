@@ -1,5 +1,7 @@
 # Hand Input Module
 
+Use when: steering by hand position, pinching to act, or falling back to the keyboard when the camera is unavailable.
+
 Tested in Chromium with `@mediapipe/tasks-vision@1.5.0` and a recorded hand. `src/hands.ts`:
 
 ```ts
@@ -88,11 +90,3 @@ export async function enableHands(video: HTMLVideoElement, message: HTMLElement)
 - For replays and bots, record `steer` and `pinch`, never the camera picture.
 - Landmark numbers: 0 wrist, 4 thumb tip, 8 index tip, 9 middle of the palm.
 - For faces and bodies, swap `HandLandmarker` for `FaceLandmarker` or `PoseLandmarker` and download the matching model file.
-
-A policy that blocks usage reports. Send it as a header, or put it in `index.html` as `<meta http-equiv="Content-Security-Policy" content="...">`:
-
-```text
-default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self'
-```
-
-`style-src 'unsafe-inline'` is only needed when code sets styles from strings. Vite's dev server needs `ws://127.0.0.1:*` in `connect-src`; leave that out of the release build.

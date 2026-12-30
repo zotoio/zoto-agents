@@ -1,5 +1,9 @@
 # pixelfx: Ready-Made Pixel-Art Effects
 
+Use when: a pixel-art or retro game needs finished effects in Three.js, or spritesheets for Phaser, Godot or Bevy.
+
+[patch-gg/pixelfx](https://github.com/patch-gg/pixelfx) (MIT) has 244 finished pixel-art effects: slashes, explosions, magic, weather. Use it for pixel or retro games. Skip it for realistic ones, where `three.quarks` fits better.
+
 Tested with pixelfx 0.3.1 at commit `5294518c` and `three@0.187.0`.
 
 **Do not install `pixelfx` by name.** It is not on the npm registry, so that name could be claimed by anyone. Install the reviewed commit:

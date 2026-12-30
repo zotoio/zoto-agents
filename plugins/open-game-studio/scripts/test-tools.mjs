@@ -401,7 +401,7 @@ test("validator catches a repository whose catalog, documents and skills disagre
     [edit("README.md", "`gesture-controls`", "`removed`"), /README\.md does not list skill gesture-controls/],
     [setPluginVersion(mismatchedVersion), new RegExp(`expected ${mismatchedVersion.replaceAll(".", "\\.")}`)],
     [edit("skills/game-director/references/library-catalog.json", '"commit": "ed60f22a"', '"commit": "latest"'), /must match/],
-    [edit("skills/game-director/SKILL.md", "inspect_canvas.mjs", "missing_file.mjs"), /missing_file\.mjs/],
+    [edit("skills/game-director/SKILL.md", "check_adaptive_gate.mjs --help", "missing_file.mjs --help"), /missing_file\.mjs/],
     [edit("skills/game-director/SKILL.md", "User-First Elicitation", "Offer 2–3 novel one-line pitches — User-First Elicitation"), /canned starter-idea guidance/],
     [edit("commands/D20-inception.md", "/D20-inception @design/notes.md", '/D20-inception "You pilot a drone through a cave"\n/D20-inception @design/notes.md'), /canned \/D20-inception example pitch/],
     [edit("README.md", "Never propose or default to a canned example game concept.", "Here are some starter game ideas — Never propose or default to a canned example game concept."), /starter\/example game idea menu wording/],

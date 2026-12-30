@@ -4,7 +4,7 @@ Scale ceremony to the user's request. Never force enterprise documentation onto 
 
 ## Build Modes & Shared Release Gates
 
-Every build runs in one of three modes classified via `node scripts/classify-build-mode.mjs` (see `skills/game-director/SKILL.md` §1):
+Every build runs in one of three modes classified via `node <plugin-root>/scripts/classify-build-mode.mjs` (see `references/build-modes.md`):
 
 | Mode | Agents | Stage Flow | Release Gates |
 | --- | --- | --- | --- |
@@ -47,6 +47,7 @@ Browser performance must adapt to the player's device. Shipping is blocked unles
 - **Mobile gate:** pass at a stable locked **30 / 40 / 60** with **p90 within 10% of the locked target** and **no quality drop below the starting tier**.
 - **Target fps held on each tier** with no visible popping, and the **manual override works**.
 - Existing **Ultra 60 fps** (desktop / capable) and **mobile/touch** requirements still apply.
+- **Gate check:** record the matrix in `artifacts/adaptive-quality-qa.json` and run `node <this-skill-dir>/scripts/check_adaptive_gate.mjs artifacts/adaptive-quality-qa.json` (exit 0 = pass).
 
 ## Required Gate: Hero-Quality First-Person Viewmodels
 
@@ -69,7 +70,7 @@ Whenever a game renders first-person hands, arms, tools, weapons, or any object 
 
 ## Tiers and the Refinement Ladder
 
-`SKILL.md` lists the **Quick Win First → Guided Refinement Ladder** (Rungs 0–8, mapped to the legacy 8 stages). Each tier uses it differently — **never front-load later rungs ahead of the user's first playable quick win**:
+`refinement-ladder.md` lists the **Quick Win First → Guided Refinement Ladder** (Rungs 0–8, mapped to the legacy 8 stages). Each tier uses it differently — **never front-load later rungs ahead of the user's first playable quick win**:
 
 | Tier | Rungs | Playtest Checkpoints & Stops |
 | --- | --- | --- |

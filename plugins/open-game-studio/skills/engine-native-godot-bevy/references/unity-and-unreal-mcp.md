@@ -1,8 +1,12 @@
 # Unity MCP (`CoplayDev/unity-mcp`) & Unreal EngineWire MCP (`ChiR24/Unreal_mcp`)
 
+Use when: connecting to an existing Unity or Unreal editor project over MCP.
+
 Verified against `CoplayDev/unity-mcp` (`504ac098`, MIT; `mcpforunityserver@10.3.0`) and `ChiR24/Unreal_mcp` (`667ee013`, MIT; `unreal-engine-mcp-server@0.6.0`).
 
 **Ask-first rule (`runs-code`):** Both MCP servers execute arbitrary code inside a live user editor process (`execute_code` / C# script compilation in Unity; `system_control.execute_python` in Unreal). Always commit or save open scenes and get explicit user approval before connecting.
+
+The shell guard and `PreToolUse` hook named below are in `hooks/security-guard.mjs`.
 
 ---
 
@@ -11,7 +15,7 @@ Verified against `CoplayDev/unity-mcp` (`504ac098`, MIT; `mcpforunityserver@10.3
 Best for scene hierarchy edits, prefab wiring, material/lighting changes, build checks, and Unity Test Runner automation in an open Unity project.
 
 ### Safe Local MCP Configuration
-Prefer `stdio` (or loopback `127.0.0.1:8080`) with telemetry explicitly disabled:
+Prefer `stdio` (or loopback `--http-host 127.0.0.1`, port `8080`) with telemetry explicitly disabled:
 
 ```json
 {

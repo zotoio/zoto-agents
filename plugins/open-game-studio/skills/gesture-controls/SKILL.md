@@ -1,55 +1,41 @@
 ---
 name: gesture-controls
-description: Add webcam hand, face or body control to a browser game with MediaPipe Tasks Vision, including steering by hand position, pinch to act, smoothing and dead zones, camera permission, keyboard fallback, self-hosted model files, and blocking the library's usage reporting to Google. Use when a game should be played with gestures, hand tracking, a webcam, head movement or body movement.
+description: "Add webcam control to a browser game with MediaPipe Tasks Vision. Use when the user wants to play with their hand or body, asks for hand tracking, gesture controls, pinch to act, steering by hand position, head or face tracking, body pose, or a webcam game, or mentions MediaPipe or camera permission. Covers consent, keyboard fallback, smoothing and self-hosted model files."
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.5.0"
+  version: "1.6.0"
   repos: google-ai-edge/mediapipe
 ---
 
 # Webcam Controls With MediaPipe
 
-Use `@mediapipe/tasks-vision` (`@^1.5.0`, Apache-2.0). Hand input feeds the same `input` object as the keyboard, so the rules never know which one is in use.
+Use `@mediapipe/tasks-vision` (`@^1.5.0`, Apache-2.0). Camera input feeds the same `input` object as the keyboard, so the rules never know which one is in use. Done means the game is comfortable with a camera and fully playable without one.
 
-## 1. Before You Start
+## Always-on rules
 
-- **Build the game with keyboard or touch first.** Gestures are slower and noisier. Pick actions that forgive this: steer, aim roughly, open and close, hold a pose. Avoid precise jumps and fast combos.
-- **Keep keyboard or touch working.** Players may have no camera, refuse access, or be unable to hold a hand up.
-- **Rest matters.** An arm held up tires in about a minute. Keep rounds short.
-
-## 2. Privacy
-
-- **The library reports usage metrics to Google** about once a minute (confirmed by watching its requests). Camera pictures are processed on the device. Google's notice makes you responsible for telling players and getting consent where the law requires it.
-- **To block it,** serve the game with a content security policy containing `connect-src 'self'`. In our test this stopped the request and hand tracking kept working. Add other addresses only if the game needs them.
-- Ask for the camera **after a button press**, with a sentence saying what it is for and that pictures stay on the device. Stop the camera when the player leaves the mode.
+- Build the game with keyboard or touch first, and keep it working.
+- Ask for the camera only **after a button press**, with a sentence saying what it is for and that pictures stay on the device. Stop the camera when the player leaves the mode.
 - Never record or upload camera pictures.
+- **The library reports usage metrics to Google** about once a minute. Serve the game with a content security policy containing `connect-src 'self'`, and tell players and get consent where the law requires it.
+- Self-host the wasm and model files and check the model's SHA-256.
+- Cameras need `https://` or `localhost`. Keep the dev server on `127.0.0.1`.
 
-## 3. Set Up
+## Intent decision table
 
-```bash
-pnpm add @mediapipe/tasks-vision
-mkdir -p public/mediapipe
-cp -r node_modules/@mediapipe/tasks-vision/wasm public/mediapipe/wasm
-curl -o public/mediapipe/hand_landmarker.task https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
-```
+| Intent or trigger | What to do | Load reference / run script |
+| --- | --- | --- |
+| Camera permission and consent; block usage reporting to Google | Button first, plain explanation, strict CSP, stop tracks on exit | `references/privacy-and-consent.md` |
+| Set up MediaPipe, self-hosted model files | Install, copy wasm, download and verify the model; load only when gestures are turned on | `references/model-setup.md`; run `node scripts/setup_mediapipe.mjs --help` |
+| Steer by hand position, pinch to act | Use the tested module; mirror, measure against hand size | `references/hand-input.md` |
+| Jittery, drifting or flickering control | Smooth, add a dead zone, use two pinch limits, handle a lost hand | `references/feel-and-testing.md` |
+| No camera, access refused, or hand unavailable | Fall back to keyboard or touch with a short message | `references/hand-input.md` |
+| Head, face or body pose control | Swap the landmarker and model; same consent and feel rules | `references/face-and-body.md` |
+| Which actions suit gestures; test without a camera | Pick forgiving actions; test four cases and have the user play a round | `references/feel-and-testing.md` |
 
-The model is 7.8 MB with SHA-256 `fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1`. Check it after downloading. Host the files yourself; a CDN link can change, and it would break the policy above. The wasm folder adds 14 to 18 MB per variant, so load it only when the player turns gestures on.
+## Done when
 
-Cameras need `https://` or `localhost`. Keep the dev server on `127.0.0.1`.
-
-Read `references/hand-input.md` for a tested module that gives steering and pinch.
-
-## 4. Make It Feel Steady
-
-- **Smooth** the position, but keep the delay under 0.1 s.
-- **Dead zone** in the middle, about 12% of the range, so a resting hand means straight ahead.
-- **Two limits for on and off.** Pinch starts below 0.3 and ends above 0.45, so it does not flicker.
-- **Measure against hand size,** not pixels, so it works near and far.
-- **Mirror** left and right. Players expect a mirror.
-- **Hand lost:** return to neutral at once, and pause if it stays lost for more than a second.
-- **Show what the camera sees** as a small outline, so players can correct their position.
-
-## 5. Test
-
-Check four cases: allowed, refused, no camera, and hand leaving the picture. Chromium can use a recorded hand instead of a camera with `--use-fake-device-for-media-stream --use-file-for-fake-video-capture=hand.y4m`. Automated tests cannot judge comfort, so ask the user to play a full round.
+- Allowed, refused, no camera and hand-leaving-the-picture cases all behave.
+- The network log shows no request to Google with the release policy in place.
+- The game is fully playable with keyboard or touch.
+- The user has played a full round with the camera and finds it comfortable.
