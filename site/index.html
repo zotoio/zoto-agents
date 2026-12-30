@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Zoto Agents — Spec, Eval &amp; Cursor Top plugins for Cursor</title>
-  <meta name="description" content="Six agent plugins for shipping engineering work with confidence: zoto-spec-system plans and verifies engineering specs, zoto-eval-system generates and updates static + LLM eval suites in lock-step with code, zoto-cursor-top monitors every Cursor agent on your machine, botz-mcp-swarm tests and load-tests MCP servers, and crux-compress compresses rules and context into CRUX notation, and zoto-botz-skills consumes governed skills from the hosted botz.ai MCP server.">
+  <meta name="description" content="Agent plugins for shipping engineering work with confidence: zoto-spec-system plans and verifies engineering specs, zoto-eval-system generates and updates static + LLM eval suites, zoto-cursor-top monitors every Cursor agent, botz-mcp-swarm tests MCP servers, crux-compress compresses rules and context, zoto-botz-skills consumes governed skills, model-analysis-tools runs prompt-suite model evaluations, and open-game-studio ships browser games.">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="Zoto Agents — Spec, Eval &amp; Cursor Top plugins for Cursor">
-  <meta property="og:description" content="Plan and verify your specs. Generate and update your evals. Watch every agent. Six peer plugins for structured engineering on top of Cursor — independent, composable, free.">
+  <meta property="og:description" content="Plan and verify your specs. Generate and update your evals. Watch every agent. Peer plugins for structured engineering on top of Cursor — independent, composable, free.">
   <meta property="og:url" content="https://zotoio.github.io/zoto-agents/">
   <meta property="og:site_name" content="Zoto Agents">
 
@@ -460,6 +460,8 @@
         <li><a href="mcp-swarm/index.html">MCP Swarm</a></li>
         <li><a href="crux-compress/index.html">CRUX Compress</a></li>
         <li><a href="botz-skills/index.html">Botz Skills</a></li>
+        <li><a href="model-analysis-tools/index.html">Model Analysis</a></li>
+        <li><a href="open-game-studio/index.html">Open Game Studio</a></li>
         <li><a href="https://github.com/zotoio/zoto-agents" target="_blank" rel="noopener noreferrer">GitHub &rarr;</a></li>
       </ul>
     </div>
@@ -478,15 +480,17 @@
           <h1 class="hero-title">zoto-agents</h1>
           <p class="hero-tagline">Plan and verify your specs. Generate and update your evals. Watch every agent.</p>
           <p class="hero-description">
-            Six plugins, shipped together as peers. <strong>zoto-spec-system</strong>
+            Peer plugins, shipped together. <strong>zoto-spec-system</strong>
             decomposes complex initiatives into reviewable specs and runs them with
             adversarial verification. <strong>zoto-eval-system</strong> stamps static and LLM
             eval suites side-by-side and updates them with your confirmation when
             AI primitives change. <strong>zoto-cursor-top</strong> is a live, htop-style CLI
             that shows every Cursor agent running on your machine. <strong>botz-mcp-swarm</strong>
             captures, runs, and diagnoses MCP test suites, <strong>crux-compress</strong>
-            compresses rules and context into dense CRUX notation, and <strong>zoto-botz-skills</strong>
-            pulls governed, version-pinned skills from the hosted botz.ai MCP server.
+            compresses rules and context into dense CRUX notation, <strong>zoto-botz-skills</strong>
+            pulls governed, version-pinned skills from the hosted botz.ai MCP server,
+            <strong>model-analysis-tools</strong> designs, runs, and scores prompt-suite
+            model evaluations, and <strong>open-game-studio</strong> takes a game from idea to ship.
           </p>
           <div class="hero-actions">
             <a href="#plugins" class="btn btn-primary">Get Started</a>
@@ -619,6 +623,26 @@
                 <a href="botz-skills/index.html#install" class="plugin-card-chip">Install</a>
                 <a href="https://mcp.botz.ai" class="plugin-card-chip" target="_blank" rel="noopener noreferrer">mcp.botz.ai</a>
                 <a href="https://github.com/zotoio/zoto-agents/tree/main/plugins/zoto-botz-skills" class="plugin-card-chip" target="_blank" rel="noopener noreferrer">Source</a>
+              </div>
+            </article>
+            <!-- model-analysis-tools: version sourced from plugins/model-analysis-tools/.cursor-plugin/plugin.json -->
+            <article class="plugin-card">
+              <div class="plugin-card-header">
+                <h3 class="plugin-card-name">model-analysis-tools</h3>
+                <span class="badge badge-accent">v0.1.0</span>
+              </div>
+              <p class="plugin-card-desc">
+                Design, run, score, and compare structured prompt-suite evaluations.
+                Theme packs define the eval kind. Isolated workers answer frozen catalogs.
+                Jev is the default headline judge.
+              </p>
+              <div class="plugin-card-cta">
+                <a href="model-analysis-tools/index.html" class="btn btn-primary">Read the Docs</a>
+              </div>
+              <div class="plugin-card-chips">
+                <a href="model-analysis-tools/index.html#install" class="plugin-card-chip">Install</a>
+                <a href="https://github.com/zotoio/model-analysis-tools" class="plugin-card-chip" target="_blank" rel="noopener noreferrer">Upstream</a>
+                <a href="https://github.com/zotoio/zoto-agents/tree/main/plugins/model-analysis-tools" class="plugin-card-chip" target="_blank" rel="noopener noreferrer">Source</a>
               </div>
             </article>
             <!-- open-game-studio: version sourced from plugins/open-game-studio/.cursor-plugin/plugin.json -->
@@ -793,6 +817,16 @@
             <a href="botz-skills/index.html" class="link-card">
               <span class="link-card-title">Botz Skills</span>
               <span class="link-card-desc">Connect to mcp.botz.ai, pinning, updates, and requesting new skills.</span>
+              <span class="link-card-arrow">&rarr;</span>
+            </a>
+            <a href="model-analysis-tools/index.html" class="link-card">
+              <span class="link-card-title">Model Analysis Tools</span>
+              <span class="link-card-desc">Theme packs, isolated workers, Jev judging, CLI, and analysis MCP.</span>
+              <span class="link-card-arrow">&rarr;</span>
+            </a>
+            <a href="open-game-studio/index.html" class="link-card">
+              <span class="link-card-title">Open Game Studio</span>
+              <span class="link-card-desc">Idea-to-ship game skills, from grey-box feel through release.</span>
               <span class="link-card-arrow">&rarr;</span>
             </a>
             <a href="https://github.com/zotoio/zoto-agents" class="link-card" target="_blank" rel="noopener noreferrer">

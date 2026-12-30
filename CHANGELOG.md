@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Publish Model Analysis Tools docs at `/model-analysis-tools/`, and link that page plus Open Game Studio from the site navigation.
 - `botz-mcp-swarm` `0.13.0`: **local mode by default** (no MCP server wired up; platform mode opt-in via `mcp-swarm-platform`), skills pinned to `@zotoio/botz-mcp-swarm-cli` `0.15.0` (protocol eras), plus server-updates/tags skills from #43.
 
 ## 2026-10-29 — Marketplace `v0.8.0` (`zoto-botz-skills v0.4.0` & `botz-mcp-swarm v0.11.0`)
