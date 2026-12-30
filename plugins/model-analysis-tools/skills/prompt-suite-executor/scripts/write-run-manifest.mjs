@@ -14,7 +14,22 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { computePromptSetHash } from "./prompt-set-lib.mjs";
 
-const CODE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
+function resolveToolkitRoot(scriptDir, env = process.env) {
+  for (const candidate of [env.CURSOR_PLUGIN_ROOT, env.CLAUDE_PLUGIN_ROOT, env.MODEL_ANALYSIS_ROOT]) {
+    if (candidate && existsSync(candidate)) return resolve(candidate);
+  }
+  const pluginRoot = resolve(scriptDir, "../../..");
+  if (
+    existsSync(join(pluginRoot, "plugin.json")) ||
+    existsSync(join(pluginRoot, ".cursor-plugin", "plugin.json")) ||
+    existsSync(join(pluginRoot, "bin", "model-analysis.mjs"))
+  ) {
+    return pluginRoot;
+  }
+  return resolve(scriptDir, "../../../..");
+}
+
+const CODE_ROOT = resolveToolkitRoot(dirname(fileURLToPath(import.meta.url)));
 
 const ADJUDICATOR_MODES = new Set(["self", "independent", "human", "jev"]);
 const EVAL_RUNTIMES = new Set(["task", "sdk", "sdk-cloud"]);

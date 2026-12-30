@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { analyseScripts, toolkitRoot, workspaceRoot } from "./paths.mjs";
-import { listResults, listSuites, listThemePacks, resultSummary } from "./catalog.mjs";
+import { listResults, listSuites, listThemePacks, resultSummary, resultSummaryFromDocument } from "./catalog.mjs";
 import { runNode } from "./run-script.mjs";
 
 export { listResults, listSuites, listThemePacks, resultSummary };
@@ -37,10 +37,16 @@ export function scoreResults({
   if (ran.status !== 0) {
     throw new Error(ran.stderr || ran.stdout || "aggregate-metrics failed");
   }
+  let summary = resultSummary(resultsPath);
+  try {
+    summary = resultSummaryFromDocument(JSON.parse(ran.stdout), resultsPath);
+  } catch {
+    // Fall back to the on-disk summary if aggregate stdout is not JSON.
+  }
   return {
     results: resultsPath,
     wrote: Boolean(write),
-    summary: resultSummary(resultsPath),
+    summary,
     stdout: ran.stdout.trim(),
   };
 }

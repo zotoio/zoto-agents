@@ -48,7 +48,38 @@ if [[ -z "${SUITE}" && -z "${FROM_RUN}" ]]; then
 fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "${SCRIPT_DIR}/../../../.." && pwd)"
+
+# Toolkit root is the plugin install or the source checkout that owns these scripts.
+# Prefer explicit plugin/root env vars, then the packaged plugin layout
+# (<plugin>/skills/<skill>/scripts -> ../../..), then the checkout layout
+# (<repo>/skills/<skill>/scripts -> ../../../..).
+resolve_toolkit_root() {
+  local candidate plugin_root
+  for candidate in "${CURSOR_PLUGIN_ROOT:-}" "${CLAUDE_PLUGIN_ROOT:-}" "${MODEL_ANALYSIS_ROOT:-}"; do
+    if [[ -n "${candidate}" && -d "${candidate}" ]]; then
+      (cd "${candidate}" && pwd)
+      return 0
+    fi
+  done
+  plugin_root="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
+  if [[ -f "${plugin_root}/plugin.json" || -f "${plugin_root}/.cursor-plugin/plugin.json" || -f "${plugin_root}/bin/model-analysis.mjs" ]]; then
+    printf '%s\n' "${plugin_root}"
+    return 0
+  fi
+  (cd "${SCRIPT_DIR}/../../../.." && pwd)
+}
+
+resolve_toolkit_file() {
+  local plugin_rel="$1"
+  local checkout_rel="$2"
+  if [[ -e "${REPO_ROOT}/${plugin_rel}" ]]; then
+    printf '%s\n' "${REPO_ROOT}/${plugin_rel}"
+  else
+    printf '%s\n' "${REPO_ROOT}/${checkout_rel}"
+  fi
+}
+
+REPO_ROOT="$(resolve_toolkit_root)"
 # Hook routing, .active-run, and run output live on CURSOR_PROJECT_DIR when set
 # so tests can use a temp workspace without touching a live evaluation.
 WORKSPACE_ROOT="${CURSOR_PROJECT_DIR:-$REPO_ROOT}"
@@ -126,10 +157,10 @@ ASSERT_ARGS=()
 if [[ "${FORCE}" -eq 1 ]]; then
   ASSERT_ARGS+=(--force)
 fi
-node "${REPO_ROOT}/skills/prompt-suite-executor/scripts/assert-run-available.mjs" --repo-root "${WORKSPACE_ROOT}" "${ASSERT_ARGS[@]}" || exit 1
+node "$(resolve_toolkit_file "skills/prompt-suite-executor/scripts/assert-run-available.mjs" "skills/prompt-suite-executor/scripts/assert-run-available.mjs")" --repo-root "${WORKSPACE_ROOT}" "${ASSERT_ARGS[@]}" || exit 1
 
 # Reset hook routing state so parallel dispatches do not inherit stale mappings.
-CURSOR_PROJECT_DIR="${WORKSPACE_ROOT}" node "${REPO_ROOT}/hooks/reset-run-state.mjs" >/dev/null
+CURSOR_PROJECT_DIR="${WORKSPACE_ROOT}" node "$(resolve_toolkit_file "hooks/reset-run-state.mjs" "hooks/reset-run-state.mjs")" >/dev/null
 printf '%s\n' "${REL_OUT_DIR}" > "${ACTIVE_RUN_FILE}"
 
 jq -r '.prompts[] | @json' "${SUITE}" | while IFS= read -r row; do

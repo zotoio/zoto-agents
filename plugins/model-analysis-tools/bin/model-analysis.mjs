@@ -12,7 +12,7 @@ import {
   scoreResults,
 } from "../src/index.mjs";
 
-function usage(message = null) {
+function usage(message = null, exitCode = 2) {
   if (message) process.stderr.write(`${message}\n`);
   process.stderr.write(`Usage:
   model-analysis themes
@@ -25,7 +25,7 @@ function usage(message = null) {
   model-analysis design --theme <pack> | --type <scenario> [--mcp-server <spec>] [--count n] [--write] [--out <file>]
   model-analysis mcp [--http] [--port 8765]
 `);
-  process.exit(2);
+  process.exit(exitCode);
 }
 
 function flag(argv, name) {
@@ -55,7 +55,7 @@ function print(data) {
 
 const argv = process.argv.slice(2);
 const command = argv[0];
-if (!command || command === "-h" || command === "--help") usage();
+if (!command || command === "-h" || command === "--help") usage(null, 0);
 
 loadWorkspaceEnv();
 

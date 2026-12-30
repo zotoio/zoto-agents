@@ -76,3 +76,7 @@ export function listResults({ workspace } = {}) {
 export function resultSummary(path) {
   return publicResultSummary(readJson(path), path.split("/").pop(), path);
 }
+
+export function resultSummaryFromDocument(doc, path) {
+  return publicResultSummary(doc, path.split("/").pop(), path);
+}
