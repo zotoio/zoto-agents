@@ -1,5 +1,15 @@
 # Bevy (Rust ECS) Setup & Offscreen Capture Guide
 
+Use when: building a Bevy game or capturing Bevy frames offscreen.
+
+## High-Impact Rules
+
+1. Keep every `bevy_*` crate pinned to the exact same Bevy minor version.
+2. Add `[profile.dev] opt-level = 1` and `[profile.dev.package."*"] opt-level = 3` so dev builds stay playable.
+3. Verify current API shapes in `~/.cargo/registry/src/.../bevy-*` rather than guessing from older releases.
+4. Enable `features = ["jpeg"]` on `bevy` if glTF textures use `.jpg` (otherwise textures silently load white).
+5. Capture headless Linux builds with a dedicated offscreen binary using `RenderTarget::Image` and `TimeUpdateStrategy::ManualDuration`, never the windowed binary under virtual X.
+
 ## Cargo Manifest Pattern
 
 Resolve the latest stable release with `cargo add bevy`, pin the exact version, and optimize dependencies in dev builds:

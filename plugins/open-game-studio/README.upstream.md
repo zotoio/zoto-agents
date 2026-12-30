@@ -185,6 +185,25 @@ The agent loads **`game-director`** (or **`d20-inception`** when invoked), turns
 
 ---
 
+## Skill Layout (Agent Skills spec)
+
+Each skill is a folder under `skills/<name>/` with a `SKILL.md` (frontmatter, an intent decision table, always-on rules, and a `Done when` list) and optional `references/`, `scripts/` and `assets/`. The table tells the agent which reference or script to load for each intent, so only what a run needs enters context. Deterministic steps live in `scripts/` with `--help`; secrets are read only from environment variables.
+
+Check the layout with the Agent Skills reference validator, which is installed separately:
+
+```bash
+pip install --user git+https://github.com/agentskills/agentskills.git#subdirectory=skills-ref
+for d in skills/*/; do skills-ref validate "$d"; done
+```
+
+Measure the token cost of a typical run against a git ref:
+
+```bash
+node scripts/skill-token-report.mjs --before origin/main --scenario scripts/fixtures/token-scenario-fast-track.json
+```
+
+---
+
 ## Local Validation & Testing
 
 Requires Node.js >= 20 and Python 3.10+ (`pnpm` recommended; zero npm dependencies needed to validate the plugin itself):
@@ -200,6 +219,7 @@ This runs:
 - `pnpm run test:build-mode` — unit-tests `scripts/classify-build-mode.mjs` (Fast Track / Staged / Full Studio classification, exact threshold boundaries, escalation & de-escalation logging, CLI persistence).
 - `pnpm run test:quality` — unit-tests the starter `@demos/quality` mirror (capability classification, persistence, governor hysteresis, LOD0 viewmodels).
 - `pnpm run test:skill-chains` — fixture-first skill-chain runtime, model router, Jev Box/image headers, and the seeded **1024-node** design graph (entropy fractal + human steering).
+- `pnpm run test:skill-tools` — checks the Agent Skills layout: every `SKILL.md` stays under 300 lines with an intent decision table whose references and scripts resolve, no orphan reference files, the adaptive-quality gate script (template pass and seeded failures), the eight-intent routing fixture (`scripts/fixtures/routing-qa.json`), and the package-and-ship safety guards (butler live-push refusal, Cloudflare purge dry run, shipping security checks).
 
 ---
 

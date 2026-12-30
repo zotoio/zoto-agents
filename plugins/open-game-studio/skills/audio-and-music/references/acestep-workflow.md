@@ -1,6 +1,38 @@
 # ACE-Step 1.5 Local & API Music Workflow
 
+Use when: composing full instrumentals, boss themes, biome loops, stems, or intro scores, and cutting seamless loops.
+
 Verified against `ACE-Step/ACE-Step-1.5` (`2e59c9d0`, MIT — recommended) and `ACE-Music/ACE-Step` v1 (`2571b814`, Apache-2.0 — legacy notes below).
+
+Use **`ACE-Step/ACE-Step-1.5`** (MIT code & weights, faster, supports `ACESTEP_API_KEY`) as the primary local music engine. `ACE-Music/ACE-Step` (v1, Apache-2.0) is also cataloged for legacy checkpoints, but **do not run v1's `infer-api.py` or `trainer-api.py`** — both hardcode an unauthenticated `0.0.0.0:8000` bind (`infer-api.py` also accepts arbitrary `output_path` writes).
+
+## Script
+
+Use the hardened env-var client bundled with this skill (loopback `http://127.0.0.1:8001` by default; never store keys in plaintext `config.json` or CLI flags):
+
+```bash
+python3 <this-skill-dir>/scripts/acestep_client.py health
+
+# CLI syntax example only — replace caption, BPM, and key with the user's own game mood
+python3 <this-skill-dir>/scripts/acestep_client.py generate \
+  --caption "<mood, instrumentation, energy from the user's brief>, instrumental only" \
+  --bpm 120 --key-scale "D minor" --duration 32 \
+  -o assets/audio/track_raw.mp3
+```
+
+Cut a bar-aligned seamless loop with equal-power crossfading (`ffmpeg`/`ffprobe` + `numpy`):
+
+```bash
+python3 <this-skill-dir>/scripts/loop_audio.py assets/audio/track_raw.mp3 \
+  --bpm 120 --bars 8 --start-bars 2 --xfade 0.5 \
+  -o public/assets/audio/track_loop.ogg
+```
+
+Write `.ogg` (Ogg Vorbis) for Godot/Bevy/Unity and `.ogg` + `.mp3`/`.m4a` fallback for Safari/iOS browsers.
+
+Usage: `python3 <this-skill-dir>/scripts/acestep_client.py {health,generate} [options]` (`--help`, `generate --help`). Env: `ACESTEP_API_URL` (default `http://127.0.0.1:8001`), `ACESTEP_API_KEY`.
+
+Usage: `python3 <this-skill-dir>/scripts/loop_audio.py <input> -o <out.ogg|.mp3|.wav|.flac> (--bpm N --bars N | --length S)` (`--help` for options).
 
 ## Safe Local Server Startup
 

@@ -17,6 +17,8 @@ const ROOT = realpathSync(path.resolve(__dirname, ".."));
 
 const errors = [];
 const warnings = [];
+const SKILL_MD_HARD_LINE_LIMIT = 300;
+const SKILL_MD_TARGET_LINES = 150;
 
 function fail(msg) {
   errors.push(msg);
@@ -256,8 +258,19 @@ function validateSkills() {
       fail(`skills/${d.name}/SKILL.md description must be 20–1024 chars (got ${(meta.description || "").length})`);
     }
     const lineCount = body.split("\n").length;
-    if (lineCount > 500) {
-      warn(`skills/${d.name}/SKILL.md body is ${lineCount} lines (recommended <= 500)`);
+    if (lineCount >= SKILL_MD_HARD_LINE_LIMIT) {
+      fail(`skills/${d.name}/SKILL.md body is ${lineCount} lines (hard limit is under ${SKILL_MD_HARD_LINE_LIMIT})`);
+    } else if (lineCount > SKILL_MD_TARGET_LINES) {
+      warn(`skills/${d.name}/SKILL.md body is ${lineCount} lines (target 60-${SKILL_MD_TARGET_LINES}; move detail into references/)`);
+    }
+
+    const rawLines = raw.split("\n");
+    const frontmatterBlock = rawLines.slice(1, rawLines.indexOf("---", 1));
+    for (const line of frontmatterBlock) {
+      const m = line.match(/^(name|description|license|compatibility):\s*([^"'\s].*)$/);
+      if (m && m[2].includes(": ")) {
+        fail(`skills/${d.name}/SKILL.md frontmatter ${m[1]} is an unquoted YAML scalar containing ': ' (quote the value)`);
+      }
     }
 
     // Check referenced local files (references/*.md and scripts/*)
@@ -266,6 +279,14 @@ function validateSkills() {
       const target = path.join(skillDir, ref);
       if (!existsSync(target)) {
         fail(`skills/${d.name}/SKILL.md references missing local path: ${ref}`);
+      }
+    }
+    for (const file of markdownUnder(skillDir)) {
+      const text = readFileSync(file, "utf8");
+      for (const [, ref] of text.matchAll(/<this-skill-dir>\/((?:references|scripts|assets)\/[A-Za-z0-9._/-]*[A-Za-z0-9])/g)) {
+        if (!existsSync(path.join(skillDir, ref))) {
+          fail(`${path.relative(ROOT, file)} references missing skill path: ${ref}`);
+        }
       }
     }
   }

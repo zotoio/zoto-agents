@@ -1,91 +1,55 @@
 ---
 name: skill-chain-orchestrator
-description: Deterministic yet evolving skill chains orchestrated with TypeSafe Jev (Noul, Choice, Score, Box + images). LLMs generate Jev feed only; Jev makes bulk decisions; high-end models reserved for design and qualitative human-interaction reviews. Includes a seeded 1024-node gameplay×aesthetics×features branching graph with entropy fractal edges and human steering. Use when routing D20 phases, selecting specialist skills, or steering design space.
+description: "Deterministic, evolving skill chains routed by TypeSafe Jev (Noul, Choice, Score, Box + images) over a seeded 1024-node gameplay, aesthetics and features design graph with entropy fractal edges, human steering and a novelty gate. Use when routing D20 phases, picking specialist skills, walking or steering design space, checking clone risk, running scripts/skill-chains, or wiring Jev, Ollama or OpenAI-compatible feeds."
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.5.0"
+  version: "1.6.0"
 ---
 
 # Skill Chain Orchestrator (Jev + Design Graph)
 
-Own **decision routing** for Open Game Studio: reproducible skill chains, build-mode routing (`Fast Track` | `Staged` | `Full Studio` via plugin-root scripts/classify-build-mode.mjs), a **1024-node** multidimensional design graph, and TypeSafe **Jev** as the bulk decision engine. Large language models only **generate the feed** Jev consumes (candidates, rubrics, compressed state). Opus, Astra, and other high-end models are reserved for **design / qualitative human-interaction review**.
+Owns **decision routing** for Open Game Studio: reproducible skill chains, build-mode routing, a **1024-node** design graph, and TypeSafe **Jev** as the bulk decision engine. Done means the chain ran with a reproducible fingerprint, novelty was cleared before art spend, and the next specialist skill is chosen.
 
-**Build-mode visibility:** include the active `build_mode`, `mode_reason`, and switch cue (e.g. `"say 'switch to Full Studio'"`) whenever a chain starts, transitions stages, or escalates. Fast Track skips early stage separation, **not** release gates (including Jev visual-QA, adaptive quality, mechanic onboarding & Help Codex, and hero-quality viewmodels).
+The runtime lives at `<plugin-root>/scripts/skill-chains/` (shared across skills, not under this skill folder). Import surface: `<plugin-root>/scripts/skill-chains/index.mjs`.
 
-**Novelty standing rule:** always bias walks and Jev feeds toward **novel variants or complete breaks** from existing games and pop culture (see `../game-director/references/novelty-and-tropes.md` and plugin-root scripts/skill-chains/novelty-steer.mjs). Saturated default cells are demoted; clone-risk Noul high or break Score low → escalate qualitative review, do not proceed to art spend.
+## Always-on rules
 
-## 1. Load Shared Runtime (not every reference)
+- **Jev proposes; code promotes.** Confidence gates: `act | ask_human | deny | abstain`.
+- Large language models only **generate the feed** Jev consumes (candidates, rubrics, compressed state). Opus, Astra, and other high-end models are reserved for **design and qualitative human-interaction review**.
+- **Novelty gate:** bias walks and Jev feeds toward novel variants or complete breaks. High clone-risk Noul or low break Score → escalate qualitative review; no art spend.
+- **The graph is internal routing space only.** Never show its labels to the user as a genre or starter-idea option list. Elicit the user's own idea first.
+- Show `build_mode` (**Fast Track** / **Staged** / **Full Studio**), `mode_reason`, and the switch cue (e.g. `say 'switch to Full Studio'`) whenever a chain starts, changes stage, or escalates.
+- Fast Track skips early stage separation, **not** release gates (Jev visual-QA, adaptive quality, mechanic onboarding and Help Codex, hero-quality viewmodels).
+- Secrets come only from the environment (never a CLI `--api-key`). Fixture mode is the default.
+- Confirm with the user before paid live Jev spend.
 
-Reusable code lives at plugin-root scripts/skill-chains/ (shared across skills; not under this skill folder):
+## Intent decision table
 
-```bash
-node <plugin-root>/scripts/skill-chains/cli.mjs graph --seed d20-graph-v1
-node <plugin-root>/scripts/skill-chains/cli.mjs walk --seed d20-graph-v1 --steps 5
-node <plugin-root>/scripts/skill-chains/cli.mjs run --chain game-production
-node <plugin-root>/scripts/skill-chains/cli.mjs run --chain game-production --feed ollama --feed-cache ./artifacts/feed-cache.json
-node <plugin-root>/scripts/skill-chains/cli.mjs run --chain game-production --feed deterministic
-```
-
-Import surface: plugin-root scripts/skill-chains/index.mjs.
-
-Read deeper only as needed:
-- `references/architecture.md` — roles, evolution, token optimization
-- `references/api-contract.md` — Jev / Box / images (no invented APIs)
-- `references/gaps.md` — documented gaps (including “Bok” → Box)
-- `references/unconventional-rubrics.md` — metric reuse + safeguards
-
-## 2. 1024-Node Branching Matrix
-
-First design graph: plugin-root scripts/skill-chains/dimensions.json.
-
-| Axis | Size | Meaning |
+| Intent or trigger | What to do | Load reference / run script |
 | --- | --- | --- |
-| Gameplay types | 16 | Genre / verb families |
-| Aesthetics | 8 | Visual / mood languages |
-| Features | 8 | Mode / persistence packs |
+| Run or inspect the skill chain | Run the `game-production` chain (fixture Jev by default). Read only what you need. | `references/architecture.md`; run `node <plugin-root>/scripts/skill-chains/cli.mjs --help` |
+| Wire chains into `game-director` | After the user's idea and quick-win loop are recorded, orient on the graph, run the chain, persist memory, then continue phase skills. | `references/director-wiring.md`, `../game-director/references/elicitation.md` |
+| Set or change build mode | Classify with `<plugin-root>/scripts/classify-build-mode.mjs`; record switches. | `../game-director/references/build-modes.md` |
+| Check novelty or clone risk | Step `S02b_novelty_gate` decides clone risk, novelty path, and break strength before the branch Choice. | `references/novelty-gate.md`, `../game-director/references/novelty-and-tropes.md` |
+| Explore the 1024-node design graph | `graph` for a summary, `walk` for a seeded entropy walk. | `references/design-graph.md` |
+| Human steering of design space | `steer --memory <path>` to pin or reshape; never store secrets. | `references/design-graph.md` |
+| Call Jev (Noul, Choice, Score, Box, images) | Use only verified fields. Live mode needs `TYPESAFE_API_KEY` or `JEV_API_KEY`; check with `node ../game-director/scripts/probe_credentials.mjs`. | `references/api-contract.md` |
+| Generate or replay the LLM feed, choose model tiers, tune tokens | `--feed deterministic` offline; `--feed ollama` or `openai` live with `--feed-cache` for replay. | `references/architecture.md` |
+| Reuse scores, boxes, or entropy for routing | Apply the reuse rule with its safeguard; quality safeguards always win. | `references/unconventional-rubrics.md` |
+| Visual checkpoint (hero GLB turntable, 60 fps WebGL capture) | Run the Jev visual-QA gate (`d20-visual-qa` / MCP `d20_visual_qa`) before frontier qualitative review. | `references/director-wiring.md`; `../ai-asset-pipeline/scripts/visual_qa_jev.py` |
+| "Bok", multipart upload, or another unsupported surface | Check documented gaps; do not invent APIs. | `references/gaps.md` |
 
-**16 × 8 × 8 = 1024** nodes. Edges combine local axis neighbors, **entropy-weighted fractal sibling jumps**, and optional **human steering** (pins, forbids, reshape bias, edge boost/suppress). Same seed → same graph fingerprint and walks.
+## Novelty gate
 
-> **Internal routing space only:** never present `dimensions.json` labels to the user as a fixed genre or starter-idea option list. Always elicit the user's own idea first (`game-director` §2) before orienting on the graph.
+- Runs as chain step `S02b_novelty_gate`, before the branch Choice and before any art spend.
+- Commit to one path: novel variant, complete break, or hostile homage.
+- A `deny` or `ask_human` outcome goes to the user or a high-end review. Never skip it.
+- The user's **Avoid** list and explicit homage requests override; otherwise novelty wins.
 
-Human steer (persisted in local memory JSON — never secrets):
+## Done when
 
-```bash
-node <plugin-root>/scripts/skill-chains/cli.mjs steer --memory ./artifacts/chain-memory.json --pin 42 --reshape-gameplay 3
-```
-
-## 3. Skill Chain Contract
-
-Default chain: plugin-root scripts/skill-chains/chains/game-production.chain.json.
-
-| Layer | Owns |
-| --- | --- |
-| Deterministic code | Graph walk, gates, hashing, scaffolds, memory I/O, offline feed fallback |
-| Cheap LLM (built-in Ollama / OpenAI-compatible) | Candidates, rubrics, state drafts for Jev; cached for replay |
-| Jev System One | Noul / Choice / Score / **Box** (+ image assets) decisions |
-| High-end LLM | **Original design** (short seed) + qualitative / human-interaction review — never token-heavy feed |
-
-**Jev proposes; code promotes.** Confidence gates: `act | ask_human | deny | abstain`. Box act floor: confidence `>= 0.3` (`BOX_MIN_CONF`, matching splat-explode / presentation sandbox).
-
-Fixture mode is default (no API key). Live mode requires `TYPESAFE_API_KEY` or `JEV_API_KEY` in the environment — never CLI `--api-key`.
-
-```bash
-node skills/game-director/scripts/probe_credentials.mjs   # includes TYPESAFE_API_KEY / JEV_API_KEY = SET|MISSING
-```
-
-## 4. Wire Into Game Director
-
-1. After **user-first elicitation** (user's own idea + quick-win core loop captured in `design/game-brief.md`, novelty path recorded — never a canned starter concept), orient on the graph (`cli.mjs graph` / `walk`) using intent, innovation, and focus — novelty edge bias is on by default.
-2. Run `game-production` chain (fixture or live): `S02b_novelty_gate` forces clone-risk / novelty-path / break-strength decisions before branch Choice.
-3. When reuse signals set `escalateQualitativeReview` (including high clone-risk), call a **high-end** model for human-facing design review only — do not dump token-heavy generation onto Opus/Astra, and do not spend art until novelty is cleared.
-4. Persist optimizer memory under `artifacts/chain-memory.json` so token use improves organically across sessions.
-5. At every visual checkpoint (post-Blender `<25k`-tri hero GLB turntable or post-Playwright 60 fps WebGL capture), run the cheap **Jev automated visual-QA gate** (`ai-asset-pipeline/scripts/visual_qa_jev.py` / `d20-visual-qa` / MCP `d20_visual_qa`) before escalating to frontier qualitative review.
-6. Continue phase skills from `game-director` / `d20-orchestrator` as usual.
-
-## 5. Security
-
-- No new npm dependencies for the runtime (Node built-ins only).
-- Secrets only in env; memory store refuses `api_key` / `sk-` shaped payloads.
-- Image / Box requests send `TypeSafe-Danger-Zone-Images: true` only when needed (dreamer-ready upstream feature — see gaps).
-- Confirm before paid live Jev spend.
+- The chain run or walk is reproducible (chain version, seed, memory snapshot, feed cache).
+- Novelty is cleared, or escalated to qualitative review with art spend held.
+- `ask_human` and `deny` gate outcomes were handled, not skipped.
+- The active build mode and reason were shown, and any switch recorded.

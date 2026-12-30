@@ -114,7 +114,7 @@ function inspectFile(filePath) {
     findings.push(...checkGameLibraries(base, deps));
     if (deps["@colyseus/auth"]) {
       findings.push(
-        `${base}: @colyseus/auth detected — fail-closed check required: verify JWT_SECRET is non-empty at startup (otherwise @colyseus/auth silently accepts client tokens) and pin pnpm.overrides for uuid >= 11.1.1 and semver >= 7.8.6.`
+        `${base}: @colyseus/auth detected — fail-closed check required: verify JWT_SECRET is non-empty at startup (otherwise @colyseus/auth silently accepts client tokens) and pin overrides for uuid >= 11.1.1 and semver >= 7.8.6 in pnpm-workspace.yaml (pnpm 11+ ignores package.json pnpm.overrides).`
       );
     }
   } else if (/^vite\.config\.(?:js|mjs|cjs|ts|mts)$/.test(base)) {
