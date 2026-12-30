@@ -1,47 +1,48 @@
-# Animation State Machine, `SkeletonUtils` & VRM Expressions
+# Mesh2Motion & `three-vrm` Pipelines
+
+Use when: rigging or retargeting a 3D GLB with Mesh2Motion, or loading a VRM anime/stylized avatar.
 
 Verified against `three@0.188.0` and `@pixiv/three-vrm@3.7.0`.
 
-## Reusable Character Animator (`AnimationMixer` + Crossfade)
+**Mesh2Motion** (MIT platform + **CC0** skeletons & 170+ animations for human, quadruped, bird, dragon, shark, spider, etc.) rigs and retargets GLBs. **`@pixiv/three-vrm`** (`@^3.7.0`, MIT) runs VRM avatars with spring-bone hair/clothing physics, facial expressions, and eye `lookAt`.
+
+## 1. Mesh2Motion Pipeline (3D Heroes & Creatures)
+
+1. Start from a clean T-pose or A-pose GLB (Blender, procedural, or `ai-asset-pipeline`).
+2. Load the GLB in Mesh2Motion (`app.mesh2motion.org` or self-hosted `pnpm install && pnpm run dev` from `Mesh2Motion/mesh2motion-app`).
+3. Fit the matching skeleton preset (`human`, `fox`, `horse`, `bird`, `dragon`, `shark`, `snake`, `spider`, `kaiju`), preview weight skinning, select clips from the 170+ CC0 library (idle, walk, run, jump, attack, hit, die), and export a single combined **GLB**.
+4. Place the exported `.glb` in `public/assets/models/` and record its real-world height in meters in the project's asset manifest (e.g., `1.8m tall`).
+5. **Security note when self-hosting Mesh2Motion:** `src/lib/UI.ts` assigns raw bone names to `.innerHTML` (`show_selected_bone_overlay`), which creates DOM XSS if you open untrusted third-party GLB/FBX models on a shared origin. Run Mesh2Motion locally on `127.0.0.1` (or patch `.innerHTML` → `.textContent`) and only open trusted models.
+
+## 2. `@pixiv/three-vrm` Pipeline (3D Anime & Stylized Avatars)
+
+```bash
+pnpm add @pixiv/three-vrm
+```
+
+Register `VRMLoaderPlugin` on Three.js `GLTFLoader`, optimize joint matrices, and call `vrm.update(delta)` every frame so spring bones (hair/skirts), expressions, and lookAt animate smoothly:
 
 ```ts
 import * as THREE from "three";
-import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { VRMLoaderPlugin, VRMUtils, type VRM } from "@pixiv/three-vrm";
 
-export class CharacterAnimator {
-  readonly root: THREE.Object3D;
-  readonly mixer: THREE.AnimationMixer;
-  private readonly actions = new Map<string, THREE.AnimationAction>();
-  private current: string | null = null;
+export async function loadVrmAvatar(url: string, scene: THREE.Scene): Promise<VRM> {
+  const loader = new GLTFLoader();
+  loader.register((parser) => new VRMLoaderPlugin(parser));
+  const gltf = await loader.loadAsync(url);
+  const vrm = gltf.userData.vrm as VRM;
 
-  constructor(sourceScene: THREE.Object3D, clips: THREE.AnimationClip[]) {
-    this.root = SkeletonUtils.clone(sourceScene);
-    this.mixer = new THREE.AnimationMixer(this.root);
-    for (const clip of clips) {
-      this.actions.set(clip.name.toLowerCase(), this.mixer.clipAction(clip));
-    }
-  }
+  VRMUtils.removeUnnecessaryVertices(gltf.scene);
+  VRMUtils.combineSkeletons(gltf.scene);
+  vrm.scene.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) obj.frustumCulled = false;
+  });
+  // VRM 0.x faces -Z; rotate to match +Z forward if needed:
+  VRMUtils.rotateVRM0(vrm);
 
-  play(name: string, fadeSeconds = 0.16, loopOnce = false): void {
-    const key = name.toLowerCase();
-    if (this.current === key) return;
-    const next = this.actions.get(key);
-    if (!next) return;
-
-    next.reset();
-    next.setLoop(loopOnce ? THREE.LoopOnce : THREE.LoopRepeat, loopOnce ? 1 : Infinity);
-    next.clampWhenFinished = loopOnce;
-    next.fadeIn(fadeSeconds).play();
-
-    if (this.current) {
-      this.actions.get(this.current)?.fadeOut(fadeSeconds);
-    }
-    this.current = key;
-  }
-
-  update(dt: number): void {
-    this.mixer.update(dt);
-  }
+  scene.add(vrm.scene);
+  return vrm;
 }
 ```
 

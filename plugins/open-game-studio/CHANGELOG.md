@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.0
+
+- Sync from public `zotoio/D20` @ `f5ebbb042d248f845428f1935561988442698211` (D20 PR #23, `v1.6.0`; federated `ref: "main"` kept because no `v1.6.0` tag exists):
+  - **Agent Skills spec layout:** All 19 skills refactored to the agentskills.io Agent Skills spec. Each `SKILL.md` is under 300 lines and carries an intent decision table linking to `references/*.md` and `scripts/`; detailed guidance moved into per-capability references (no content removed).
+  - **New scripts:** `check_adaptive_gate.mjs`, `skill-token-report.mjs`, `test-skill-tools.mjs`, intro video, butler release, Cloudflare purge and shipping security helpers, plus `--help` on existing scripts.
+  - **Docs & validation:** Synced `validate-plugin.mjs`, `test-tools.mjs`, `memories/core/d20-agent-skills-layout.memory.md`, and rebuilt `.crux/memory-index.yml`.
+- Bumped marketplace plugin versions (`package.json`, `plugin.json`, `.cursor-plugin/plugin.json`, `.claude-plugin/plugin.json`, `d20-release-pin.json`) to `1.6.0` and updated federated pins in `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json` to `f5ebbb042d248f845428f1935561988442698211`.
+- Added `test:skill-tools` script (and wired it into `test`) in `plugins/open-game-studio/package.json`.
+- Regenerated `site/open-game-studio/index.html` from `README.upstream.md`.
+
 ## 1.5.0
 
 - Sync from public `zotoio/D20` @ `2d44e6eacfcfed9ea20517cf7c58dc83b6dd7230` (D20 PR #22, `v1.5.0`; federated `ref: "main"` kept until the `v1.5.0` tag exists):

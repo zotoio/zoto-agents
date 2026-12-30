@@ -19,9 +19,24 @@ import { pathToFileURL } from "node:url";
 const DT = 1 / 60;
 const BOTS = ["idle", "careful", "greedy"];
 
+const USAGE = "Usage: node run_bots.mjs <rules-module> [--seeds 40] [--max-seconds 240] [--json]";
+const HELP = `${USAGE}
+
+Plays the rules module with the idle, careful and greedy bots, then checks that the level is fair.
+The module exports createSim(seed) and bots { idle, careful, greedy }.
+
+Options:
+  --seeds <n>        seeds per bot, 1 to 10000 (default 40)
+  --max-seconds <n>  run length cap, 1 to 10000 (default 240)
+  --json             print the results as JSON
+  -h, --help         show this help
+
+Environment variables: none.
+Exit codes: 0 balanced, 1 a gate failed, 2 bad usage or module.`;
+
 function usageError(message) {
   console.error(`run_bots.mjs error: ${message}`);
-  console.error("Usage: node run_bots.mjs <rules-module> [--seeds 40] [--max-seconds 240] [--json]");
+  console.error(USAGE);
   process.exit(2);
 }
 
@@ -29,7 +44,10 @@ function parseArgs(argv) {
   const args = { module: null, seeds: 40, maxSeconds: 240, json: false };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
-    if (k === "--json") args.json = true;
+    if (k === "--help" || k === "-h") {
+      console.log(HELP);
+      process.exit(0);
+    } else if (k === "--json") args.json = true;
     else if (k === "--seeds" || k === "--max-seconds") {
       const n = Number(argv[++i]);
       if (!Number.isInteger(n) || n < 1 || n > 10000) usageError(`${k} needs a whole number from 1 to 10000`);

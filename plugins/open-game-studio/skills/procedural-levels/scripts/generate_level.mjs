@@ -21,6 +21,22 @@ let file = null;
 let out = null;
 let preview = false;
 const argv = process.argv.slice(2);
+if (argv.includes("--help") || argv.includes("-h")) {
+  console.log(`Usage: node generate_level.mjs <tileset.json> [options]
+
+Options:
+  --width N        columns, 2-256 (default 16)
+  --height N       rows, 2-256 (default 12)
+  --seed N         same seed gives the same level (default 1)
+  --min-reach F    share of walkable cells that must be connected (default 0.8)
+  --attempts N     tries before giving up (default 200)
+  --out FILE       write the level as JSON
+  --preview        print an ASCII map with S (start) and E (exit)
+  -h, --help       show this help
+
+Exit codes: 0 playable level, 1 no playable level or unreadable tileset, 2 bad usage.`);
+  process.exit(0);
+}
 for (let i = 0; i < argv.length; i++) {
   const k = argv[i];
   if (k in NUMBERS) {

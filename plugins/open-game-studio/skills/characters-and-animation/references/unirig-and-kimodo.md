@@ -1,5 +1,7 @@
 # UniRig and Kimodo
 
+Use when: a body no preset fits needs auto-rigging, or a movement must be generated from text.
+
 **UniRig was run from start to finish on an RTX 4090. Kimodo was installed and its servers started, but its models were not downloaded** because their licences need the user's yes. Install both outside the game folder, each in its own Python environment, and run one GPU job at a time.
 
 ## UniRig: Automatic Rigging
