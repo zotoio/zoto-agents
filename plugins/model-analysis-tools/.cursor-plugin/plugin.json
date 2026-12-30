@@ -1,0 +1,26 @@
+{
+  "name": "model-analysis-tools",
+  "displayName": "Model Analysis Tools",
+  "version": "0.1.0",
+  "description": "Design, run, score, and compare structured prompt-suite evaluations against AI models. Theme packs define the eval kind. Isolated workers answer frozen catalogs. Code applies deterministic checks. Jev, through @typesafe-ai/sdk, is the default headline judge.",
+  "author": {
+    "name": "zotoio",
+    "email": "plugins@zotoio.com"
+  },
+  "homepage": "https://github.com/zotoio/zoto-agents/tree/main/plugins/model-analysis-tools",
+  "repository": "https://github.com/zotoio/zoto-agents",
+  "license": "MIT",
+  "keywords": [
+    "agent-plugins",
+    "prompt-suites",
+    "model-eval",
+    "jev",
+    "typesafe"
+  ],
+  "category": "developer-tools",
+  "logo": "assets/logo.svg",
+  "skills": "./skills/",
+  "commands": "./commands/",
+  "hooks": "./hooks/hooks.json",
+  "mcpServers": "./mcp.json"
+}

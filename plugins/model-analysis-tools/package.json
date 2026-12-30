@@ -1,0 +1,26 @@
+{
+  "name": "@zoto-agents/model-analysis-tools",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Model Analysis Tools plugin packaged for the zoto-agents marketplace (synced from zotoio/model-analysis-tools).",
+  "bin": {
+    "model-analysis": "bin/model-analysis.mjs"
+  },
+  "scripts": {
+    "sync-upstream": "node scripts/sync-upstream.mjs",
+    "check-upstream": "node scripts/sync-upstream.mjs --check",
+    "validate": "node scripts/validate-plugin.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "@cursor/sdk": "1.7.0",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@typesafe-ai/sdk": "0.7.0",
+    "dotenv": "18.0.10",
+    "zod": "4.6.7"
+  }
+}
