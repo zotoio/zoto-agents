@@ -4,7 +4,7 @@ description: "Add webcam control to a browser game with MediaPipe Tasks Vision. 
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.6.0"
+  version: "1.6.1"
   repos: google-ai-edge/mediapipe
 ---
 

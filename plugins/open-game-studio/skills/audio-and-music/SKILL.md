@@ -4,7 +4,7 @@ description: "Local-first game audio with Tone.js adaptive Web Audio, ACE-Step A
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.6.0"
+  version: "1.6.1"
   repos: Tonejs/Tone.js, ACE-Step/ACE-Step-1.5, ACE-Music/ACE-Step, chr15m/jsfxr, hexgrad/kokoro, htdt/godogen
 ---
 

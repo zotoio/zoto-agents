@@ -1,7 +1,7 @@
 {
   "$comment": "How sync-upstream.mjs turns a zotoio/D20 git commit into this marketplace plugin. Every content change made to upstream files is listed here.",
   "repo": "zotoio/D20",
-  "defaultRef": "f5ebbb042d248f845428f1935561988442698211",
+  "defaultRef": "285da4feb293c9f9ce45b9deed3b67d18a85471f",
   "layout": [
     {
       "from": "hooks/",
