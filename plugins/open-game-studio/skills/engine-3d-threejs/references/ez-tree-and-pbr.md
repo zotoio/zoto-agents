@@ -1,8 +1,29 @@
 # EZ-Tree Foliage, PBR Lighting & Shader Recipes
 
+Use when: adding procedural trees or forests, or setting up PBR lighting and HDR post-processing.
+
 Verified against `three@0.188.0` and `@dgreenheck/ez-tree@1.1.0`.
 
 ## `@dgreenheck/ez-tree` Recipes
+
+### Quick Start
+
+```ts
+import { Tree } from "@dgreenheck/ez-tree";
+
+const tree = new Tree();
+tree.loadPreset("Ash Medium");
+tree.options.seed = 42;
+tree.generateLODs(); // automatic THREE.LOD switching at 100 and 250 units
+scene.add(tree);
+
+// In animation loop:
+tree.update(elapsedSeconds); // wind sway shared across all LOD levels
+```
+
+For large forests (50+ trees), call `tree.createGeometry(detail)` once per tree archetype to get raw `{ branches, leaves }` `BufferGeometry` pairs and render them with `THREE.InstancedMesh` to keep draw calls low.
+
+EZ-Tree changes built-in materials with `onBeforeCompile`, so use it with `WebGLRenderer`. For sky, water, grass, terrain, reflections and post-processing, load `worlds-and-atmosphere`.
 
 ### Single Hero Tree with LODs and Wind
 

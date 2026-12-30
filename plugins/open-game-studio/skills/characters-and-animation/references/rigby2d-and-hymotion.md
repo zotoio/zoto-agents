@@ -1,5 +1,7 @@
 # 2D Skeletal Animation (`Rigby2D`) & Text-to-Motion (`HY-Motion-1.0`)
 
+Use when: animating 2D characters with Rigby2D, or considering HY-Motion-1.0 for humanoid text-to-motion.
+
 Verified against `jaisurya-dev-art/rigby2d` (`bca60e9c`, MIT OR Apache-2.0 code; proprietary Demo Content License v1.0) and `Tencent-Hunyuan/HY-Motion-1.0` (`c71ea6c6`, Tencent HY-Motion 1.0 Community License Agreement).
 
 ---
@@ -21,7 +23,6 @@ Verified against `jaisurya-dev-art/rigby2d` (`bca60e9c`, MIT OR Apache-2.0 code;
 ```
 - **Path containment:** `Workspace` (`src/mcp/tools.js`) resolves `fs.realpath` and confines every read/write to the explicit `--root` folder(s). Always scope `--root` to the game's rig directory, never `/` or `$HOME`.
 - **Sandboxed scripting:** The MCP `run_script` tool executes Python inside **Pyodide (WebAssembly)**, not host Python (`src/mcp/scripting.js`).
-- **Kokoro-82M Audio Lip-Sync Handoff:** Generate 24 kHz `.wav` dialogue in `audio-and-music` with Kokoro-82M, save into your `--root` folder, then invoke Rigby2D's `add_audio_track` and `lip_sync` tools (supporting loudness/text alignment, Rhubarb cues, Papagayo/Moho `.dat`, or on-device Whisper) to auto-key mouth visemes before exporting to Phaser 4 / Godot 4 / Unity.
 
 ### Licensing & Security Guardrails (From Audit)
 - **Code & your own rigs are MIT OR Apache-2.0 — Demo Characters are NOT open source:** `branding/DEMO-LICENSE.md` reserves all product/commercial rights to **NILA**, **Rigbytron**, **Mammoth**, and the scene demo (including banning ML voice training on NILA's voice). Never ship demo characters, rigs, or voices in a game.
@@ -32,7 +33,7 @@ Verified against `jaisurya-dev-art/rigby2d` (`bca60e9c`, MIT OR Apache-2.0 code;
 
 ## 2. `Tencent-Hunyuan/HY-Motion-1.0` (Local Text-to-3D Humanoid Motion — Strictly License-Gated)
 
-**HY-Motion-1.0** generates SMPL-H / FBX 3D humanoid motion clips from text prompts on Linux with an NVIDIA GPU (**26 GB VRAM** for standard `HY-Motion-1.0`; **24 GB VRAM** for `HY-Motion-1.0-Lite`, fitting `zoto` RTX 4090).
+[Tencent-Hunyuan/HY-Motion-1.0](https://github.com/Tencent-Hunyuan/HY-Motion-1.0): **HY-Motion-1.0** generates SMPL-H / FBX 3D humanoid motion clips from text prompts on Linux with an NVIDIA GPU (**26 GB VRAM** for standard `HY-Motion-1.0`; **24 GB VRAM** for `HY-Motion-1.0-Lite`, fitting `zoto` RTX 4090).
 
 ### CRITICAL LICENSE WARNING — READ BEFORE DOWNLOADING OR GENERATING
 **`Tencent-Hunyuan/HY-Motion-1.0` is NOT MIT/Apache.** It uses the **Tencent HY-Motion 1.0 Community License Agreement** (`License.txt`), which imposes strict legal limits that **apply to BOTH the model AND its generated Outputs**:

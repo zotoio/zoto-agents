@@ -1,0 +1,69 @@
+{
+  "description": "Eight real user intents. Each must land on one intent row in the named skill's decision table, and that row must point at the expected reference. The check is deterministic: the row must exist and link the reference. Whether the row is the right one for the intent is judged by a reviewer and recorded in the `reviewed` field.",
+  "cases": [
+    {
+      "id": "idea-clear-quick-win",
+      "prompt": "I want a one-screen browser game where a ball bounces off paddles and I try to keep it up. Let's make the first playable version.",
+      "skill": "game-director",
+      "row": "Idea is clear; need the quick-win contract",
+      "reference": "references/elicitation.md",
+      "reviewed": "correct"
+    },
+    {
+      "id": "build-mode-choice",
+      "prompt": "Is this small arcade shooter a Fast Track or a Staged build? It has one level and three enemy types.",
+      "skill": "game-director",
+      "row": "Choose, confirm, or switch the build mode",
+      "reference": "references/build-modes.md",
+      "reviewed": "correct"
+    },
+    {
+      "id": "enemy-chase-and-patrol",
+      "prompt": "My guards should patrol a route, chase the player when they see them and stop at the walls.",
+      "skill": "game-ai-yuka",
+      "row": "Chase, flee, wander, patrol, avoid walls, flocking, boids, companion follow",
+      "reference": "references/steering.md",
+      "reviewed": "correct"
+    },
+    {
+      "id": "walking-character-slopes",
+      "prompt": "The player character falls through slopes and gets stuck on steps in my Three.js level. Make it walk properly.",
+      "skill": "physics-and-destruction",
+      "row": "Walking character on floors, slopes and steps",
+      "reference": "references/rapier-and-jolt-recipes.md",
+      "reviewed": "correct"
+    },
+    {
+      "id": "online-lobby",
+      "prompt": "I want four friends to join a lobby in my co-op game over the internet, with the server deciding the game state.",
+      "skill": "multiplayer-colyseus",
+      "row": "Lobby, rooms, matchmaking, turn-based, state sync",
+      "reference": "references/rooms-and-matchmaking.md",
+      "reviewed": "correct"
+    },
+    {
+      "id": "webcam-hand-steering",
+      "prompt": "Can the player steer the ship by moving their hand in front of the webcam and pinch to fire?",
+      "skill": "gesture-controls",
+      "row": "Steer by hand position, pinch to act",
+      "reference": "references/hand-input.md",
+      "reviewed": "correct"
+    },
+    {
+      "id": "itch-io-release",
+      "prompt": "Publish the Windows and web builds of my game to itch.io with butler.",
+      "skill": "package-and-ship",
+      "row": "itch.io release",
+      "reference": "references/release-and-butler.md",
+      "reviewed": "correct"
+    },
+    {
+      "id": "zoto-intro-video",
+      "prompt": "Record a 20-second intro video for the game with the music, on the GPU box, and make a poster image for the README.",
+      "skill": "package-and-ship",
+      "row": "`zoto` intro video or trailer",
+      "reference": "references/intro-video.md",
+      "reviewed": "correct"
+    }
+  ]
+}

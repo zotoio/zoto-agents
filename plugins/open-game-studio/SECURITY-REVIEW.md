@@ -70,8 +70,8 @@ We installed all 19 published JavaScript/WASM packages from these repositories t
 - **Critical vulnerabilities:** `0`
 - **Install/postinstall scripts across the 19 packages:** `0`
 - **Remaining findings (3 total, ALL originating from `@colyseus/monitor` → `@colyseus/core` → `@colyseus/auth` / `@pm2/io`):**
-  - `uuid@8.3.2` — High (`GHSA-w5hq-g745-h8pq`), fixable via `pnpm.overrides` (`>=11.1.1`)
-  - `semver@7.5.4` — Moderate (`GHSA-rfgr-cjwv-66j6`), fixable via `pnpm.overrides` (`>=7.8.6`)
+  - `uuid@8.3.2` — High (`GHSA-w5hq-g745-h8pq`), fixable via a `pnpm-workspace.yaml` override (`>=11.1.1`)
+  - `semver@7.5.4` — Moderate (`GHSA-rfgr-cjwv-66j6`), fixable via a `pnpm-workspace.yaml` override (`>=7.8.6`)
   - `elliptic@6.6.1` — Low/Moderate (`GHSA-848j-6mx2-7j84`, via `grant -> jwk-to-pem`, no upstream patch; avoidable by not importing `@colyseus/auth` OAuth/Grant)
 - **All other 15+ game packages (`three`, `phaser`, `@dgreenheck/ez-tree`, `@dimforge/rapier{2d,3d}-compat`, `jolt-physics`, `three.quarks`, `@pixiv/three-vrm`, `yuka`, `tone`, `@tauri-apps/{api,cli}`, `@capacitor/{core,cli,ios,android}`, `vite@8.4.5`, `typescript@7.1.2`):** **0 known vulnerabilities**.
 

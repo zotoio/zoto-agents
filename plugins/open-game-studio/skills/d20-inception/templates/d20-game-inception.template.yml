@@ -13,7 +13,7 @@ description: >-
 minSpecSystemVersion: "0.10.0"
 stageSource:
   label: Open Game Studio — Quick Win First → Guided Refinement Ladder
-  docRef: skills/game-director/SKILL.md#4-quick-win-first--guided-refinement-ladder-legacy-8-stages-mapped
+  docRef: skills/game-director/references/refinement-ladder.md
   stageIds: [1, 2, 3, 4]
 persistence:
   sessionArtifact: .zoto/spec-system/inception/d20-game-inception.session.yml

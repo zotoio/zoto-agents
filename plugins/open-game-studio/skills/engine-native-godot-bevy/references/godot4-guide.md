@@ -1,5 +1,7 @@
 # Godot 4 Scene Builders, Jolt Physics & Capture Guide
 
+Use when: generating Godot scenes, capturing deterministic movies, or writing a safe save loader.
+
 ## Safe `SceneTree` Scene Builder (GDScript)
 
 Build leaf scenes first, parent scenes after, using `load()` (not `preload()` on unbuilt scenes):

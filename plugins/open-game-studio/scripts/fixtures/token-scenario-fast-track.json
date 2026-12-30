@@ -1,0 +1,30 @@
+{
+  "name": "Fast Track: one-screen browser arcade game",
+  "description": "User asks for a small browser arcade game with no spec. The run is classified Fast Track, skips the refinement stages, and ships a polished playable build with jsfxr sounds and a browser QA pass. Before: the agent reads each skill's whole SKILL.md. After: it reads each SKILL.md once plus only the references its phase needs (build-modes, elicitation, greybox rules, the 3D scaffold, jsfxr, and browser QA).",
+  "before": [
+    "game-director",
+    "greybox-and-feel",
+    "engine-3d-threejs",
+    "audio-and-music",
+    "package-and-ship"
+  ],
+  "after": {
+    "skills": [
+      "game-director",
+      "greybox-and-feel",
+      "engine-3d-threejs",
+      "audio-and-music",
+      "package-and-ship"
+    ],
+    "files": [
+      "skills/game-director/references/elicitation.md",
+      "skills/game-director/references/build-modes.md",
+      "skills/game-director/references/production-gates.md",
+      "skills/greybox-and-feel/references/greybox-rules.md",
+      "skills/greybox-and-feel/references/feel-numbers.md",
+      "skills/engine-3d-threejs/references/scaffolding.md",
+      "skills/audio-and-music/references/jsfxr-sfx.md",
+      "skills/package-and-ship/references/browser-qa.md"
+    ]
+  }
+}
