@@ -4,7 +4,7 @@ description: "Build 3D browser games and worlds with Three.js (0.188+), Vite (8.
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.6.0"
+  version: "1.6.1"
   repos: mrdoob/three.js, dgreenheck/ez-tree, majidmanzarpour/threejs-game-skills
 ---
 

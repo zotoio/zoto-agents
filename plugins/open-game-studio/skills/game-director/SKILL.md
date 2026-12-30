@@ -4,7 +4,7 @@ description: "Entrypoint for any request to design, build, upgrade, polish or sh
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.6.0"
+  version: "1.6.1"
   repos: Donchitos/Claude-Code-Game-Studios, majidmanzarpour/threejs-game-skills, gamedev-skills/awesome-gamedev-agent-skills, seeconever/game-studio (workflow ideas)
 ---
 

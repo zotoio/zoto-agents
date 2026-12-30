@@ -4,7 +4,7 @@ description: "Add 2D and 3D game physics with Rapier or Jolt Physics: rigid bodi
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.6.0"
+  version: "1.6.1"
   repos: dimforge/rapier, jrouwe/JoltPhysics, majidmanzarpour/threejs-game-skills
 ---
 

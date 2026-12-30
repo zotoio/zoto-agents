@@ -1,6 +1,6 @@
 {
   "name": "@zoto-agents/open-game-studio",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "private": true,
   "type": "module",
   "description": "Open Game Studio Agent Plugin packaged for the zoto-agents marketplace (synced from zotoio/D20).",

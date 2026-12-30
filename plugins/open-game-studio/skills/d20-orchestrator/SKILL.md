@@ -4,7 +4,7 @@ description: "Composes Open Game Studio and admitted external skills, separating
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.6.0"
+  version: "1.6.1"
 ---
 
 # D20 Orchestrator (contained UHD AAA)

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.1
+
+- Sync from public `zotoio/D20` @ `285da4feb293c9f9ce45b9deed3b67d18a85471f` (D20 PR #24, `v1.6.1`; federated `ref: "main"`):
+  - **Adaptive quality gate:** `check_adaptive_gate.mjs` rejects a QA run whose `startingTier` or `minTierReached` is missing or unrecognised, and lists the valid tiers (`mobile`, `low`, `medium`, `high`, `ultra`). Synced the corresponding tests and memory.
+- Bumped marketplace plugin versions (`package.json`, `plugin.json`, `.cursor-plugin/plugin.json`, `.claude-plugin/plugin.json`, `d20-release-pin.json`) to `1.6.1` and updated federated pins in `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json` to `285da4feb293c9f9ce45b9deed3b67d18a85471f`.
+- Regenerated `site/open-game-studio/index.html` from `README.upstream.md`.
+
 ## 1.6.0
 
 - Sync from public `zotoio/D20` @ `f5ebbb042d248f845428f1935561988442698211` (D20 PR #23, `v1.6.0`; federated `ref: "main"` kept because no `v1.6.0` tag exists):

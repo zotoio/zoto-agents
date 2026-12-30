@@ -4,7 +4,7 @@ description: "Add server-authoritative online multiplayer to a game with Colyseu
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.6.0"
+  version: "1.6.1"
   repos: colyseus/colyseus, Donchitos/Claude-Code-Game-Studios
 ---
 
