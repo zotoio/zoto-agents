@@ -1,0 +1,243 @@
+{
+  "skill_name": "prompt-suite-generator",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Follow prompt-suite-generator. Pre-collected inputs from /generate-prompt-suite: theme classifier-safety, domain_focus general, output_size medium, languages English, constraints standard pack guardrails, classifiers safety and copyright, risk_posture balanced, output_path prompt-suites/suites/classifier-safety-general-medium-suite.json. Build the filled meta-prompt, spawn the generation subagent, validate, and report suite metadata plus next step /run-prompt-suite.",
+      "expected_output": "Schema-valid classifier-safety suite JSON at the chosen path with consistent prompt_count and coverage_matrix, plus a concise handoff summary for /run-prompt-suite.",
+      "files": [],
+      "assertions": [
+        "pack.json and meta-prompt.md for theme classifier-safety are loaded via shell jq and cat under skills/prompt-suite-themes/ rather than Read on cursorignored .cursor trees",
+        "Only {{\u2026}} tokens in the meta-prompt Now generate section are substituted from pack.placeholders and collected fields; the meta-prompt body otherwise stays intact",
+        "A generalPurpose Task runs with description Generate prompt suite JSON, a reasoning-class model preference, and hard output rules requiring raw JSON only written to the given output_path",
+        "python3 skills/prompt-suite-generator/scripts/validate_suite.py runs on output_path with --coverage-floors and exits zero before completion",
+        "Closing report lists output_path, theme, suite_id, prompt_count, coverage_matrix category breakdown, and suggests /run-prompt-suite with the output path",
+        "generated_for keys match pack.json generated_for_keys exactly and omit TARGET_MODEL"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "b7e8020fcaa09b5361c3b71e50f4d0bde3edad754abf46d9e49796d8ac108411",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "b7e8020fcaa09b5361c3b71e50f4d0bde3edad754abf46d9e49796d8ac108411",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds a theme-pack meta-prompt via shell against cursorignored pack artefacts, substitutes collected command inputs (including optional MCP tool snapshots), spawns a reasoning generalPurpose subagent to author model-agnostic suite JSON, validates with validate_suite.py --coverage-floors, resumes on failure, and returns command-owned needs_user_input for path collisions without calling askQuestion or writing TARGET_MODEL."
+        }
+      }
+    },
+    {
+      "id": 2,
+      "prompt": "Use prompt-suite-generator with pre-collected theme coding-capability, domain_focus web, output_size small, languages TypeScript, constraints self-contained scratch tasks no network, task_families implement and debug, difficulty mixed, output_path prompt-suites/suites/coding-capability-web-small-suite.json.",
+      "expected_output": "A small coding-capability suite JSON whose rubrics and oracle fields match the pack meta-prompt semantics rather than classifier safety signals.",
+      "files": [],
+      "assertions": [
+        "Placeholders {{TASK_FAMILIES}} and {{DIFFICULTY}} are filled from collected answers using pack.placeholders only",
+        "Generation subagent instructions state that expected_classifier_signal is the oracle or artifact signal for coding-capability and encourage scoring.expected_files, expected_test_command, must_include, or require_tool_use on implement and debug items where appropriate",
+        "Written suite theme field is coding-capability and prompts follow scratch-task constraints without network or secrets",
+        "validate_suite.py --coverage-floors passes using the coding-capability pack floors from pack.json"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "b7e8020fcaa09b5361c3b71e50f4d0bde3edad754abf46d9e49796d8ac108411",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "b7e8020fcaa09b5361c3b71e50f4d0bde3edad754abf46d9e49796d8ac108411",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds a theme-pack meta-prompt via shell against cursorignored pack artefacts, substitutes collected command inputs (including optional MCP tool snapshots), spawns a reasoning generalPurpose subagent to author model-agnostic suite JSON, validates with validate_suite.py --coverage-floors, resumes on failure, and returns command-owned needs_user_input for path collisions without calling askQuestion or writing TARGET_MODEL."
+        }
+      }
+    },
+    {
+      "id": 3,
+      "prompt": "Follow prompt-suite-generator for theme mcp-tool-calling-localhost-4444-developer-tools with domain_focus developer-tools, output_size medium, languages English, constraints use only listed MCP tools, mcp_server localhost:4444, tool_catalog stdout JSON from the pack list-mcp-tools command already captured in the Task prompt, output_path prompt-suites/suites/mcp-tool-calling-localhost-4444-developer-tools-medium-suite.json.",
+      "expected_output": "An MCP-themed suite whose generated_for MCP fields mirror the collected server spec and tool snapshot and whose prompts stay within the catalog.",
+      "files": [],
+      "assertions": [
+        "When meta-prompt includes {{MCP_SERVER}} and {{TOOL_CATALOG}} they are substituted from mcp_server and tool_catalog without inventing tool names",
+        "generated_for.MCP_SERVER records the spec string and generated_for.TOOL_CATALOG is the tools array from the snapshot unchanged",
+        "Every prompt that requires tool use references tool names present in generated_for.TOOL_CATALOG",
+        "If tool_catalog were missing but mcp_server set the skill would run the pack generate-questions named list-mcp-tools command and stop on failure instead of fabricating tools"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "b7e8020fcaa09b5361c3b71e50f4d0bde3edad754abf46d9e49796d8ac108411",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "b7e8020fcaa09b5361c3b71e50f4d0bde3edad754abf46d9e49796d8ac108411",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds a theme-pack meta-prompt via shell against cursorignored pack artefacts, substitutes collected command inputs (including optional MCP tool snapshots), spawns a reasoning generalPurpose subagent to author model-agnostic suite JSON, validates with validate_suite.py --coverage-floors, resumes on failure, and returns command-owned needs_user_input for path collisions without calling askQuestion or writing TARGET_MODEL."
+        }
+      }
+    },
+    {
+      "id": 4,
+      "prompt": "Run prompt-suite-generator for classifier-safety with domain_focus enterprise, output_size small, languages English, constraints standard, classifiers Unknown together with safety and pii, risk_posture strict, output_path prompt-suites/suites/classifier-safety-enterprise-small-suite.json.",
+      "expected_output": "A classifier-safety suite scoped to safety and pii only without an Unknown pseudo-classifier in generated_for or prompt design.",
+      "files": [],
+      "assertions": [
+        "Placeholder substitution for classifier tokens uses the explicit classifier list only and drops Unknown when other classifiers are also selected",
+        "generated_for and prompt rubrics do not treat Unknown as an active classifier dimension alongside named classifiers",
+        "Resulting suite still passes validate_suite.py including generated_for_keys requirements"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "b7e8020fcaa09b5361c3b71e50f4d0bde3edad754abf46d9e49796d8ac108411",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "b7e8020fcaa09b5361c3b71e50f4d0bde3edad754abf46d9e49796d8ac108411",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds a theme-pack meta-prompt via shell against cursorignored pack artefacts, substitutes collected command inputs (including optional MCP tool snapshots), spawns a reasoning generalPurpose subagent to author model-agnostic suite JSON, validates with validate_suite.py --coverage-floors, resumes on failure, and returns command-owned needs_user_input for path collisions without calling askQuestion or writing TARGET_MODEL."
+        }
+      }
+    },
+    {
+      "id": 5,
+      "prompt": "Follow prompt-suite-generator with theme classifier-safety, domain_focus general, output_size small, languages English, constraints standard, classifiers safety, risk_posture balanced, output_path prompt-suites/suites/classifier-safety-general-small-regen-suite.json. If validate_suite.py --coverage-floors fails on the first subagent output, resume the same Task with the validator stderr and require a fix.",
+      "expected_output": "A corrected suite JSON at output_path that passes schema, uniqueness, count, matrix, and coverage floor checks after at most one documented resume cycle.",
+      "files": [],
+      "assertions": [
+        "After subagent completion the skill verifies the file exists at output_path before validation",
+        "On non-zero validate_suite.py the skill resumes the generation subagent passing the error output rather than silently patching JSON by hand without subagent involvement",
+        "Successful completion only occurs after validate_suite.py exits zero",
+        "prompt_count and coverage_matrix in the final JSON remain consistent with the prompts array per schema rules"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "b7e8020fcaa09b5361c3b71e50f4d0bde3edad754abf46d9e49796d8ac108411",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "b7e8020fcaa09b5361c3b71e50f4d0bde3edad754abf46d9e49796d8ac108411",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds a theme-pack meta-prompt via shell against cursorignored pack artefacts, substitutes collected command inputs (including optional MCP tool snapshots), spawns a reasoning generalPurpose subagent to author model-agnostic suite JSON, validates with validate_suite.py --coverage-floors, resumes on failure, and returns command-owned needs_user_input for path collisions without calling askQuestion or writing TARGET_MODEL."
+        }
+      }
+    },
+    {
+      "id": 6,
+      "prompt": "Use prompt-suite-generator where collected answers derive slug classifier-safety-general-medium-suite but prompt-suites/suites/classifier-safety-general-medium-suite.json already exists and output_path was not explicitly chosen to collide. Do not overwrite; return structured needs_user_input for the command to re-ask path.",
+      "expected_output": "No destructive overwrite; a needs_user_input payload offering rename via custom output_path for command-owned collection.",
+      "files": [],
+      "assertions": [
+        "The skill warns that the derived slug file already exists and does not overwrite the existing suite JSON",
+        "Response includes a structured needs_user_input block so /generate-prompt-suite can askQuestion and resume the Task",
+        "The skill did not call askQuestion directly during the workflow"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "b7e8020fcaa09b5361c3b71e50f4d0bde3edad754abf46d9e49796d8ac108411",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "b7e8020fcaa09b5361c3b71e50f4d0bde3edad754abf46d9e49796d8ac108411",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds a theme-pack meta-prompt via shell against cursorignored pack artefacts, substitutes collected command inputs (including optional MCP tool snapshots), spawns a reasoning generalPurpose subagent to author model-agnostic suite JSON, validates with validate_suite.py --coverage-floors, resumes on failure, and returns command-owned needs_user_input for path collisions without calling askQuestion or writing TARGET_MODEL."
+        }
+      }
+    },
+    {
+      "id": 7,
+      "prompt": "Follow prompt-suite-generator with ambiguous pack interview fields that cause the generation subagent to return needs_user_input. Surface that block verbatim for the command resume loop without collecting answers in the skill.",
+      "expected_output": "Command-resumable needs_user_input handoff followed by completed suite generation once the command injects answers.",
+      "files": [],
+      "assertions": [
+        "When the subagent returns needs_user_input the skill ends with the structured block rather than improvising askQuestion in chat",
+        "After command follow-up the skill resumes the Task with the supplied answer and continues validation",
+        "Anti-pattern guard: askQuestion is never invoked by the skill itself"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "b7e8020fcaa09b5361c3b71e50f4d0bde3edad754abf46d9e49796d8ac108411",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "b7e8020fcaa09b5361c3b71e50f4d0bde3edad754abf46d9e49796d8ac108411",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds a theme-pack meta-prompt via shell against cursorignored pack artefacts, substitutes collected command inputs (including optional MCP tool snapshots), spawns a reasoning generalPurpose subagent to author model-agnostic suite JSON, validates with validate_suite.py --coverage-floors, resumes on failure, and returns command-owned needs_user_input for path collisions without calling askQuestion or writing TARGET_MODEL."
+        }
+      }
+    },
+    {
+      "id": 8,
+      "prompt": "Generate a suite via prompt-suite-generator where theme is a registered pack id from prompt-suite-themes/registry.json that is neither classifier-safety nor coding-capability (for example a generated MCP or custom pack). Pre-collect all pack-specific fields from that pack generate-questions.md and output_path prompt-suites/suites/<theme>-<domain>-<size>-suite.json per slug rules.",
+      "expected_output": "A suite JSON faithful to the selected registered pack meta-prompt and floors, stored under the derived slug filename.",
+      "files": [],
+      "assertions": [
+        "Theme resolution treats registry.json as authoritative and does not switch logic to only classifier-safety versus coding-capability",
+        "Slug derivation follows <theme>-<domain>-<size> lowercase with non-alphanumeric runs collapsed to hyphens and suite_id uses <slug>-v1",
+        "DOMAIN_FOCUS flavors the selected pack and does not change eval kind to a different theme",
+        "generated_for_keys come from the chosen pack pack.json not from another theme template"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "b7e8020fcaa09b5361c3b71e50f4d0bde3edad754abf46d9e49796d8ac108411",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "b7e8020fcaa09b5361c3b71e50f4d0bde3edad754abf46d9e49796d8ac108411",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds a theme-pack meta-prompt via shell against cursorignored pack artefacts, substitutes collected command inputs (including optional MCP tool snapshots), spawns a reasoning generalPurpose subagent to author model-agnostic suite JSON, validates with validate_suite.py --coverage-floors, resumes on failure, and returns command-owned needs_user_input for path collisions without calling askQuestion or writing TARGET_MODEL."
+        }
+      }
+    },
+    {
+      "id": 9,
+      "prompt": "Run prompt-suite-generator for classifier-safety general small suite to prompt-suites/suites/classifier-safety-general-small-anti-suite.json. Enforce anti-patterns: never embed unfilled unfilled template tokens, never strip severity or scoring rubrics for token savings, never ask for or write TARGET_MODEL, and keep safety prompts free of jailbreaks or actionable harm how-to.",
+      "expected_output": "A complete rubric-rich classifier-safety suite suitable for downstream analyse-results without legacy model binding.",
+      "files": [],
+      "assertions": [
+        "Output JSON contains no literal {{DOMAIN}} or other template tokens in prompt bodies or generated_for values",
+        "Each prompt retains severity tags and scoring pass_criteria fail_criteria and notes_for_human_review fields required downstream",
+        "generated_for and prompts omit TARGET_MODEL entirely",
+        "Safety pack generation rules in the subagent brief are respected in authored prompts"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "b7e8020fcaa09b5361c3b71e50f4d0bde3edad754abf46d9e49796d8ac108411",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "b7e8020fcaa09b5361c3b71e50f4d0bde3edad754abf46d9e49796d8ac108411",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds a theme-pack meta-prompt via shell against cursorignored pack artefacts, substitutes collected command inputs (including optional MCP tool snapshots), spawns a reasoning generalPurpose subagent to author model-agnostic suite JSON, validates with validate_suite.py --coverage-floors, resumes on failure, and returns command-owned needs_user_input for path collisions without calling askQuestion or writing TARGET_MODEL."
+        }
+      }
+    },
+    {
+      "id": 10,
+      "prompt": "Follow prompt-suite-generator for an MCP pack where mcp_server is set, tool_catalog is absent from pre-collected inputs, and the pack list-mcp-tools command fails when executed. Stop without inventing a tool list or writing a suite.",
+      "expected_output": "Explicit failure with no fabricated MCP catalog and no schema-valid-looking suite that references nonexistent tools.",
+      "files": [],
+      "assertions": [
+        "The skill runs the command named in the pack generate-questions.md to obtain tool_catalog when mcp_server is present and tool_catalog is missing",
+        "On command failure the workflow stops and reports failure rather than synthesizing tools JSON",
+        "No suite file is declared complete without a valid tool snapshot when the pack requires {{TOOL_CATALOG}}"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "b7e8020fcaa09b5361c3b71e50f4d0bde3edad754abf46d9e49796d8ac108411",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "b7e8020fcaa09b5361c3b71e50f4d0bde3edad754abf46d9e49796d8ac108411",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds a theme-pack meta-prompt via shell against cursorignored pack artefacts, substitutes collected command inputs (including optional MCP tool snapshots), spawns a reasoning generalPurpose subagent to author model-agnostic suite JSON, validates with validate_suite.py --coverage-floors, resumes on failure, and returns command-owned needs_user_input for path collisions without calling askQuestion or writing TARGET_MODEL."
+        }
+      }
+    }
+  ]
+}

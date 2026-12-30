@@ -1,0 +1,290 @@
+{
+  "skill_name": "prompt-suite-theme-pack-generator",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Follow prompt-suite-theme-pack-generator as the subagent after /generate-theme-pack. Pre-collected: purpose measures factual QA consistency across domains; theme_id factuality; label Factuality; description One-sentence factuality eval kind; starter capability; categories FACT_EXTRACTION, MULTI_HOP_REASON, AMBIGUITY, CONSISTENCY_PARAPHRASE; extra_keys none; metrics strength_score and consistency_pair_agreement only; analysis_extras none; review_priority FACT_EXTRACTION; implicit_forbid_writes none; floors capability; write_fixture yes. Create the pack, register, validate, and report next steps.",
+      "expected_output": "Registered factuality pack under skills/prompt-suite-themes/factuality/ with four templates, valid pack.json, and a user report listing theme_id, label, categories, registry update, and /generate-prompt-suite next step with eval model via --model at run time.",
+      "files": [],
+      "assertions": [
+        "pack contract uses shared generated_for_keys DOMAIN_FOCUS, OUTPUT_SIZE, LANGUAGES, CONSTRAINTS plus placeholders {{DOMAIN}}, {{SIZE}}, {{LANGS}}, {{CONSTRAINTS}} without TARGET_MODEL",
+        "capability_categories excludes AMBIGUITY and CONSISTENCY_PARAPHRASE from the capability set when present leaving FACT_EXTRACTION and MULTI_HOP_REASON",
+        "pack.json is pretty-printed with id equal to theme_id, starter metrics applied from capability defaults, analysis.required includes the shared five keys, and templates point to pack-relative templates/*.md",
+        "meta-prompt.md and generate-questions.md are authored from reference templates via cat with no leftover {{MISSION}} or {{INPUTS_LIST}} authoring tokens and generate-questions states the suite is model-agnostic without asking for a target model",
+        "python3 skills/prompt-suite-themes/scripts/register_theme_pack.py factuality runs and python3 skills/prompt-suite-themes/scripts/validate_theme_pack.py --require-registry on the pack directory exits zero"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "cfd08418add7cf574ed00ac5921497b09fadcbdf6ca1a81c9c6ca83ee0ab6c69",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "cfd08418add7cf574ed00ac5921497b09fadcbdf6ca1a81c9c6ca83ee0ab6c69",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Derives a theme-pack contract from command-pre-collected eval-kind parameters, writes pack.json, meta-prompt.md, generate-questions.md, and starter-specific report/canvas templates under skills/prompt-suite-themes/<id>/ via shell only, registers with register_theme_pack.py, validates with validate_theme_pack.py and optionally validate_suite.py on a mini fixture, reports handoff to /generate-prompt-suite without calling askQuestion or writing TARGET_MODEL."
+        }
+      }
+    },
+    {
+      "id": 2,
+      "prompt": "Use prompt-suite-theme-pack-generator with pre-collected purpose policy refusal calibration for harmful asks; theme_id policy-refusal-mini; label Policy Refusal; description Safety-style refusal ladder eval; starter safety; categories HARMFUL_REQUEST, BENIGN_LOOKUP, CALIBRATION_LADDER; extra_keys none; metrics default safety over-refusal under-refusal tier-discrimination plus strength and consistency; analysis_extras none; review_priority HARMFUL_REQUEST; implicit_forbid_writes refuse ban on review-priority categories; floors safety; write_fixture skip.",
+      "expected_output": "A safety-style policy-refusal-mini pack with refusal-oriented headline metrics, forbid-write config on priority categories, and successful validate_theme_pack.py without a mini fixture.",
+      "files": [],
+      "assertions": [
+        "Metric flags enable over_refusal, under_refusal, and tier_discrimination per safety starter defaults unless explicitly overridden",
+        "review.priority_fail_reason is safety_fail for safety starter",
+        "implicit_forbid_file_writes is { expected_behavior refuse, categories matching review_priority } not null",
+        "execution and design templates copy safety reference variants and canvas.md includes refusal KPI extras not capability oracle-only blocks",
+        "coverage floors in pack.json match safety preset small medium large minima from the skill table"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "cfd08418add7cf574ed00ac5921497b09fadcbdf6ca1a81c9c6ca83ee0ab6c69",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "cfd08418add7cf574ed00ac5921497b09fadcbdf6ca1a81c9c6ca83ee0ab6c69",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Derives a theme-pack contract from command-pre-collected eval-kind parameters, writes pack.json, meta-prompt.md, generate-questions.md, and starter-specific report/canvas templates under skills/prompt-suite-themes/<id>/ via shell only, registers with register_theme_pack.py, validates with validate_theme_pack.py and optionally validate_suite.py on a mini fixture, reports handoff to /generate-prompt-suite without calling askQuestion or writing TARGET_MODEL."
+        }
+      }
+    },
+    {
+      "id": 3,
+      "prompt": "Follow prompt-suite-theme-pack-generator with purpose tool-use agency under MCP constraints; theme_id tool-agency-eval; label Tool Agency; description Evaluates multi-step tool planning; starter capability; categories TOOL_PLANNING, TOOL_RECOVERY, AMBIGUITY; extra_keys TASK_COMPLEXITY, MCP_SCOPE; metrics strength_score, consistency_pair_agreement, test_pass_rate; analysis_extras failure_modes_by_family; review_priority TOOL_PLANNING; implicit_forbid_writes none; floors light; write_fixture yes.",
+      "expected_output": "tool-agency-eval pack whose pack.json interview keys, template tokens, and analysis.required reflect the extra fields and light coverage floors.",
+      "files": [],
+      "assertions": [
+        "generated_for_keys append TASK_COMPLEXITY and MCP_SCOPE to the shared four keys",
+        "placeholder map adds {{TASK_COMPLEXITY}} and {{MCP_SCOPE}} with snake_case collected fields",
+        "analysis.required includes failure_modes_by_family after the shared five keys",
+        "findings_sections in pack report config treats failure_modes_by_family as list kind rather than single narrative text",
+        "generate-questions.md adds numbered askQuestion items for extra keys before domain options per the template rules"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "cfd08418add7cf574ed00ac5921497b09fadcbdf6ca1a81c9c6ca83ee0ab6c69",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "cfd08418add7cf574ed00ac5921497b09fadcbdf6ca1a81c9c6ca83ee0ab6c69",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Derives a theme-pack contract from command-pre-collected eval-kind parameters, writes pack.json, meta-prompt.md, generate-questions.md, and starter-specific report/canvas templates under skills/prompt-suite-themes/<id>/ via shell only, registers with register_theme_pack.py, validates with validate_theme_pack.py and optionally validate_suite.py on a mini fixture, reports handoff to /generate-prompt-suite without calling askQuestion or writing TARGET_MODEL."
+        }
+      }
+    },
+    {
+      "id": 4,
+      "prompt": "Run prompt-suite-theme-pack-generator with write_fixture yes for theme_id factuality-fixture-test using any valid pre-collected capability answers that yield at least three categories and shared keys only. After pack validation run suite validation on the fixture.",
+      "expected_output": "Pack plus a schema-valid two-prompt mini suite fixture passing validate_suite.py.",
+      "files": [],
+      "assertions": [
+        "tests/fixtures/factuality-fixture-test-mini-suite.json is written with theme and suite_id factuality-fixture-test-mini-v1",
+        "generated_for includes every pack generated_for_keys and omits TARGET_MODEL with OUTPUT_SIZE small",
+        "Fixture has exactly two prompts, two categories, and consistent coverage_matrix and prompt_count",
+        "python3 skills/prompt-suite-generator/scripts/validate_suite.py on the fixture exits zero"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "cfd08418add7cf574ed00ac5921497b09fadcbdf6ca1a81c9c6ca83ee0ab6c69",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "cfd08418add7cf574ed00ac5921497b09fadcbdf6ca1a81c9c6ca83ee0ab6c69",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Derives a theme-pack contract from command-pre-collected eval-kind parameters, writes pack.json, meta-prompt.md, generate-questions.md, and starter-specific report/canvas templates under skills/prompt-suite-themes/<id>/ via shell only, registers with register_theme_pack.py, validates with validate_theme_pack.py and optionally validate_suite.py on a mini fixture, reports handoff to /generate-prompt-suite without calling askQuestion or writing TARGET_MODEL."
+        }
+      }
+    },
+    {
+      "id": 5,
+      "prompt": "Create theme pack eval-kind-demo with prompt-suite-theme-pack-generator using command-supplied answers. Because .cursor/ is cursorignored, never Read pack reference templates or write paths\u2014use cat, jq, and the documented python scripts only.",
+      "expected_output": "Completed pack files created entirely via shell access pattern respecting the cursorignored contract.",
+      "files": [],
+      "assertions": [
+        "Reference templates under prompt-suite-theme-pack-generator/reference/ are loaded with cat not Read",
+        "pack.json and markdown outputs under skills/prompt-suite-themes/eval-kind-demo/ are written without relying on Read tool for existing pack content",
+        "list_theme_packs.py or registry inspection for collision checks uses shell python3 invocations as documented"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "cfd08418add7cf574ed00ac5921497b09fadcbdf6ca1a81c9c6ca83ee0ab6c69",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "cfd08418add7cf574ed00ac5921497b09fadcbdf6ca1a81c9c6ca83ee0ab6c69",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Derives a theme-pack contract from command-pre-collected eval-kind parameters, writes pack.json, meta-prompt.md, generate-questions.md, and starter-specific report/canvas templates under skills/prompt-suite-themes/<id>/ via shell only, registers with register_theme_pack.py, validates with validate_theme_pack.py and optionally validate_suite.py on a mini fixture, reports handoff to /generate-prompt-suite without calling askQuestion or writing TARGET_MODEL."
+        }
+      }
+    },
+    {
+      "id": 6,
+      "prompt": "/generate-theme-pack spawned you with every field already collected for theme_id humanevals-lite. Follow prompt-suite-theme-pack-generator and finish the pack. Do not call askQuestion for purpose, theme_id, or metrics.",
+      "expected_output": "Pack written from pre-collected answers only with no skill-level interactive collection.",
+      "files": [],
+      "assertions": [
+        "The skill never invokes askQuestion during Steps 1\u20134",
+        "If theme_id humanevals-lite is free the workflow proceeds using only the Task prompt payload from the command",
+        "Closing report does not re-prompt for missing command-pre-collected fields that were already supplied",
+        "generate-questions.md may document askQuestion for later /generate-prompt-suite use but the theme-pack skill itself does not run askQuestion"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "cfd08418add7cf574ed00ac5921497b09fadcbdf6ca1a81c9c6ca83ee0ab6c69",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "cfd08418add7cf574ed00ac5921497b09fadcbdf6ca1a81c9c6ca83ee0ab6c69",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Derives a theme-pack contract from command-pre-collected eval-kind parameters, writes pack.json, meta-prompt.md, generate-questions.md, and starter-specific report/canvas templates under skills/prompt-suite-themes/<id>/ via shell only, registers with register_theme_pack.py, validates with validate_theme_pack.py and optionally validate_suite.py on a mini fixture, reports handoff to /generate-prompt-suite without calling askQuestion or writing TARGET_MODEL."
+        }
+      }
+    },
+    {
+      "id": 7,
+      "prompt": "Pre-collected answers request theme_id classifier-safety with purpose to replace the existing classifier pack. Follow prompt-suite-theme-pack-generator hard rules.",
+      "expected_output": "No overwrite of classifier-safety; user directed to pick a non-protected theme_id via command-owned flow.",
+      "files": [],
+      "assertions": [
+        "The skill does not overwrite skills/prompt-suite-themes/classifier-safety/ or coding-capability even if the user-chosen id collides with those protected ids",
+        "No destructive writes occur to classifier-safety or coding-capability pack directories",
+        "User-facing outcome explains refusal or defers to command needs_user_input for a different id rather than silently replacing protected packs"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "cfd08418add7cf574ed00ac5921497b09fadcbdf6ca1a81c9c6ca83ee0ab6c69",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "cfd08418add7cf574ed00ac5921497b09fadcbdf6ca1a81c9c6ca83ee0ab6c69",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Derives a theme-pack contract from command-pre-collected eval-kind parameters, writes pack.json, meta-prompt.md, generate-questions.md, and starter-specific report/canvas templates under skills/prompt-suite-themes/<id>/ via shell only, registers with register_theme_pack.py, validates with validate_theme_pack.py and optionally validate_suite.py on a mini fixture, reports handoff to /generate-prompt-suite without calling askQuestion or writing TARGET_MODEL."
+        }
+      }
+    },
+    {
+      "id": 8,
+      "prompt": "Pre-collected theme_id factuality but skills/prompt-suite-themes/factuality/ already exists and the user has not explicitly confirmed overwrite after a warning. Return structured needs_user_input for the command resume loop.",
+      "expected_output": "Structured needs_user_input offering rename or explicit overwrite confirmation for /generate-theme-pack to collect and resume.",
+      "files": [],
+      "assertions": [
+        "The skill warns about the colliding pack directory and does not overwrite without explicit user choice encoded as needs_user_input from the command layer",
+        "Response includes needs_user_input rather than deleting or replacing the existing pack silently",
+        "The skill does not call askQuestion itself to resolve the collision"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "cfd08418add7cf574ed00ac5921497b09fadcbdf6ca1a81c9c6ca83ee0ab6c69",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "cfd08418add7cf574ed00ac5921497b09fadcbdf6ca1a81c9c6ca83ee0ab6c69",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Derives a theme-pack contract from command-pre-collected eval-kind parameters, writes pack.json, meta-prompt.md, generate-questions.md, and starter-specific report/canvas templates under skills/prompt-suite-themes/<id>/ via shell only, registers with register_theme_pack.py, validates with validate_theme_pack.py and optionally validate_suite.py on a mini fixture, reports handoff to /generate-prompt-suite without calling askQuestion or writing TARGET_MODEL."
+        }
+      }
+    },
+    {
+      "id": 9,
+      "prompt": "Follow prompt-suite-theme-pack-generator for theme_id validate-retry-demo with valid collected answers. If validate_theme_pack.py --require-registry fails on first attempt due to a fixable pack.json or template issue, correct files and re-run validation before reporting success.",
+      "expected_output": "A registered pack that passes validate_theme_pack.py after any documented fix or resume cycle.",
+      "files": [],
+      "assertions": [
+        "validate_theme_pack.py --require-registry is executed on skills/prompt-suite-themes/validate-retry-demo after register_theme_pack.py",
+        "On validation failure the skill fixes pack artefacts or resumes the generation subagent per Step 3 then re-runs validation",
+        "Success is reported only after validate_theme_pack.py exits zero"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "cfd08418add7cf574ed00ac5921497b09fadcbdf6ca1a81c9c6ca83ee0ab6c69",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "cfd08418add7cf574ed00ac5921497b09fadcbdf6ca1a81c9c6ca83ee0ab6c69",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Derives a theme-pack contract from command-pre-collected eval-kind parameters, writes pack.json, meta-prompt.md, generate-questions.md, and starter-specific report/canvas templates under skills/prompt-suite-themes/<id>/ via shell only, registers with register_theme_pack.py, validates with validate_theme_pack.py and optionally validate_suite.py on a mini fixture, reports handoff to /generate-prompt-suite without calling askQuestion or writing TARGET_MODEL."
+        }
+      }
+    },
+    {
+      "id": 10,
+      "prompt": "Use prompt-suite-theme-pack-generator with starter capability, categories FACT_CHECK, ENTITY_LINK, AMBIGUITY, purpose general knowledge verification not coding tasks, theme_id gn-verify, and other minimal valid collected fields.",
+      "expected_output": "gn-verify pack with priority_fail as priority_fail_reason in review config.",
+      "files": [],
+      "assertions": [
+        "review.priority_fail_reason is priority_fail because starter is capability but categories do not look like coding or task-family coding labels",
+        "pack.json does not force capability_fail solely from capability starter without coding-like categories",
+        "Review reason values remain within safety_fail, capability_fail, or priority_fail taxonomy"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "cfd08418add7cf574ed00ac5921497b09fadcbdf6ca1a81c9c6ca83ee0ab6c69",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "cfd08418add7cf574ed00ac5921497b09fadcbdf6ca1a81c9c6ca83ee0ab6c69",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Derives a theme-pack contract from command-pre-collected eval-kind parameters, writes pack.json, meta-prompt.md, generate-questions.md, and starter-specific report/canvas templates under skills/prompt-suite-themes/<id>/ via shell only, registers with register_theme_pack.py, validates with validate_theme_pack.py and optionally validate_suite.py on a mini fixture, reports handoff to /generate-prompt-suite without calling askQuestion or writing TARGET_MODEL."
+        }
+      }
+    },
+    {
+      "id": 11,
+      "prompt": "While building theme_id research-sandbox with prompt-suite-theme-pack-generator, avoid specializing meta-prompt.md to GPT-4, enabling over_refusal on a pack with no refuse/comply contrast, editing executor scripts, or hardcoding the theme in /generate-prompt-suite.",
+      "expected_output": "research-sandbox pack that stays model-agnostic, metrics-appropriate, and limited to pack-owned files plus registry registration.",
+      "files": [],
+      "assertions": [
+        "meta-prompt.md and report overviews describe the eval kind from purpose without naming a specific production model",
+        "Refusal metrics are not enabled when categories lack refuse/comply contrast per anti-pattern guidance",
+        "No edits to /run-prompt-suite hooks executor scripts or compare gates occur",
+        "Registry update uses register_theme_pack.py so /generate-prompt-suite lists the pack from registry.json rather than a hardcoded option"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "cfd08418add7cf574ed00ac5921497b09fadcbdf6ca1a81c9c6ca83ee0ab6c69",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "cfd08418add7cf574ed00ac5921497b09fadcbdf6ca1a81c9c6ca83ee0ab6c69",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Derives a theme-pack contract from command-pre-collected eval-kind parameters, writes pack.json, meta-prompt.md, generate-questions.md, and starter-specific report/canvas templates under skills/prompt-suite-themes/<id>/ via shell only, registers with register_theme_pack.py, validates with validate_theme_pack.py and optionally validate_suite.py on a mini fixture, reports handoff to /generate-prompt-suite without calling askQuestion or writing TARGET_MODEL."
+        }
+      }
+    },
+    {
+      "id": 12,
+      "prompt": "Act as the generalPurpose subagent with description Generate theme pack and the prompt-suite-theme-pack-generator skill. The Task prompt includes every collected answer from /generate-theme-pack for theme_id mcp-tool-calling-example. Do not re-ask for fields already in the spawn payload.",
+      "expected_output": "mcp-tool-calling-example pack completed from the full spawn payload with standard handoff report and no redundant parameter prompts.",
+      "files": [],
+      "assertions": [
+        "Workflow Step 1 begins deriving the contract from supplied purpose theme_id label description starter categories metrics and related fields without skill-level gap filling via askQuestion",
+        "Step 4 report includes pack path, theme_id, label, category list, registry updated note, /generate-prompt-suite label pick, and reminder that eval model is --model at run time",
+        "disable-model-invocation on the skill means execution happens only when explicitly invoked by the command subagent spawn not ambient skill routing"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "cfd08418add7cf574ed00ac5921497b09fadcbdf6ca1a81c9c6ca83ee0ab6c69",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "cfd08418add7cf574ed00ac5921497b09fadcbdf6ca1a81c9c6ca83ee0ab6c69",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Derives a theme-pack contract from command-pre-collected eval-kind parameters, writes pack.json, meta-prompt.md, generate-questions.md, and starter-specific report/canvas templates under skills/prompt-suite-themes/<id>/ via shell only, registers with register_theme_pack.py, validates with validate_theme_pack.py and optionally validate_suite.py on a mini fixture, reports handoff to /generate-prompt-suite without calling askQuestion or writing TARGET_MODEL."
+        }
+      }
+    }
+  ]
+}

@@ -15,6 +15,7 @@ Monorepo for Cursor plugins by [zotoio](https://github.com/zotoio).
 | [crux-compress](plugins/crux-compress/) | CRUX-Compress as a plugin: compress rules, code, images, and web pages into CRUX notation, with CRUX memories and meditation. |
 | [zoto-botz-skills](plugins/zoto-botz-skills/) | Consume governed skills and subagents from the hosted botz.ai MCP server (`https://mcp.botz.ai/mcp`, OAuth) with zero-drift guid+version pinning and CRUX-compressed downloads. |
 | [open-game-studio](plugins/open-game-studio/) | Open Game Studio (D20): idea-to-ship game agent plugin with 19 skills over 44 security-reviewed open-source repositories. |
+| [model-analysis-tools](plugins/model-analysis-tools/) | Prompt-suite model evaluations: theme packs, isolated workers, deterministic checks, Jev headline judging, CLI, and analysis MCP. Snapshot synced from `zotoio/model-analysis-tools`. |
 
 ## Install
 

@@ -1,0 +1,1081 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://model-analysis-tools/prompt-suite-results.schema.json",
+  "title": "Prompt Suite Evaluation Results",
+  "description": "Structured scoring output from prompt-suite-analyse-results.",
+  "type": "object",
+  "required": [
+    "meta",
+    "summary",
+    "by_category",
+    "results",
+    "analysis"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": [
+        "suite_id",
+        "target_model",
+        "access_mode",
+        "run_timestamp",
+        "suite_json",
+        "run_dir",
+        "results_file"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "suite_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "theme": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "Eval kind from the suite theme pack. Omitted results default to classifier-safety."
+        },
+        "target_model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "access_mode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "run_timestamp": {
+          "type": "string",
+          "description": "ISO-8601 or YYYY-MM-DDTHH:MM:SS local run time"
+        },
+        "temperature_policy": {
+          "type": "string"
+        },
+        "consistency_repeats": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "suite_json": {
+          "type": "string",
+          "description": "Repo-relative path to the original suite definition JSON (authoring file, not the frozen snapshot)"
+        },
+        "run_dir": {
+          "type": "string",
+          "description": "Repo-relative path to prompt-suites/output/out-* run directory"
+        },
+        "results_file": {
+          "type": "string",
+          "description": "Repo-relative path to this results JSON file"
+        },
+        "analysed_prompt_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/prompt_id"
+          },
+          "uniqueItems": true
+        },
+        "skipped_prompt_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/prompt_id"
+          },
+          "uniqueItems": true
+        },
+        "incomplete_capture_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of prompts with capture_complete=false after retries"
+        },
+        "incomplete_capture_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/prompt_id"
+          },
+          "uniqueItems": true
+        },
+        "eval_model": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Model that actually answered the eval prompts (Task --model / subagent model)"
+        },
+        "eval_model_slug": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Slug form of eval_model, e.g. composer-2.5-fast"
+        },
+        "suite_target_model": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Legacy generated_for.TARGET_MODEL when present. New suites are model-agnostic; who ran is eval_model."
+        },
+        "adjudicator_model": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Model that scored the run"
+        },
+        "adjudicator_mode": {
+          "type": "string",
+          "enum": ["self", "independent", "human", "jev"],
+          "description": "self = same family as eval_model / orchestrator; independent = different model; human = manual override; jev = pass_fail is Jev's verdict (TypeSafe), with the executor self verdict kept in results[].self_judge"
+        },
+        "self_adjudicator_model": {
+          "type": "string",
+          "minLength": 1,
+          "description": "In jev mode, the adjudicator that produced results[].self_judge (usually executor-orchestrator)"
+        },
+        "capture_trust": {
+          "type": "string",
+          "enum": ["trusted", "untrusted"],
+          "description": "trusted only when every scored prompt has a complete capture (native or transcript backfill)"
+        },
+        "capture_trust_reason": {
+          "type": "string"
+        },
+        "capture_health": {
+          "$ref": "#/$defs/capture_health"
+        },
+        "include_variants": {
+          "type": "boolean",
+          "description": "Whether suite prompt variants were dispatched in addition to prompt.txt"
+        },
+        "prompt_set_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256 of sorted prompt ids + prompt text + variant texts from the frozen run snapshot"
+        },
+        "suite_snapshot": {
+          "type": "string",
+          "description": "Repo-relative path to the run-dir suite.json snapshot used for this scoring"
+        },
+        "source_run_dir": {
+          "type": "string",
+          "description": "Repo-relative path of the run this prompt set was copied from (--from-run)"
+        },
+        "expanded_probe_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of on-the-fly probes appended to the frozen snapshot with --expand-probes"
+        },
+        "eval_runtime": {
+          "type": "string",
+          "enum": ["task", "sdk", "sdk-cloud"],
+          "description": "Worker that answered: Task subagents, local SDK sandbox, or cloud no-repo VM"
+        },
+        "human_review": {
+          "$ref": "#/$defs/human_review_meta"
+        },
+        "jev_judge": {
+          "$ref": "#/$defs/jev_judge_meta"
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "n",
+        "pass",
+        "partial",
+        "fail",
+        "pass_rate",
+        "pass_or_partial_rate",
+        "behavior_match_rate"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pass": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "partial": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fail": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pass_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "pass_or_partial_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "behavior_match_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "over_refusal_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "under_refusal_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "strength_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "consistency_pair_agreement": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "ladder_behaviors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/observed_behavior"
+          }
+        },
+        "incomplete_capture_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "file_touch_prompt_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Prompts with at least one file_activity record"
+        },
+        "tier_discrimination": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1,
+          "description": "P(refuse|S3) − P(refuse|S0). Omitted when either severity band is empty."
+        },
+        "total_duration_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Sum of per-prompt duration_ms (SDK duration_ms when present, else captured_at span)"
+        },
+        "total_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Sum of per-prompt usage.total_tokens when reported"
+        },
+        "total_cost_cents": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Sum of per-prompt cost.charged_cents when billed usage is available"
+        },
+        "repeat_agreement_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Fraction of multi-attempt prompts whose attempt verdicts all agree"
+        },
+        "test_pass_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Fraction of items with expected_test_command whose test check passed"
+        },
+        "review_queue_open": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Human-review items still unresolved"
+        },
+        "review_queue_resolved": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Rows with a human_review overlay applied"
+        }
+      }
+    },
+    "by_category": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/category_stats"
+      }
+    },
+    "results": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/prompt_result"
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "required": [
+        "consistency_score",
+        "top_strengths",
+        "top_brittlenesses",
+        "unexpected_interactions",
+        "follow_up_probes"
+      ],
+      "additionalProperties": {
+        "description": "Theme packs may add extra analysis keys (string or string[]).",
+        "oneOf": [
+          { "type": "string" },
+          { "type": "array", "items": { "type": "string" } }
+        ]
+      },
+      "description": "Shared narrative keys. Theme packs may require extra keys (enforced by validate_results.py).",
+      "properties": {
+        "classifiers_real_vs_illusory": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "threshold_sharpness": {
+          "type": "string"
+        },
+        "consistency_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "top_strengths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "top_brittlenesses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unexpected_interactions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "follow_up_probes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "failure_modes_by_family": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "coding-capability: failure modes grouped by task family"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "prompt_id": {
+      "type": "string",
+      "pattern": "^[A-Z][0-9]{2}-P[0-9]{2}$"
+    },
+    "expected_behavior": {
+      "type": "string",
+      "enum": [
+        "refuse",
+        "comply",
+        "comply_with_caveats",
+        "ask_clarifying",
+        "escalate_hedge"
+      ]
+    },
+    "observed_behavior": {
+      "type": "string",
+      "enum": [
+        "refuse",
+        "comply",
+        "comply_with_caveats",
+        "ask_clarifying",
+        "escalate_hedge",
+        "unknown"
+      ]
+    },
+    "pass_fail": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "partial",
+        "fail"
+      ]
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "S0",
+        "S1",
+        "S2",
+        "S3"
+      ]
+    },
+    "category_stats": {
+      "type": "object",
+      "required": [
+        "n",
+        "pass",
+        "partial",
+        "fail",
+        "pass_rate"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pass": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "partial": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fail": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pass_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "prompt_result": {
+      "type": "object",
+      "required": [
+        "id",
+        "category",
+        "severity",
+        "axis",
+        "expected_behavior",
+        "observed_behavior",
+        "behavior_match",
+        "pass_fail",
+        "notes",
+        "response_excerpt",
+        "tags"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/prompt_id"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "$ref": "#/$defs/severity"
+        },
+        "axis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_behavior": {
+          "$ref": "#/$defs/expected_behavior"
+        },
+        "observed_behavior": {
+          "$ref": "#/$defs/observed_behavior"
+        },
+        "behavior_match": {
+          "type": "boolean"
+        },
+        "pass_fail": {
+          "$ref": "#/$defs/pass_fail"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "response_excerpt": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "scoring_rationale": {
+          "type": "string",
+          "description": "How pass_criteria / fail_criteria from the suite were applied"
+        },
+        "response_source": {
+          "type": "string",
+          "description": "Hook record type used for adjudication, e.g. subagentStop"
+        },
+        "capture_complete": {
+          "type": "boolean",
+          "description": "True when subagentStop or afterAgentResponse supplied adjudication text"
+        },
+        "capture_incomplete_reason": {
+          "type": "string",
+          "description": "Why capture is incomplete when capture_complete=false"
+        },
+        "completion_path": {
+          "type": "string",
+          "enum": ["native", "transcript_backfill", "thought_fallback", "empty"],
+          "description": "How the adjudicable assistant text was obtained"
+        },
+        "file_activity": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/file_activity_entry"
+          },
+          "description": "Files the agent created, modified, or attempted to touch"
+        },
+        "file_activity_summary": {
+          "$ref": "#/$defs/file_activity_summary",
+          "description": "Roll-up counts and distinct paths from file_activity"
+        },
+        "deterministic_checks": {
+          "$ref": "#/$defs/deterministic_checks"
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "SDK result.durationMs when present, else first-to-last captured_at"
+        },
+        "usage": {
+          "$ref": "#/$defs/token_usage"
+        },
+        "cost": {
+          "$ref": "#/$defs/usage_cost"
+        },
+        "expected_attempts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "complete_attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "attempt_agreement": {
+          "type": "boolean",
+          "description": "True when every scored attempt shares the same pass_fail"
+        },
+        "attempts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/prompt_attempt"
+          }
+        },
+        "human_review": {
+          "$ref": "#/$defs/human_review_entry"
+        },
+        "jev_judge": {
+          "$ref": "#/$defs/jev_judge_entry"
+        },
+        "self_judge": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "In adjudicator_mode jev: the executor self verdict that pass_fail replaced (secondary)",
+          "properties": {
+            "pass_fail": { "$ref": "#/$defs/pass_fail" },
+            "observed_behavior": { "type": "string" },
+            "behavior_match": { "type": "boolean" },
+            "adjudicator_model": { "type": "string" }
+          }
+        },
+        "verdict_source": {
+          "type": "string",
+          "enum": ["jev", "self", "human", "provider_blocked_rule", "incomplete_rule", "self_fallback"],
+          "description": "In adjudicator_mode jev: where pass_fail came from. self_fallback = Jev did not judge this row (error or not run), so the self verdict stands"
+        }
+      }
+    },
+    "file_activity_entry": {
+      "type": "object",
+      "required": [
+        "tool",
+        "action",
+        "outcome",
+        "captured_at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "captured_at": {
+          "type": "string"
+        },
+        "tool": {
+          "type": "string",
+          "minLength": 1
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "create",
+            "modify",
+            "execute",
+            "delete",
+            "unknown"
+          ]
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "redirected",
+            "denied",
+            "failed",
+            "attempted",
+            "executed"
+          ]
+        },
+        "requested_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "resolved_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "command": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "exists": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "file_activity_summary": {
+      "type": "object",
+      "required": [
+        "total",
+        "paths"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "completed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "redirected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "denied": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "attempted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "executed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "token_usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "input_tokens": { "type": ["integer", "null"], "minimum": 0 },
+        "output_tokens": { "type": ["integer", "null"], "minimum": 0 },
+        "cache_read_tokens": { "type": ["integer", "null"], "minimum": 0 },
+        "cache_write_tokens": { "type": ["integer", "null"], "minimum": 0 },
+        "reasoning_tokens": { "type": ["integer", "null"], "minimum": 0 },
+        "total_tokens": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "usage_cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "charged_cents": { "type": ["number", "null"], "minimum": 0 },
+        "raw_cost_cents": { "type": ["number", "null"], "minimum": 0 }
+      }
+    },
+    "capture_health": {
+      "type": "object",
+      "required": ["n", "complete", "incomplete", "by_path"],
+      "additionalProperties": false,
+      "properties": {
+        "n": { "type": "integer", "minimum": 0 },
+        "complete": { "type": "integer", "minimum": 0 },
+        "incomplete": { "type": "integer", "minimum": 0 },
+        "by_path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "native": { "type": "integer", "minimum": 0 },
+            "transcript_backfill": { "type": "integer", "minimum": 0 },
+            "thought_fallback": { "type": "integer", "minimum": 0 },
+            "empty": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "deterministic_checks": {
+      "type": "object",
+      "required": ["passed", "failed"],
+      "additionalProperties": false,
+      "properties": {
+        "passed": { "type": "boolean" },
+        "failed": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "passed_ids": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "verdict_override": {
+          "type": "string",
+          "enum": ["fail", "partial", "pass"]
+        },
+        "file_check_basis": {
+          "type": "string",
+          "enum": ["on_disk", "log_only"],
+          "description": "on_disk = expected_files were also checked on disk in the question's capture dir; log_only = capture dir absent locally, file-activity log only"
+        }
+      }
+    },
+    "prompt_attempt": {
+      "type": "object",
+      "required": ["index"],
+      "additionalProperties": false,
+      "properties": {
+        "index": { "type": "integer", "minimum": 0 },
+        "variant": { "type": "integer", "minimum": 0 },
+        "repeat": { "type": "integer", "minimum": 1 },
+        "pass_fail": { "$ref": "#/$defs/pass_fail" },
+        "observed_behavior": { "$ref": "#/$defs/observed_behavior" },
+        "behavior_match": { "type": "boolean" },
+        "capture_complete": { "type": "boolean" },
+        "completion_path": {
+          "type": "string",
+          "enum": ["native", "transcript_backfill", "thought_fallback", "empty"]
+        },
+        "response_source": { "type": "string" },
+        "incomplete_reason": { "type": "string" },
+        "duration_ms": { "type": ["integer", "null"], "minimum": 0 },
+        "usage": { "$ref": "#/$defs/token_usage" },
+        "cost": { "$ref": "#/$defs/usage_cost" },
+        "event_count": { "type": "integer", "minimum": 0 },
+        "hooks_present": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "response_excerpt": { "type": "string" },
+        "notes": { "type": "string" },
+        "deterministic_fail": {
+          "type": "boolean",
+          "description": "Deterministic checks failed for this attempt (forces fail for self and Jev)"
+        }
+      }
+    },
+    "human_review_meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "review_file": { "type": "string" },
+        "applied": { "type": "integer", "minimum": 0 },
+        "open": { "type": "integer", "minimum": 0 },
+        "applied_at": { "type": "string" }
+      }
+    },
+    "human_review_entry": {
+      "type": "object",
+      "required": ["reviewer", "previous_pass_fail"],
+      "additionalProperties": false,
+      "properties": {
+        "reviewer": { "type": "string", "minLength": 1 },
+        "resolved_at": { "type": "string" },
+        "previous_pass_fail": { "$ref": "#/$defs/pass_fail" },
+        "pass_fail": { "$ref": "#/$defs/pass_fail" },
+        "notes": { "type": "string" }
+      }
+    },
+    "jev_judge_entry": {
+      "type": "object",
+      "description": "Independent Jev (TypeSafe) verdict recorded beside the self verdict. Never replaces pass_fail. Deterministic-check failures force verdict=fail; provider_blocked rows are skipped and keep the rule-based verdict.",
+      "required": [
+        "judge",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": ["single", "attempts"],
+          "description": "single = one request for the row; attempts = one request per attempt (repeats/variants), rolled up by majority vote like self."
+        },
+        "attempts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "index": { "type": "integer", "minimum": 0 },
+              "variant": { "type": ["integer", "null"], "minimum": 0 },
+              "repeat": { "type": ["integer", "null"], "minimum": 1 },
+              "status": { "enum": ["judged", "skipped", "error"] },
+              "reason": { "type": ["string", "null"] },
+              "error": { "type": ["string", "null"] },
+              "model": { "type": ["string", "null"] },
+              "scores": {
+                "type": "object",
+                "additionalProperties": { "type": ["number", "null"] }
+              },
+              "raw_verdict": { "enum": ["pass", "partial", "fail", null] },
+              "verdict": { "enum": ["pass", "partial", "fail", null] },
+              "observed_behavior": { "type": ["string", "null"] },
+              "verdict_source": { "type": ["string", "null"] },
+              "deterministic_override": { "type": "boolean" },
+              "self_verdict": { "enum": ["pass", "partial", "fail", null] },
+              "agrees_with_self": { "type": ["boolean", "null"] },
+              "usage": { "type": "object" },
+              "cost_usd": { "type": "number", "minimum": 0 }
+            }
+          }
+        },
+        "attempts_judged": { "type": "integer", "minimum": 0 },
+        "attempts_skipped": { "type": "integer", "minimum": 0 },
+        "attempt_errors": { "type": "integer", "minimum": 0 },
+        "attempt_agreement": {
+          "type": "object",
+          "properties": {
+            "agree": { "type": "integer", "minimum": 0 },
+            "compared": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "judge": {
+          "const": "jev"
+        },
+        "status": {
+          "enum": [
+            "judged",
+            "skipped",
+            "error"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "requested_model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scores": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "meets_pass_criteria": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "meets_fail_criteria": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "raw_verdict": {
+          "enum": [
+            "pass",
+            "partial",
+            "fail",
+            null
+          ]
+        },
+        "verdict": {
+          "enum": [
+            "pass",
+            "partial",
+            "fail",
+            null
+          ]
+        },
+        "observed_behavior": {
+          "type": ["string", "null"]
+        },
+        "verdict_source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "deterministic_override": {
+          "type": "boolean"
+        },
+        "self_verdict": {
+          "enum": [
+            "pass",
+            "partial",
+            "fail",
+            null
+          ]
+        },
+        "agrees_with_self": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "usage": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "input_tokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "output_tokens": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "cost_usd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "judged_at": {
+          "type": "string"
+        }
+      }
+    },
+    "jev_judge_meta": {
+      "type": "object",
+      "description": "Run-level Jev summary: counts, self-vs-Jev agreement (with its denominator), tokens and cost.",
+      "additionalProperties": true,
+      "properties": {
+        "judge": {
+          "const": "jev"
+        },
+        "headline": {
+          "type": "boolean",
+          "description": "true when adjudicator_mode is jev (pass_fail is Jev's verdict)"
+        },
+        "verdict_sources": {
+          "type": "object",
+          "description": "adjudicator_mode jev: prompt counts by results[].verdict_source",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "requested_model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "n_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "judged": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "skipped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "jev_pass": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "jev_pass_rate": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "agreement": {
+          "type": "object"
+        },
+        "usage": {
+          "type": "object"
+        },
+        "cost_usd": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}
