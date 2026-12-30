@@ -153,6 +153,51 @@ test("adaptive gate usage errors exit 2 and never read env secrets", () => {
   assert.equal(run(process.execPath, [GATE, "--help"]).status, 0);
 });
 
+const VALID_TIERS = /valid tiers: mobile, low, medium, high, ultra/;
+
+function runGateOnMatrix(mutate) {
+  const base = JSON.parse(run(process.execPath, [GATE, "--print-template"]).stdout);
+  const matrix = JSON.parse(JSON.stringify(base));
+  mutate(matrix);
+  return withTempDir((dir) => {
+    const file = path.join(dir, "qa.json");
+    writeFileSync(file, JSON.stringify(matrix));
+    return run(process.execPath, [GATE, file]);
+  });
+}
+
+test("adaptive gate rejects a missing startingTier and lists the valid tiers", () => {
+  const res = runGateOnMatrix((m) => {
+    delete m.runs[0].startingTier;
+  });
+  assert.equal(res.status, 1, res.stdout + res.stderr);
+  assert.match(res.stdout, /startingTier is missing/);
+  assert.match(res.stdout, VALID_TIERS);
+  assert.match(res.stdout, /Adaptive quality gate: FAIL/);
+  assert.doesNotMatch(res.stdout, /Adaptive quality gate: PASS/);
+});
+
+test("adaptive gate rejects a misspelled startingTier and lists the valid tiers", () => {
+  const res = runGateOnMatrix((m) => {
+    m.runs[0].startingTier = "moblie";
+  });
+  assert.equal(res.status, 1, res.stdout + res.stderr);
+  assert.match(res.stdout, /startingTier="moblie" is unrecognised/);
+  assert.match(res.stdout, VALID_TIERS);
+  assert.match(res.stdout, /Adaptive quality gate: FAIL/);
+  assert.doesNotMatch(res.stdout, /Adaptive quality gate: PASS/);
+});
+
+test("adaptive gate accepts a valid startingTier", () => {
+  const res = runGateOnMatrix((m) => {
+    m.runs[0].startingTier = "mobile";
+    m.runs[0].minTierReached = "mobile";
+  });
+  assert.equal(res.status, 0, res.stdout + res.stderr);
+  assert.match(res.stdout, /startingTier is a recognised quality tier/);
+  assert.match(res.stdout, /Adaptive quality gate: PASS/);
+});
+
 test("skill token report runs against a git ref and prints totals", () => {
   const res = run(process.execPath, [path.join(ROOT, "scripts/skill-token-report.mjs"), "--before", "HEAD"]);
   assert.equal(res.status, 0, res.stderr);

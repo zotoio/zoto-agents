@@ -4,7 +4,7 @@ description: "Light a finished grey-box Three.js game and turn it into a place w
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.6.0"
+  version: "1.6.1"
   repos: IanCadle/Ultra-Water, maxliebscher/WeedsJS, ZyFou/ProceduralTerrains, takram-design-engineering/three-geospatial, pmndrs/postprocessing
 ---
 

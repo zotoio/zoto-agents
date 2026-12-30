@@ -80,6 +80,21 @@ function tierRank(tier) {
   return TIERS.indexOf(tier);
 }
 
+function isRecognisedTier(tier) {
+  return typeof tier === "string" && TIERS.includes(tier);
+}
+
+function describeTierField(field, value) {
+  const valid = TIERS.join(", ");
+  if (value === undefined || value === null || value === "") {
+    return `${field} is missing; valid tiers: ${valid}`;
+  }
+  if (!isRecognisedTier(value)) {
+    return `${field}=${JSON.stringify(value)} is unrecognised; valid tiers: ${valid}`;
+  }
+  return `${field}=${value}`;
+}
+
 function checkRun(run, index) {
   const label = `runs[${index}] (${run.profile ?? "unnamed"})`;
   const checks = [];
@@ -95,9 +110,23 @@ function checkRun(run, index) {
     `p90FrameMs=${run.p90FrameMs}, budget=${frameBudgetMs(run.targetFps).toFixed(2)} ms +10%`,
   );
   add(
+    "startingTier is a recognised quality tier",
+    isRecognisedTier(run.startingTier),
+    describeTierField("startingTier", run.startingTier),
+  );
+  add(
+    "minTierReached is a recognised quality tier",
+    isRecognisedTier(run.minTierReached),
+    describeTierField("minTierReached", run.minTierReached),
+  );
+  add(
     "no quality drop below starting tier",
-    tierRank(run.minTierReached) >= 0 && tierRank(run.minTierReached) >= tierRank(run.startingTier),
-    `startingTier=${run.startingTier}, minTierReached=${run.minTierReached}`,
+    isRecognisedTier(run.startingTier) &&
+      isRecognisedTier(run.minTierReached) &&
+      tierRank(run.minTierReached) >= tierRank(run.startingTier),
+    isRecognisedTier(run.startingTier) && isRecognisedTier(run.minTierReached)
+      ? `startingTier=${run.startingTier}, minTierReached=${run.minTierReached}`
+      : `${describeTierField("startingTier", run.startingTier)}; ${describeTierField("minTierReached", run.minTierReached)}`,
   );
   add("no visible popping", run.popping === false, `popping=${run.popping}`);
   add("viewmodel stays at LOD0", run.viewmodelLod === undefined || run.viewmodelLod === 0, `viewmodelLod=${run.viewmodelLod}`);

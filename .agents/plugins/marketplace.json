@@ -82,7 +82,7 @@
         "source": "url",
         "url": "https://github.com/zotoio/D20.git",
         "ref": "main",
-        "sha": "f5ebbb042d248f845428f1935561988442698211"
+        "sha": "285da4feb293c9f9ce45b9deed3b67d18a85471f"
       },
       "policy": {
         "installation": "AVAILABLE",

@@ -4,7 +4,7 @@ description: "Deterministic, evolving skill chains routed by TypeSafe Jev (Noul,
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.6.0"
+  version: "1.6.1"
 ---
 
 # Skill Chain Orchestrator (Jev + Design Graph)
