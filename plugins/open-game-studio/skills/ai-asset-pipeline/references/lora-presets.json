@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "reviewed": "2026-12-28",
+  "policy": {
+    "format": "safetensors_only",
+    "forbidden_formats": [".ckpt", ".pt", ".pth", ".bin", ".pkl", ".pickle", ".joblib"],
+    "max_recommended_stack": 4,
+    "combined_strength_warn": 1.6,
+    "provenance_required": [
+      "source",
+      "base_model_version",
+      "license",
+      "hf_repo + 40-char revision (for huggingface) OR training_run / sha256 (for local_trained)"
+    ],
+    "note": "Presets define art-direction prompt framing, recommended loader/strengths, stacking order, and bespoke training recipes. Supply your own reviewed .safetensors LoRA weights with pinned Hugging Face commit SHAs or locally trained studio checkpoints."
+  },
+  "presets": [
+    {
+      "id": "wool_felt_diorama",
+      "display_name": "Tactile Wool-Felt / Stop-Motion Diorama",
+      "description": "Handcrafted wool-felt fibers, visible stitched seams, soft subsurface fuzz, and miniature stop-motion studio lighting. Ideal for tactile worlds and cozy TRELLIS.2 props.",
+      "intended_use": ["concept_art", "character_sheet", "turntable_3d", "texture_refine"],
+      "workflow_template": "flux_lora_concept",
+      "supported_base_models": ["flux2_klein", "flux1", "sdxl", "z_image_turbo"],
+      "recommended_loader": "LoraLoaderModelOnly",
+      "recommended_strength_model": 0.85,
+      "recommended_strength_clip": 0.0,
+      "prompt_prefix": "handcrafted wool-felt miniature diorama, tactile felted fibers, subtle hand-stitched seams, miniature stop-motion craft",
+      "prompt_suffix": "soft diffused studio key light, readable silhouette, cohesive handcrafted palette",
+      "negative_prompt": "glossy plastic, photorealistic skin, harsh specular chrome, watermark, text, blurry",
+      "recommended_stack_order": ["style", "material", "character"],
+      "training_recipe": {
+        "frames": "12-18 approved felt diorama frames",
+        "rank": 16,
+        "alpha": 16,
+        "steps": 1200,
+        "trigger_token_example": "ogs_woolfelt",
+        "caption_tip": "Describe subject, pose, and prop silhouette; let the trigger token carry the felt fiber and stitch craft."
+      }
+    },
+    {
+      "id": "low_poly_handpainted",
+      "display_name": "Low-Poly Hand-Painted Stylized",
+      "description": "Chunky readable facets with expressive hand-painted brushstroke albedo, stylized bevels, and baked ambient occlusion gradients.",
+      "intended_use": ["concept_art", "character_sheet", "turntable_3d", "texture_refine"],
+      "workflow_template": "flux_lora_concept",
+      "supported_base_models": ["flux2_klein", "flux1", "sdxl", "z_image_turbo"],
+      "recommended_loader": "LoraLoaderModelOnly",
+      "recommended_strength_model": 0.8,
+      "recommended_strength_clip": 0.0,
+      "prompt_prefix": "stylized low-poly game asset, hand-painted brushstroke textures, chunky beveled forms, warm-cool shadow bounce",
+      "prompt_suffix": "clean game-ready silhouette, bold value grouping, crisp edges",
+      "negative_prompt": "noisy micro-detail, photorealistic pores, muddy grey shadows, watermark, text, blurry",
+      "recommended_stack_order": ["style", "material", "character"],
+      "training_recipe": {
+        "frames": "14-20 hand-painted stylized concept frames",
+        "rank": 16,
+        "alpha": 16,
+        "steps": 1400,
+        "trigger_token_example": "ogs_handpainted",
+        "caption_tip": "Caption geometry and colour roles separately; keep brush style bound to the trigger token."
+      }
+    },
+    {
+      "id": "cel_shaded_ink",
+      "display_name": "Bold Cel-Shaded / Ink Outline",
+      "description": "Graphic-novel stepped shading, expressive variable-weight ink contours, and high-contrast focal silhouettes.",
+      "intended_use": ["concept_art", "character_sheet", "texture_refine"],
+      "workflow_template": "sdxl_lora_concept",
+      "supported_base_models": ["sdxl", "flux2_klein", "flux1", "z_image_turbo"],
+      "recommended_loader": "LoraLoader",
+      "recommended_strength_model": 0.85,
+      "recommended_strength_clip": 0.75,
+      "prompt_prefix": "bold cel-shaded game illustration, crisp variable-weight ink outlines, two-tone stepped shading, graphic color blocks",
+      "prompt_suffix": "high silhouette readability, clean flat shadow shapes",
+      "negative_prompt": "airbrushed soft gradients, 3d plastic render, muddy linework, watermark, text, blurry",
+      "recommended_stack_order": ["style", "character", "detail"],
+      "training_recipe": {
+        "frames": "12-16 ink-and-cel style frames",
+        "rank": 16,
+        "alpha": 8,
+        "steps": 1200,
+        "trigger_token_example": "ogs_celink",
+        "caption_tip": "Include lighting direction and pose in captions; keep line weight and cel ramp bound to the trigger."
+      }
+    },
+    {
+      "id": "pixel_art_crisp",
+      "display_name": "Crisp Pixel-Art Sprite & Tileset",
+      "description": "Hard-edged pixel clusters, restrained palette, clean 1px outlines, and orthogonal framing ready for grid_slice.py and Pixelorama cleanup.",
+      "intended_use": ["concept_art", "character_sheet"],
+      "workflow_template": "sdxl_lora_concept",
+      "supported_base_models": ["sdxl", "flux2_klein", "flux1"],
+      "recommended_loader": "LoraLoader",
+      "recommended_strength_model": 0.9,
+      "recommended_strength_clip": 0.8,
+      "prompt_prefix": "crisp pixel art game sprite, limited 24-color palette, deliberate pixel clusters, clean dark outline, orthogonal view",
+      "prompt_suffix": "flat solid chroma backdrop, zero anti-aliasing, readable icon silhouette",
+      "negative_prompt": "mixels, blurry anti-aliasing, painterly brush strokes, photorealistic, jpeg artifacts, watermark, text",
+      "recommended_stack_order": ["style", "character"],
+      "training_recipe": {
+        "frames": "16-20 nearest-neighbor upscaled pixel art frames",
+        "rank": 16,
+        "alpha": 16,
+        "steps": 1500,
+        "trigger_token_example": "ogs_pixelcrisp",
+        "caption_tip": "Upscale source sprites with nearest-neighbor to 1024px before training; avoid bilinear blur."
+      }
+    },
+    {
+      "id": "studio_turntable_3d",
+      "display_name": "3D-Ready Neutral Studio Turntable (Pre-TRELLIS.2)",
+      "description": "Isolated neutral-backdrop studio framing with even matte lighting and zero cast shadows so TRELLIS.2 O-Voxel reconstruction produces clean PBR geometry and albedo.",
+      "intended_use": ["turntable_3d", "concept_art", "character_sheet"],
+      "workflow_template": "turntable_lora_sheet",
+      "supported_base_models": ["flux2_klein", "flux1", "z_image_turbo", "sdxl"],
+      "recommended_loader": "LoraLoaderModelOnly",
+      "recommended_strength_model": 0.75,
+      "recommended_strength_clip": 0.0,
+      "prompt_prefix": "3D asset studio turnaround, centered single subject, neutral A-pose, full figure uncropped, even diffuse matte studio lighting, flat neutral mid-grey backdrop",
+      "prompt_suffix": "zero cast shadows, zero floor reflections, clear form separation for 3D reconstruction",
+      "negative_prompt": "dramatic rim light, heavy drop shadow, busy environment, cropped limbs, multiple overlapping characters, text, watermark",
+      "recommended_stack_order": ["style", "turntable", "character"],
+      "training_recipe": {
+        "frames": "12-16 clean studio renders on neutral mid-grey background",
+        "rank": 16,
+        "alpha": 16,
+        "steps": 1000,
+        "trigger_token_example": "ogs_turntable",
+        "caption_tip": "Pair a game's style LoRA (0.75-0.85) with a turntable framing LoRA (0.5-0.7) for consistent pre-TRELLIS.2 turnarounds."
+      }
+    },
+    {
+      "id": "bespoke_art_bible",
+      "display_name": "Bespoke Game Art-Bible LoRA (10-20 Concept Frames)",
+      "description": "Custom studio-trained LoRA capturing a specific game's approved concept frames via ostris/ai-toolkit (MIT) or kohya-ss/sd-scripts (Apache-2.0), saved strictly as .safetensors.",
+      "intended_use": ["concept_art", "character_sheet", "turntable_3d", "texture_refine"],
+      "workflow_template": "flux_lora_concept",
+      "supported_base_models": ["flux2_klein", "flux1", "sdxl", "z_image_turbo"],
+      "recommended_loader": "LoraLoaderModelOnly",
+      "recommended_strength_model": 0.85,
+      "recommended_strength_clip": 0.0,
+      "prompt_prefix": "game art bible consistent look",
+      "prompt_suffix": "cohesive material language, clear silhouette",
+      "negative_prompt": "off-model style, watermark, text, blurry",
+      "recommended_stack_order": ["style", "material", "character", "turntable"],
+      "training_recipe": {
+        "frames": "10-20 human-approved concept frames (diverse subjects, consistent palette and rendering)",
+        "rank": 16,
+        "alpha": 16,
+        "steps": 1000,
+        "trigger_token_example": "ogs_gamebible",
+        "caption_tip": "Keep one unique rare trigger token per game; never reuse trademarks or artist names; train on Apache-2.0 (FLUX.2 klein 4B / Z-Image-Turbo) or OpenRAIL++ (SDXL) for commercial titles."
+      }
+    }
+  ]
+}

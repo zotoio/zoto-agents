@@ -48,4 +48,8 @@ bpy.ops.export_scene.gltf(
 
 Note `--factory-startup`: avoids loading arbitrary user Blender addons during automated builds.
 
-**Cycles devices:** mesh-only scripts (GLB import/export, decimate, retarget) must not set `cycles.preferences.compute_device_type` or call `refresh_devices()`. On some hosts (e.g. zoto Blender 5.2.x) that enumeration segfaults through the Intel Level Zero loader even when a CUDA GPU is present. Only refresh Cycles devices when a script actually renders with Cycles/GPU.
+**Visible / GUI `-P` (Blender 5.2.1 LTS):** After `bpy.ops.wm.read_factory_settings`, `bpy.context` may lack `active_object` and `context.window` is often `None` until the UI is used. Bundled glTF export reads `active_object` and calls `context.window.cursor_set('WAIT')`. Wrap object/export ops in `bpy.context.temp_override(active_object=mesh, window=wm.windows[0], screen=window.screen, selected_objects=…)`. Pass `--python-exit-code 1` and call `bpy.ops.wm.quit_blender()` when not `bpy.app.background`. D20’s `postprocess_glb.py` + `studio.blender_argv` already do this.
+
+**Cycles devices:** mesh-only scripts (GLB import/export, decimate, retarget) must not set `cycles.preferences.compute_device_type` or call `refresh_devices()`. On some hosts (e.g. Blender 5.2.1 LTS) that enumeration segfaults through the Intel Level Zero loader even when a CUDA GPU is present. Only refresh Cycles devices when a script actually renders with Cycles/GPU.
+
+**Wayland quit segfault:** Visible Blender may SIGSEGV in `wl_egl_window_destroy` on teardown (even open-and-quit probes). Outside D20’s Python surface. Studio stays on visible mode: `postprocess_glb.py` writes `{dst}.ogs_done.json` with a per-run id after exports; `PostprocessAdapter` salvages exit `-11`/`139` only when that marker and fresh valid LODs match the run, then continues compression. Missing/stale/bad outputs and other exit codes still fail.

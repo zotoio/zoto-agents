@@ -1,152 +1,64 @@
 ---
 name: game-director
-description: Entrypoint and orchestrator for designing, building, upgrading, polishing, and shipping 2D or 3D games across any agent client. Runs a short genre-aware brief, checks the computer's hardware, picks two to four fitting libraries from a security-reviewed catalog of 44 open-source repositories, and takes the game through eight stages that prove it is fun in grey boxes before any art, with user checkpoints, security defaults, test evidence, and a zoto-rendered intro video with real audio. Use for any broad request to make, improve, or ship a game.
+description: "Entrypoint for any request to design, build, upgrade, polish or ship a 2D or 3D game. Elicits the user's own idea first, picks a build mode (Fast Track, Staged or Full Studio), runs a playable quick-win refinement ladder, routes to specialist skills, and enforces the shared release gates (adaptive quality, mechanic help, viewmodels, intro video, security). Use for 'make a game', 'build a game', 'prototype', 'polish my game', 'ship it', 'release' or any broad game request."
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.2.0"
+  version: "1.6.1"
   repos: Donchitos/Claude-Code-Game-Studios, majidmanzarpour/threejs-game-skills, gamedev-skills/awesome-gamedev-agent-skills, seeconever/game-studio (workflow ideas)
 ---
 
 # Game Director
 
-Own the end-to-end game outcome: a playable core loop first, then the visual, audio, AI, physics, and packaging depth the user's request actually calls for, backed by verifiable runtime evidence.
+Own the end-to-end game outcome. Elicit the user's own idea, ship a playable quick win, climb the refinement ladder with the game playable at every rung, route work to specialist skills, and pass the same release gates in every build mode.
 
-This skill works identically across any Agent Plugins or Agent Skills client. Use whatever file, shell, question, and delegation tools the active host provides; never assume client-specific slash commands or hook names.
+Use whatever file, shell, question, and delegation tools the host provides. Never assume client-specific slash commands or hook names.
 
-## 1. Read Scope Before Planning
+## Always-on rules
 
-The user's own words set the bar:
-- **"Make a quick prototype / small arcade game"** → Minimal rigor: one short brief, a grey-box slice that is fun and feels right, basic pixel/smoke verification, and stop.
-- **"Polished / premium / AAA / showcase / release-ready / less basic"** → Standard or Full rigor: authored silhouettes and materials, event-driven audio, target-viewport captures, visual scorecard (`>= 2.3` average, no category below `2`), and bot or scripted playtest evidence.
-- **Narrow edit to an existing game** → Preserve unrelated systems; load only the affected specialist skill(s) and verify the changed path.
+1. **User-First Elicitation.** Never propose, invent, or default to a canned example game concept, starter idea, or fixed genre menu. Ask for the user's own idea. If they have none, use multiple-choice questions with **multi-select** and a free-text **other**, with options generated only from what they said.
+2. **Quick win first.** Define the smallest core loop as **one verb, one goal, one feedback moment**. Ship a playable browser slice with a **"try it now"** moment, then keep the game playable after every rung.
+3. **Build mode.** Classify the brief, show the mode note, confirm the mode with a question, and log every switch. **Fast Track skips stages, not quality.**
+4. **Shared release gates in every mode.** Jev visual QA where present, clean build and tests, Ultra 60 fps default with fallbacks, **adaptive quality** (`@demos/quality`), mobile and touch support, `zoto` intro video with an adaptive soundtrack, security scan, mechanic onboarding and a Help Codex (`@demos/guidance`), and hero-quality first-person viewmodels when hands or held objects exist. Gate details: `references/production-gates.md`.
+5. **Intro videos and soundtracks.** Every finished game gets a creative intro video captured on `zoto` GPU hardware with real mixed audio (never silent), and an adaptive soundtrack that responds to play (never a flat loop). See `references/standing-rules.md`.
+6. **Security and approval.** Scan before shipping. Keep local servers on loopback. **No Docker Hub publish.** Never run a live publish without a passing dry-run and explicit user approval. Confirm before paid API calls and model downloads. See `references/security-and-cost.md`.
+7. **Only the user passes the fun check.** Bots prove a game is fair, not fun.
 
-## 2. One-Round Brief (Skip Only When Already Clear)
+## Build modes
 
-When starting a new game from an open-ended prompt ("make me a game", "a survivors-like", "a 3D racer"):
+| Mode | Score (/18) | Agents | Use when |
+| --- | --- | --- | --- |
+| **Fast Track** (`fast-track`) | `0–4` | Single agent, straight to a polished playable build | Single-screen loops, one-verb arcade builds, compact browser projects |
+| **Staged** (`staged`) | `5–10` | Single agent; optional specialist splits after Rung 4 | Medium games with a few mechanics, 3D worlds, short campaigns |
+| **Full Studio** (`full-studio`) | `11–18` | Parallel lanes for art, audio, systems, and QA | Large campaigns, online multiplayer, rigged characters, many systems |
 
-1. Read `references/genre-catalog.md` and `references/novelty-and-tropes.md` — match genre scaffolding, then **steer to a novel variant or complete break** (never a stock clone or pop-culture reskin). Genre shorthand is not a license to clone.
-2. Ask **at most one round** of concise questions covering only what the user's prompt left open (defaults marked `(usual)`):
-   - Core hook / feel variant (or 2–3 **novel** one-line pitches if the prompt had no hook yet — never three stock genre clones)
-   - Optional novelty probe: what should feel unfamiliar in the first 30s (controls, goal, or tone)?
-   - Engine / target surface (browser 2D, browser 3D, desktop native Godot/Bevy, mobile, or multiplayer)
-   - Visual direction (camera, mood, art pipeline: procedural, pixel art, or AI-generated assets — and budget/local-only preference)
-   - Win/loss rhythm and whether they want a playable slice or a single-mechanic spike
-3. Record the result concisely in `design/game-brief.md` with:
-   - **Player promise** (1 sentence)
-   - **Novelty path:** variant | break | hostile homage — plus trope debts kept on purpose and staples inverted/removed
-   - **Core loop contract**: `Player does [verb] to achieve [objective] while [pressure] creates risk; success gives [reward], failure causes [cost/retry].`
-   - **Level / encounter plan** (camera view, first 30s decision, escalation, recovery beats)
-   - **Art & audio direction** (palette roles, silhouettes, signature detail, audio mood)
-   - **Non-goals / Avoid list** (explicit removals always win over genre defaults)
+## Intent decision table
 
-For substantial builds, maintain `artifacts/game-progress.md` (intent, decisions, completed systems, pending asset jobs, open defects, next step) so work survives compaction or multi-session handoffs.
-
-## 3. Choose the Stack
-
-### Check the computer, then pick two to four libraries
-
-```bash
-node <this-skill-dir>/scripts/probe_hardware.mjs          # system, GPU memory, Blender, Node, pnpm
-node <this-skill-dir>/scripts/check_stack.mjs --list      # every library, with licence and hardware needs
-node <this-skill-dir>/scripts/check_stack.mjs rapier three.quarks weedsjs --commercial
-```
-
-- **Pick by the game:** one for the core action, one for the world, one for hits or light, and at most one unusual extra. The engine does not count. Ask first whether a few lines of your own code would do.
-- **Tell the user what you left out** and why, in one line.
-- `check_stack` prints **STOP** (cannot run here, or the picks clash), **ASK** (needs the user's yes: paid service, model licence, or running outside code) and **WARN**, plus the `three` version to use. Do not download anything while a STOP or an unanswered ASK remains.
-- Pass `--commercial` if the game might ever earn money. Some models have their own licence, separate from the code.
-- The probe cannot see the player's device. Set phone budgets from the brief.
-
-### Find the skill
-
-Match the brief to the right specialist skills — **load them phase-by-phase as each phase begins**, not all upfront:
-
-| Need | Skill | Primary Tools / Libraries |
+| Intent or trigger | What to do | Load reference / run script |
 | --- | --- | --- |
-| Grey-box prototype, balance bots, controls and hit feel | `greybox-and-feel` | Bundled starter and bots |
-| 2D browser or mobile game, tilemaps, pixel art | `engine-2d-phaser` | Phaser 4, Tiled, Pixelorama |
-| 3D browser world, foliage, PBR lookdev, shaders | `engine-3d-threejs` | Three.js, EZ-Tree, Vite + TypeScript |
-| Desktop native 2D/3D (Godot, Bevy, Unity MCP, Unreal MCP) | `engine-native-godot-bevy` | Godot 4 (GDScript/C# + Jolt), Bevy, Unity MCP, Unreal EngineWire MCP |
-| Sky, light, reflections, water, grass, terrain | `worlds-and-atmosphere` | three-geospatial, postprocessing, Ultra Water, WeedsJS, procedural-terrains |
-| Random dungeons, mazes and maps that can be finished | `procedural-levels` | Bundled tile solver, WaveFunctionCollapse |
-| Hand, face or body control by webcam | `gesture-controls` | MediaPipe |
-| Rigid bodies, vehicles, ragdolls, destruction, CCD | `physics-and-destruction` | Rapier 2D/3D, Jolt Physics |
-| Fire, smoke, explosions, trails, optical impact | `vfx-and-particles` | three.quarks (WebGL & WebGPU), pixelfx |
-| 2D/3D heroes, anime avatars, rigging, lip-sync, motion | `characters-and-animation` | Mesh2Motion, three-vrm, Rigby2D, UniRig, Kimodo, HY-Motion-1.0 |
-| Autonomous enemies (vision, memory, chase, NavMesh) | `game-ai-yuka` | Yuka |
-| Procedural synths, arcade SFX, AI music, local voice acting | `audio-and-music` | Tone.js, ACE-Step 1.5/v1, jsfxr, Kokoro-82M |
-| Generated 2D sprites, PBR textures, 3D GLBs, Blender | `ai-asset-pipeline` | Local GPU / TRELLIS & TRELLIS.2 / Material Maker / Blender MCP / img2threejs / paid APIs |
-| UHD production handoff & deterministic GPU batches | `d20-orchestrator` | Production handoff contract, skill compose, D20 MCP |
-| Jev skill chains, design-graph steering, token-optimised routing | `skill-chain-orchestrator` | TypeSafe Jev (+ Box/images), 1024-node matrix, high-end review only |
-| Authoritative online multiplayer & rooms | `multiplayer-colyseus` | Colyseus 0.18 |
-| QA captures, intro videos, profiling, PC/Mac/iOS/Android/itch.io | `package-and-ship` | Canvas inspector, `zoto` intro video pipeline, Genex Desktop, Tauri 2, Capacitor 9, butler |
+| Blank or vague game request | Ask for the user's own idea, then discover it only from their words | `references/elicitation.md` |
+| Idea is clear; need the quick-win contract | Record verb, goal, feedback moment, novelty path, and Avoid list in `design/game-brief.md` | `references/elicitation.md`, `references/novelty-and-tropes.md` |
+| Choose, confirm, or switch the build mode | Run the classifier, confirm with a question, log the switch | `references/build-modes.md`; `node <plugin-root>/scripts/classify-build-mode.mjs --table` |
+| Pick the engine and 2–4 libraries | Probe the machine, check licences, pick by the game, say what you left out | `references/stack-selection.md`; `node <this-skill-dir>/scripts/probe_hardware.mjs`, `node <this-skill-dir>/scripts/check_stack.mjs --list` |
+| Security-scan a new library or dependency before adding it | Check the pinned commit and licence, scan for secrets and agent-surface risks, confirm loopback and CSP rules | `references/security-and-cost.md`; `node <this-skill-dir>/scripts/check_stack.mjs <library> --commercial`; `pnpm run scan-secrets` |
+| Find the specialist skill for a need | Match the need to a skill and load it only when its phase starts | `references/skill-routing.md` |
+| Advance a refinement rung or run a playtest checkpoint | Keep the build playable; checkpoint with the user; ask multi-select questions | `references/refinement-ladder.md` |
+| Split work across agents (Full Studio) | Give each lane file ownership, typed contracts, and acceptance checks | `references/studio-roles.md` |
+| Check a build against the shared release gates | Verify each gate with evidence, including the adaptive QA matrix | `references/production-gates.md`, `references/adaptive-quality.md`; `node <this-skill-dir>/scripts/check_adaptive_gate.mjs --help` |
+| Mechanic show-how, Help Codex, or first-person hands | Apply the onboarding and viewmodel gates | `references/production-gates.md` (onboarding and viewmodel gates) |
+| Prove a browser game works (captures, visual QA) | Declare evidence, capture, verify coverage, run the Jev gate at visual checkpoints | `references/evidence-and-qa.md`; `python3 <this-skill-dir>/scripts/check_evidence.py <game-dir> --manifest artifacts/evidence.json` |
+| API keys, paid services, model licences, local servers, editor MCPs | Probe env presence only; get approval before spend, downloads, or live tools | `references/security-and-cost.md`; `node <this-skill-dir>/scripts/probe_credentials.mjs` |
+| Standing studio rule wording (novelty, soundtrack, packages, security) | Apply the rule at the rung where it belongs | `references/standing-rules.md` |
+| Spec-backed plan before building | Run the inception flow and hand off to the spec system | `../d20-inception/SKILL.md` |
+| Packaging, intro video, butler, cache purge (Rung 8, on request) | Hand off to the ship skill; dry-run first, never Docker Hub | `../package-and-ship/SKILL.md` |
 
-**Optional external discipline reference (`gamedev-skills/awesome-gamedev-agent-skills`):** 82 Apache-2.0 engine/discipline/genre reference skills (Godot, Unity, Unreal, Bevy, Phaser, Three.js, Ebitengine, Defold, LÖVE, pygame, Roblox). Reference individual discipline patterns when helpful, but **do not install its router or overwrite `AGENTS.md`** alongside Open Game Studio (`game-director` stays the single studio director).
+## Refinement ladder
 
-**Engine selection rule of thumb:**
-- Remote/shareable browser 2D → `engine-2d-phaser` (Phaser 4 + Tiled + Pixelorama)
-- Remote/shareable browser 3D → `engine-3d-threejs` (Three.js + Rapier/Jolt + three.quarks + Tone.js)
-- Desktop native or deterministic video/cutscene rendering → `engine-native-godot-bevy` (Godot 4 with Jolt Physics, or Bevy for Rust ECS)
+Rung 0 Idea Elicitation → 1 Quick-Win Vertical Slice → 2 Core Loop Feel → 3 Objectives & Clarity → 4 Content & Levels → 5 Art Direction & Audio → 6 UX, Onboarding & Mobile → 7 Polish & Perf → 8 Intro Video, Security & Release. Each rung's checkpoint, done definition, and skill list is in `references/refinement-ladder.md`.
 
-## 4. The Eight Stages
+## Done when
 
-Prove the game is fun with plain boxes before paying for art. Scale the depth to the rigor tier in `references/production-gates.md`.
-
-| Stage | Done when | Skill |
-| --- | --- | --- |
-| 1. Pitch | One sentence: "You [verb] a [thing] through [place], and [what goes wrong]" | this skill |
-| 2. Grey box | Playable start to finish in flat boxes, and the bot gates pass. **Stop: show the user** | `greybox-and-feel` |
-| 3. Fun check | The user played three rounds and wanted a fourth | `greybox-and-feel` |
-| 4. Game feel | Controls respond at once and hits land. **Stop: show the user** | `greybox-and-feel` |
-| 5. Lighting and reflections | One sun, one sky and one colour plan, still on boxes. **Stop: show the user** | `worlds-and-atmosphere` |
-| 6. World and biomes | Real shapes, characters and enemies in place of the boxes | `worlds-and-atmosphere`, `characters-and-animation`, `game-ai-yuka`, `procedural-levels` |
-| 7. VFX & adaptive audio | The main action, hit, reward and loss can each be seen and heard, driven by a **track-seeded adaptive soundtrack** whose engines, weapons, and action SFX harmonize with the active `MusicSeed` | `vfx-and-particles`, `audio-and-music` |
-| 8. Playtest & intro video | At least three rounds, each fixing the worst problem found (the last one clean), **plus a creative, engaging intro video rendered on `zoto` with an adaptive soundtrack** embedded in `README.md` | `package-and-ship`, `audio-and-music` |
-
-### Standing Studio Rules
-
-1. **All games must have creative and engaging intro videos, rendered on `zoto`.**
-   Before calling any game complete (Stage 8), produce a creative, engaging intro video (10–25 s, showcasing the world, hook, core action, impact juice, and title sting) captured on **real GPU hardware on `zoto` (RTX 4090)** with real mixed audio (never a silent software-rendered clip). Embed it in the game's `README.md` with a clickable poster fallback image for GitHub, and optionally wire it as a skippable in-game title/attract sequence.
-2. **All intros and games must have an adaptive soundtrack.**
-   Every game **and** its `zoto`-rendered intro video must feature an adaptive soundtrack that dynamically responds to gameplay state, intensity, speed, transitions, and beats — never silent and never a flat static loop.
-3. **Engine sounds, shooting, and other action sounds must become part of the music during play, and the music must adapt to player actions while still owning its overall track-specific music seed.**
-   Every track, circuit, biome, or level owns a deterministic `MusicSeed` (BPM, root key, mode/scale, chord progression, motif, synth timbre). Continuous engines use multi-layered bassy synths (sub-bass root/fifth foundation + resonant detuned Reese/analog mid-bass opening with RPM/throttle/load + fifth/octave harmonic shimmer & boost/slipstream texture), action/weapon SFX are scale-tuned and low-latency micro-quantized, sequences of player actions (accelerate/brake/shoot) are captured into a rolling 1–2 bar `ActionPhraseLooper` ostinato whose musical groove score feeds the boost bar and cranks a tension build into an Ultra-Bass Drop on boost/overdrive activation, and player telemetry feeds back into call-and-response fills, ducking, and filter sweeps without losing the track's seed identity (see `audio-and-music/SKILL.md` and `audio-and-music/references/sfx-and-voice-pipeline.md`).
-4. **Promote reusable game subsystems into shared monorepo packages (`packages/*`).**
-   In multi-game or demo repositories, extract reusable subsystems into shared workspace packages (`packages/*`, e.g., `@demos/audio` for seeded adaptive soundtracks & musical SFX, `@demos/render` for NaN-safe HDR rendering/post-processing and procedural PBR/terrain/water shaders, `@demos/film` for `zoto` GPU intro-video filming pipelines) instead of duplicating them inside individual `games/*` folders.
-
-**How the stops work**
-- At a stop, give the user the link or build, the controls, and one question. End the turn and wait. Record the answer in `artifacts/game-progress.md`.
-- Only the user can pass the fun check. Bots prove a game is fair, not fun.
-- If the user asked you to finish without stopping, or nobody can answer, carry on. Mark each skipped stop as **not confirmed** in the progress file and in the final report.
-- Do not start paid or slow asset jobs before the fun check passes. The work may be thrown away.
-- Skip stages that do not apply. A narrow edit to an existing game needs none of them; a card game has little to light. Say what you skipped.
-- Commit after each working step, so a bad idea is easy to undo.
-
-Packaging (Tauri, Capacitor) and publishing (`butler --dry-run` first) come after stage 8, and only when requested.
-
-For larger jobs, `references/studio-roles.md` says who owns what when work is split between agents.
-
-## 5. Credentials, Cost, and Security Contract
-
-- **Probe credentials safely** without reading secret values or sourcing untrusted shell rc files:
-  ```bash
-  node <this-skill-dir>/scripts/probe_credentials.mjs
-  ```
-  It inspects `process.env` only and prints `KEY=SET` or `KEY=MISSING`.
-- **Confirm before spending:** Always state an estimated cost and get explicit user approval before the first paid image/3D/audio API call.
-- **Confirm before publishing:** Never run live `butler push`, store uploads, or public releases without a passing dry-run/preview and explicit user approval.
-- **Confirm before a model licence:** Model weights can have different terms from their code. Show the user the terms before downloading.
-- **Keep local servers on loopback:** Bind Vite (`127.0.0.1`), ACE-Step (`127.0.0.1:8001`), Kimodo (`SERVER_NAME=127.0.0.1`), Unity MCP (`127.0.0.1:8080` or `stdio`), Unreal EngineWire (`127.0.0.1:3000`, remote tunnel off), and local Gradio model UIs to localhost.
-- **Ask before connecting to editor MCPs or running outside code:** Blender MCP, Unity MCP, Unreal EngineWire MCP, and Genex Desktop native plugins execute code inside live user tools — always save work and get explicit approval first.
-- **Package manager:** Use `pnpm` for JavaScript dependencies and install current patched stable versions (`vite >= 8.3.7`, `@capacitor/android|ios >= 8.5.1` or `9.x`, Tauri `>= 2.11.1`).
-
-## 6. Evidence Verification
-
-Before claiming a browser game is complete, declare the expected viewport/state captures in `artifacts/evidence.json` (see `references/evidence-manifest.md`), capture them with `package-and-ship/scripts/inspect_canvas.mjs`, and verify coverage:
-
-```bash
-python3 <this-skill-dir>/scripts/check_evidence.py ./my-game --manifest artifacts/evidence.json
-```
-
-Report what actually ran, observed metrics, controls, local URL or build artifact, and any remaining limitations. Never substitute a completion claim for missing evidence.
+- The build runs in the mode you chose and passes every shared release gate that applies, with evidence.
+- `artifacts/game-progress.md` records `build_mode`, `mode_reason`, `mode_switch_history`, and each checkpoint answer.
+- Skipped rungs, gates, and fun checks are named in the final report. Unconfirmed fun checks are marked **not confirmed**.
+- The report states what actually ran, observed metrics, controls, the local URL or build artifact, and remaining limits. Never substitute a completion claim for missing evidence.

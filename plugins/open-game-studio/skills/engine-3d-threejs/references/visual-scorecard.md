@@ -16,8 +16,8 @@ Score each category `0`–`3` from actual desktop and mobile active-play capture
 | 3 | **Lighting & Shadows** | Clear key-light direction, warm/cool value contrast, properly sized shadow frustum with no clipping seams. |
 | 4 | **Materials & Surface Response** | Varied roughness/metalness, valid sRGB albedo vs linear data maps, env-map reflections without blown-out whites. |
 | 5 | **Color & Composition** | Cohesive palette with assigned roles (ground/structure/player/threat/reward); eye naturally finds next decision. |
-| 6 | **Animation & Motion** | Smooth locomotion/turn lean, anticipation/follow-through, no foot sliding or T-pose pops (verified via motion sequence). |
+| 6 | **Animation & Motion** | Smooth locomotion/turn lean, anticipation/follow-through, no foot sliding or T-pose pops (verified via motion sequence); for first-person viewmodels, polished idle/move/action animations. |
 | 7 | **VFX & Impact Feedback** | Layered anticipation → impact → aftermath bursts, trails, hitstop, subtle camera trauma without obscuring threats. |
-| 8 | **UI & HUD Cohesion** | Authored meters/clusters matched to game theme, no generic stat cards, zero overlap or clipped text on mobile/desktop. |
-| 9 | **Camera & Framing** | Clear sightline ahead of movement, smooth damping, responsive aspect ratio on wide desktop and narrow portrait mobile. |
+| 8 | **UI & HUD Cohesion** | Authored meters/clusters matched to game theme, no generic stat cards, zero overlap or clipped text on mobile/desktop; persistent Help Codex reachable & clean. |
+| 9 | **Camera & Framing** | Clear sightline ahead of movement, smooth damping, responsive aspect ratio on wide desktop and narrow portrait mobile; separate viewmodel layer (dedicated near plane & FOV, aspect-aware mobile placement, zero wall clipping) when hands/held objects exist. |
 | 10 | **Technical & Perf Health** | Zero console/page/network errors, non-blank varied pixels, draw calls & triangles within target budget. |

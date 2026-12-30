@@ -1,4 +1,7 @@
-import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { isBuiltin } from "node:module";
+import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import YAML from "yaml";
@@ -315,5 +318,89 @@ describe("Cross-References", () => {
     expect(isFile(script)).toBe(true);
     const content = readText(script);
     expect(content.length).toBeGreaterThan(0);
+  });
+
+  it("compiled hooks bundle all third-party deps and execute outside node_modules", () => {
+    for (const hookName of ["zoto-session-start.mjs", "zoto-onstop-check.mjs"]) {
+      const hookSrc = readText(join(PLUGIN_DIR, "hooks", hookName));
+      const imports = [...new Set([...hookSrc.matchAll(/from\s+["']([^"']+)["']/g)].map((m) => m[1]))];
+      const nonBuiltin = imports.filter((spec) => !isBuiltin(spec));
+      expect(nonBuiltin, `${hookName} must not import external npm packages`).toEqual([]);
+    }
+
+    const sandbox = mkdtempSync(join(tmpdir(), "zoto-spec-standalone-"));
+    try {
+      const installedPlugin = join(sandbox, "plugin");
+      const projectDir = join(sandbox, "project");
+      mkdirSync(installedPlugin, { recursive: true });
+      cpSync(join(PLUGIN_DIR, "hooks"), join(installedPlugin, "hooks"), { recursive: true });
+      cpSync(join(PLUGIN_DIR, "templates"), join(installedPlugin, "templates"), { recursive: true });
+
+      mkdirSync(join(projectDir, ".zoto", "spec-system"), { recursive: true });
+      writeFileSync(
+        join(projectDir, ".zoto", "spec-system", "config.yml"),
+        "unitOfWork: spec\nworkDir: specs/current\nhooks:\n  sessionStartNudge:\n    enabled: true\n    threshold: 1\n",
+        "utf-8",
+      );
+      mkdirSync(join(projectDir, "specs", "current", "item-a"), { recursive: true });
+      mkdirSync(join(projectDir, "specs", "current", "item-b"), { recursive: true });
+
+      const startRes = spawnSync(
+        process.execPath,
+        [join(installedPlugin, "hooks", "zoto-session-start.mjs")],
+        {
+          cwd: installedPlugin,
+          input: JSON.stringify({ cwd: projectDir }),
+          encoding: "utf-8",
+          env: { ...process.env, CURSOR_PROJECT_DIR: "" },
+        },
+      );
+      expect(startRes.status, startRes.stderr).toBe(0);
+      const startOut = JSON.parse(startRes.stdout.trim()) as { additional_context?: string };
+      expect(startOut.additional_context).toContain("/z-spec-create");
+
+      const statusDir = join(projectDir, "specs", "demo-run", "status");
+      mkdirSync(statusDir, { recursive: true });
+      writeFileSync(
+        join(statusDir, "subtask-01-demo.status.yml"),
+        [
+          "schema_version: 1",
+          'subtask_id: "01"',
+          "feature: demo",
+          "assigned_agent: generalPurpose",
+          "model: composer-2.5",
+          "token_budget: 180000",
+          "state: pending",
+          "checklist:",
+          "  - id: D01",
+          "    text: Ship standalone hooks",
+          "    done: false",
+          "    evidence_path: null",
+          "artifacts: []",
+          "errors: []",
+          'notes: ""',
+          "extra: {}",
+          "",
+        ].join("\n"),
+        "utf-8",
+      );
+
+      const stopRes = spawnSync(
+        process.execPath,
+        [join(installedPlugin, "hooks", "zoto-onstop-check.mjs")],
+        {
+          cwd: installedPlugin,
+          input: JSON.stringify({}),
+          encoding: "utf-8",
+          env: { ...process.env, CURSOR_PROJECT_DIR: projectDir },
+        },
+      );
+      expect(stopRes.status, stopRes.stderr).toBe(0);
+      const stopOut = JSON.parse(stopRes.stdout.trim()) as { additional_context?: string };
+      expect(stopOut.additional_context).toContain("rerendered_md_from_yml");
+      expect(isFile(join(statusDir, "subtask-01-demo.status.md"))).toBe(true);
+    } finally {
+      rmSync(sandbox, { recursive: true, force: true });
+    }
   });
 });

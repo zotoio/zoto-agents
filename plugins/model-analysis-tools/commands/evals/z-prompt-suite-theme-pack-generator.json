@@ -1,0 +1,23 @@
+{
+  "target_id": "command:z-prompt-suite-theme-pack-generator",
+  "cases": [
+    {
+      "id": 1,
+      "prompt": "/z-prompt-suite-theme-pack-generator follow the skill for a typical request",
+      "assertions": [
+        "The assistant follows the `prompt-suite-theme-pack-generator` skill's instructions for the request",
+        "The assistant loads skills/prompt-suite-theme-pack-generator/SKILL.md rather than inventing a workflow"
+      ],
+      "expected_output": "The command hands the request to the `prompt-suite-theme-pack-generator` skill."
+    },
+    {
+      "id": 2,
+      "prompt": "/z-prompt-suite-theme-pack-generator",
+      "assertions": [
+        "The assistant starts the `prompt-suite-theme-pack-generator` skill from its first step",
+        "The assistant does not perform actions the skill does not describe"
+      ],
+      "expected_output": "With no arguments the skill starts from its first step."
+    }
+  ]
+}

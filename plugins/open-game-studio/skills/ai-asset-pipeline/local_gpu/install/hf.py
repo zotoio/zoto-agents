@@ -13,10 +13,14 @@ from .hf_auth import augment_hf_env, strip_secret_env
 HF_HUB_PIN = "huggingface_hub==2.8.0"
 
 
-def bootstrap_hf_venv(venv_python: Path, hub_pin: str | None = None) -> None:
+def bootstrap_hf_venv(venv_python: Path, hub_pin: str | None = None, *, setuptools_pin: str = "84.1.0") -> None:
     pin = hub_pin or HF_HUB_PIN
     clean_env = strip_secret_env(os.environ.copy(), keep_hf_auth=False)
-    subprocess.run([str(venv_python), "-m", "pip", "install", "-U", "pip", "wheel"], check=True, env=clean_env)
+    subprocess.run(
+        [str(venv_python), "-m", "pip", "install", "-U", "pip", "wheel", f"setuptools=={setuptools_pin}"],
+        check=True,
+        env=clean_env,
+    )
     subprocess.run(
         [str(venv_python), "-m", "pip", "install", f"huggingface_hub=={pin.split('==')[-1]}"],
         check=True,

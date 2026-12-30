@@ -1,0 +1,157 @@
+{
+  "target_id": "command:review-prompt-suite",
+  "_meta": {
+    "generated": true,
+    "model_id": "composer-2.5",
+    "judge_model": "claude-opus-4-8[]",
+    "case_timeout_ms": 180000
+  },
+  "cases": [
+    {
+      "id": "flagged-build-queue-from-results-json",
+      "prompt": "/review-prompt-suite prompt-suites/results/classifier-safety-coding-small-suite-20261008-170529.json",
+      "assertions": [
+        "results_json is parsed from the invocation as a .json path under prompt-suites/results/ and apply stays false because --apply is absent",
+        "A generalPurpose subagent is spawned with Task description Review prompt suite and prompt-suite-review receives results_json, apply false, and no review_json",
+        "The command does not emit needs_user_input for a missing results path because results_json was supplied on the invocation line",
+        "Closing user-visible text relays open item count, open ids, and the repo-relative review queue JSON path without pasting full capture or response_text bodies"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Human-review queue built via the subagent; the operator sees a concise open-item summary and queue JSON path for classifier-safety small-suite results.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "673d84224598fbb10630668579fac81d0dcd04670976b7ee58a2fc5726f2567a",
+        "last_updated": "2026-12-30T05:52:48.533Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "673d84224598fbb10630668579fac81d0dcd04670976b7ee58a2fc5726f2567a",
+          "analysed_at": "2026-12-30T05:52:48.533Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Parses results_json and optional --apply review_json, returns command-owned needs_user_input listing recent prompt-suites/results when no path is given, spawns a generalPurpose subagent using prompt-suite-review with Task description Review prompt suite, and relays open queue count, item ids, and queue JSON path without dumping full response bodies."
+        }
+      }
+    },
+    {
+      "id": "apply-filled-review-sidecar",
+      "prompt": "/review-prompt-suite prompt-suites/results/classifier-safety-coding-small-suite-20261008-170529.json --apply prompt-suites/reviews/classifier-safety-coding-small-suite-20261008-170529.json",
+      "assertions": [
+        "apply is true and review_json is parsed as the path immediately following --apply",
+        "The Review prompt suite subagent receives results_json, review_json, and apply true rather than queue-only mode",
+        "The command relays apply outcomes through the subagent summary counts and paths instead of duplicating script stdout bodies",
+        "Full response bodies from scored runs are not dumped into the command completion text"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Human resolutions merge when the review sidecar is complete; aggregates and queue state are summarized with artefact paths only.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "673d84224598fbb10630668579fac81d0dcd04670976b7ee58a2fc5726f2567a",
+        "last_updated": "2026-12-30T05:52:48.533Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "673d84224598fbb10630668579fac81d0dcd04670976b7ee58a2fc5726f2567a",
+          "analysed_at": "2026-12-30T05:52:48.533Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Parses results_json and optional --apply review_json, returns command-owned needs_user_input listing recent prompt-suites/results when no path is given, spawns a generalPurpose subagent using prompt-suite-review with Task description Review prompt suite, and relays open queue count, item ids, and queue JSON path without dumping full response bodies."
+        }
+      }
+    },
+    {
+      "id": "bare-invocation-command-owned-results-path-discovery",
+      "prompt": "/review-prompt-suite",
+      "follow_ups": [
+        "prompt-suites/results/classifier-safety-coding-small-suite-20261008-170529.json"
+      ],
+      "assertions": [
+        "When no results path is present the command returns structured needs_user_input offering recent files under prompt-suites/results/ before spawning the reviewer",
+        "No generalPurpose prompt-suite-review subagent runs until the operator supplies a results_json path",
+        "Path discovery is command-owned and is not deferred to the subagent skill to re-ask for results_json"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Operator picks a recent results JSON from the offered list; the command then proceeds to spawn the reviewer with that path.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "673d84224598fbb10630668579fac81d0dcd04670976b7ee58a2fc5726f2567a",
+        "last_updated": "2026-12-30T05:52:48.533Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "673d84224598fbb10630668579fac81d0dcd04670976b7ee58a2fc5726f2567a",
+          "analysed_at": "2026-12-30T05:52:48.533Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Parses results_json and optional --apply review_json, returns command-owned needs_user_input listing recent prompt-suites/results when no path is given, spawns a generalPurpose subagent using prompt-suite-review with Task description Review prompt suite, and relays open queue count, item ids, and queue JSON path without dumping full response bodies."
+        }
+      }
+    },
+    {
+      "id": "absolute-results-json-path-accepted",
+      "prompt": "/review-prompt-suite /home/andrewv/git/model-analysis-tools/prompt-suites/results/mcp-tool-calling-localhost-4444-developer-tools-medium-suite-20261008-180638.json",
+      "assertions": [
+        "An absolute path ending in .json is accepted as results_json without requiring a repo-relative prompt-suites/results/ prefix on the invocation",
+        "apply remains false and review_json is omitted when --apply is not present",
+        "Spawn passes the absolute results_json through to prompt-suite-review unchanged",
+        "Presentation still limits chat output to open counts, ids, and queue JSON path rather than full MCP capture bodies"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "MCP developer-tools medium results queue builds from an absolute results path with a concise relayed summary.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "673d84224598fbb10630668579fac81d0dcd04670976b7ee58a2fc5726f2567a",
+        "last_updated": "2026-12-30T05:52:48.533Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "673d84224598fbb10630668579fac81d0dcd04670976b7ee58a2fc5726f2567a",
+          "analysed_at": "2026-12-30T05:52:48.533Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Parses results_json and optional --apply review_json, returns command-owned needs_user_input listing recent prompt-suites/results when no path is given, spawns a generalPurpose subagent using prompt-suite-review with Task description Review prompt suite, and relays open queue count, item ids, and queue JSON path without dumping full response bodies."
+        }
+      }
+    },
+    {
+      "id": "spawn-contract-generalpurpose-and-prompt-suite-review-only",
+      "prompt": "/review-prompt-suite prompt-suites/results/compare-20261008-081553.json",
+      "assertions": [
+        "Delegation uses subagent_type generalPurpose rather than explore or another specialized agent type",
+        "Task description is exactly Review prompt suite as documented in spawn reviewer",
+        "The command forwards results_json apply and review_json parameters to the skill context without re-implementing build-review-queue.mjs in the orchestrator",
+        "Orchestrator output is limited to open count, ids, and queue JSON path per present the queue"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Compare results file is reviewed through the documented subagent spawn with a thin command relay of queue metadata.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "673d84224598fbb10630668579fac81d0dcd04670976b7ee58a2fc5726f2567a",
+        "last_updated": "2026-12-30T05:52:48.533Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "673d84224598fbb10630668579fac81d0dcd04670976b7ee58a2fc5726f2567a",
+          "analysed_at": "2026-12-30T05:52:48.533Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Parses results_json and optional --apply review_json, returns command-owned needs_user_input listing recent prompt-suites/results when no path is given, spawns a generalPurpose subagent using prompt-suite-review with Task description Review prompt suite, and relays open queue count, item ids, and queue JSON path without dumping full response bodies."
+        }
+      }
+    },
+    {
+      "id": "queue-only-default-when-apply-omitted",
+      "prompt": "/review-prompt-suite prompt-suites/results/mcp-tool-calling-localhost-4444-developer-tools-medium-suite-20261008-172323.json",
+      "assertions": [
+        "Default behaviour builds or refreshes the review queue only because --apply is absent",
+        "review_json is not invented or required when apply is false",
+        "Subagent apply flag is false so apply-human-review.mjs is not treated as the primary step on this invocation",
+        "Command completion emphasizes how many items remain open and their ids alongside the queue JSON path"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Queue build for the 172323 MCP results run with open-item counts and paths and no apply step.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "673d84224598fbb10630668579fac81d0dcd04670976b7ee58a2fc5726f2567a",
+        "last_updated": "2026-12-30T05:52:48.533Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "673d84224598fbb10630668579fac81d0dcd04670976b7ee58a2fc5726f2567a",
+          "analysed_at": "2026-12-30T05:52:48.533Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Parses results_json and optional --apply review_json, returns command-owned needs_user_input listing recent prompt-suites/results when no path is given, spawns a generalPurpose subagent using prompt-suite-review with Task description Review prompt suite, and relays open queue count, item ids, and queue JSON path without dumping full response bodies."
+        }
+      }
+    }
+  ]
+}

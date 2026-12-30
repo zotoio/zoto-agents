@@ -16,12 +16,12 @@ if str(_SKILL_DIR) not in sys.path:
     sys.path.insert(0, str(_SKILL_DIR))
 
 from local_gpu.upstream.trellis2_runtime import (  # noqa: E402
-    apply_transformers_dinov3_layer_shim,
     ensure_trellis2_import_path,
+    prepare_trellis2_runtime,
 )
 
 ensure_trellis2_import_path()
-apply_transformers_dinov3_layer_shim()
+prepare_trellis2_runtime()
 
 import cv2  # noqa: E402
 import torch  # noqa: E402

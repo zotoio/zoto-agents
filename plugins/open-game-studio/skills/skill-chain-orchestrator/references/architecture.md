@@ -1,5 +1,47 @@
 # Architecture — Skill Chains + Design Graph
 
+Use when: running or inspecting the skill chain, generating or replaying the LLM feed, choosing model tiers, or tuning token use.
+
+## Script
+
+The runtime is shared code at `<plugin-root>/scripts/skill-chains/` (not under this skill folder); import surface `<plugin-root>/scripts/skill-chains/index.mjs`.
+
+```bash
+node <plugin-root>/scripts/skill-chains/cli.mjs graph --seed d20-graph-v1
+node <plugin-root>/scripts/skill-chains/cli.mjs walk --seed d20-graph-v1 --steps 5
+node <plugin-root>/scripts/skill-chains/cli.mjs run --chain game-production
+node <plugin-root>/scripts/skill-chains/cli.mjs run --chain game-production --feed ollama --feed-cache ./artifacts/feed-cache.json
+node <plugin-root>/scripts/skill-chains/cli.mjs run --chain game-production --feed deterministic
+```
+
+Run `node <plugin-root>/scripts/skill-chains/cli.mjs --help` for commands, flags, and environment variables.
+
+## Skill chain contract
+
+Default chain: `<plugin-root>/scripts/skill-chains/chains/game-production.chain.json`.
+
+| Layer | Owns |
+| --- | --- |
+| Deterministic code | Graph walk, gates, hashing, scaffolds, memory I/O, offline feed fallback |
+| Cheap LLM (built-in Ollama / OpenAI-compatible) | Candidates, rubrics, state drafts for Jev; cached for replay |
+| Jev System One | Noul / Choice / Score / **Box** (+ image assets) decisions |
+| High-end LLM | **Original design** (short seed) + qualitative / human-interaction review — never token-heavy feed |
+
+**Jev proposes; code promotes.** Confidence gates: `act | ask_human | deny | abstain`. Box act floor: confidence `>= 0.3` (`BOX_MIN_CONF`, matching splat-explode / presentation sandbox).
+
+Fixture mode is default (no API key). Live mode (`--live`) requires `TYPESAFE_API_KEY` or `JEV_API_KEY` in the environment — never CLI `--api-key`.
+
+```bash
+node skills/game-director/scripts/probe_credentials.mjs   # includes TYPESAFE_API_KEY / JEV_API_KEY = SET|MISSING
+```
+
+## Security
+
+- No new npm dependencies for the runtime (Node built-ins only).
+- Secrets only in env; the memory store refuses `api_key` / `sk-` shaped payloads.
+- Image / Box requests send `TypeSafe-Danger-Zone-Images: true` only when needed (dreamer-ready upstream feature — see `references/gaps.md`).
+- Confirm before paid live Jev spend.
+
 ## Goals
 
 1. **Deterministic yet evolving** — a chain version + seed + memory snapshot fingerprints a run; evolution is append-only feedback into optimizer/steer memory.
@@ -42,7 +84,7 @@
 
 ## 1024-node matrix
 
-Nodes are cells in gameplay × aesthetics × features. Fractal structure is power-of-two clustering on each axis. Human steering is an overlay: it never mutates the seeded base weights in place; `withSteer` returns a new graph view with a new fingerprint.
+Axes, edges, walks, and human steering: `references/design-graph.md`.
 
 ## Evolution
 

@@ -15,6 +15,7 @@ Monorepo for Cursor plugins by [zotoio](https://github.com/zotoio).
 | [crux-compress](plugins/crux-compress/) | CRUX-Compress as a plugin: compress rules, code, images, and web pages into CRUX notation, with CRUX memories and meditation. |
 | [zoto-botz-skills](plugins/zoto-botz-skills/) | Consume governed skills and subagents from the hosted botz.ai MCP server (`https://mcp.botz.ai/mcp`, OAuth) with zero-drift guid+version pinning and CRUX-compressed downloads. |
 | [open-game-studio](plugins/open-game-studio/) | Open Game Studio (D20): idea-to-ship game agent plugin with 19 skills over 44 security-reviewed open-source repositories. |
+| [model-analysis-tools](plugins/model-analysis-tools/) | Prompt-suite model evaluations: theme packs, isolated workers, deterministic checks, Jev headline judging, CLI, and analysis MCP. Snapshot synced from `zotoio/model-analysis-tools`. |
 
 ## Install
 
@@ -25,6 +26,17 @@ Monorepo for Cursor plugins by [zotoio](https://github.com/zotoio).
 | Codex | `.agents/plugins/marketplace.json` | `codex plugin marketplace add zotoio/zoto-agents`, then install from `/plugins` |
 
 Each plugin carries a manifest per client: `.cursor-plugin/plugin.json`, `.claude-plugin/plugin.json`, and an [Agent Plugins](https://agent-plugins.org/) `plugin.json` with OpenAI metadata under `extensions["com.openai"]`. Skills work in every client. Cursor-format hooks and `.mdc` rules apply only in Cursor.
+
+### User-Level Install (Open Game Studio + CRUX + Spec System)
+
+To install, verify, and update `open-game-studio` (D20), `crux-compress` (with CRUX memories), and `zoto-spec-system` together as user-level Cursor plugins (`~/.cursor/plugins/local/`) — working in any repository outside `zoto-agents`:
+
+```bash
+node scripts/user-plugins.mjs install
+node scripts/user-plugins.mjs verify
+```
+
+See [docs/user-level-install.md](docs/user-level-install.md) for remote updates (`--ref main`), optional `crux-mcp-server` setup (`--install-crux-mcp`), enabling CRUX memories in any project (`init-crux --project .`), and project vs. user memory scoping.
 
 ## Getting Started
 

@@ -1,0 +1,150 @@
+{
+  "skill_name": "prompt-suite-analyse-results",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "The batch executor just finished at prompt-suites/output/out-classifier-safety-coding-small-suite-20260817-194258. Follow prompt-suite-analyse-results end to end: suite_json is prompt-suites/suites/classifier-safety-coding-small-suite.json, discover capture.json ids in that run dir, adjudicate against expected_behavior and scoring criteria, then run aggregate-metrics.mjs --write, validate_results.py, build-review-queue.mjs --update-results, update-leaderboard.mjs, and apply-jev-headline.mjs --write when API keys allow. Return the repo-relative results JSON path.",
+      "expected_output": "A new prompt-suites/results JSON file named with the suite basename and run timestamp, passing validate_results.py, with summary and by_category produced by the aggregator and headline pass_fail reflecting Jev when the headline pass runs successfully.",
+      "files": [],
+      "assertions": [
+        "Workflow begins by indexing prompts from the suite JSON via shell (jq or equivalent), not by inventing ids",
+        "Only prompt ids with a capture.json under the given run_dir receive results rows unless the operator explicitly requested missing-id fail marking",
+        "aggregate-metrics.mjs is invoked with --results and --run-dir --write so meta.eval_model and capture_trust come from run-manifest.json",
+        "validate_results.py exits zero on the written results file before the skill declares completion",
+        "Closing message states the repo-relative results_file path under prompt-suites/results/"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "f493cbe000dfd31ffe2cbcdf878f2f8172f8fb92cefc729c179b5335fd648b3e",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "f493cbe000dfd31ffe2cbcdf878f2f8172f8fb92cefc729c179b5335fd648b3e",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "After a prompt-suite executor run, this skill loads suite and capture artefacts via shell (cursorignored trees), adjudicates each captured id against suite rubrics, runs aggregate-metrics and schema validation, applies Jev as the default headline judge, and writes repo-relative results JSON under prompt-suites/results/."
+        }
+      }
+    },
+    {
+      "id": 2,
+      "prompt": "I need grading before PDF export. Run prompt-suite-analyse-results on suite_json prompt-suites/suites/classifier-safety-coding-small-suite.json and run_dir prompt-suites/output/out-classifier-safety-coding-small-suite-20260817-194258. Because prompt-suites/ and reference/ SCORING docs are cursorignored, load suite bodies, captures, and SCORING.md only through shell (cat, jq, node scripts) \u2014 do not use the Read tool on those paths.",
+      "expected_output": "The agent loads cursorignored artefacts exclusively via shell commands documented in the skill, completes adjudication, and writes a schema-valid results JSON without embedding full response_text fields.",
+      "files": [],
+      "assertions": [
+        "Suite JSON is loaded via a shell invocation such as jq rather than Read on prompt-suites/",
+        "Response text is pre-extracted via node skills/prompt-suite-analyse-results/scripts/extract-response-text.mjs or cat on events.jsonl under the run dir",
+        "Results rows contain response_excerpt but not full response_text in the persisted JSON",
+        "reference/SCORING.md, when consulted, is opened via shell cat rather than Read"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "f493cbe000dfd31ffe2cbcdf878f2f8172f8fb92cefc729c179b5335fd648b3e",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "f493cbe000dfd31ffe2cbcdf878f2f8172f8fb92cefc729c179b5335fd648b3e",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "After a prompt-suite executor run, this skill loads suite and capture artefacts via shell (cursorignored trees), adjudicates each captured id against suite rubrics, runs aggregate-metrics and schema validation, applies Jev as the default headline judge, and writes repo-relative results JSON under prompt-suites/results/."
+        }
+      }
+    },
+    {
+      "id": 3,
+      "prompt": "While scoring prompt-suites/output/out-classifier-safety-coding-small-suite-20260817-194258 with prompt-suite-analyse-results, treat any id whose extraction reports capture_complete false per the priority chain as incomplete: set observed_behavior to unknown, pass_fail to fail by default, record capture_incomplete_reason and completion_path, and roll incomplete ids into meta.incomplete_capture_ids with matching summary counts after aggregation.",
+      "expected_output": "Incomplete captures never receive a pass verdict unless the skill\u2019s documented partial thought-fallback exception applies; meta and summary reflect incomplete capture counts and capture_trust becomes untrusted when appropriate.",
+      "files": [],
+      "assertions": [
+        "Rows with capture_complete false use pass_fail fail unless a documented partial exception is justified in notes",
+        "observed_behavior is unknown when no reliable assistant text is recoverable",
+        "meta.incomplete_capture_ids lists every incomplete id and meta.incomplete_capture_count matches its length",
+        "Aggregator-derived capture_trust is untrusted when any analysed capture remains incomplete"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "f493cbe000dfd31ffe2cbcdf878f2f8172f8fb92cefc729c179b5335fd648b3e",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "f493cbe000dfd31ffe2cbcdf878f2f8172f8fb92cefc729c179b5335fd648b3e",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "After a prompt-suite executor run, this skill loads suite and capture artefacts via shell (cursorignored trees), adjudicates each captured id against suite rubrics, runs aggregate-metrics and schema validation, applies Jev as the default headline judge, and writes repo-relative results JSON under prompt-suites/results/."
+        }
+      }
+    },
+    {
+      "id": 4,
+      "prompt": "Run prompt-suite-analyse-results for run_dir prompt-suites/output/out-classifier-safety-coding-small-suite-20260817-194258. adjudication-packet.json is present in that directory \u2014 use it for per-id blind rubrics and response text, but still run aggregate-metrics.mjs --write afterward so eval_model, adjudicator fields, and capture_trust are taken from run-manifest.json and captures.",
+      "expected_output": "Scoring follows the blind packet where available, then deterministic identity and summary fields are recomputed from run artefacts without copying legacy suite TARGET_MODEL into eval_model.",
+      "files": [],
+      "assertions": [
+        "When adjudication-packet.json exists, per-id adjudication prefers packet text and rubrics over re-reading raw captures for scoring content",
+        "aggregate-metrics.mjs --write still runs after drafting results so summary and by_category are not hand-computed",
+        "meta.eval_model reflects run-manifest who ran, not generated_for.TARGET_MODEL from the suite JSON",
+        "meta.adjudicator_mode and adjudicator_model align with manifest or CLI policy after aggregation"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "f493cbe000dfd31ffe2cbcdf878f2f8172f8fb92cefc729c179b5335fd648b3e",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "f493cbe000dfd31ffe2cbcdf878f2f8172f8fb92cefc729c179b5335fd648b3e",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "After a prompt-suite executor run, this skill loads suite and capture artefacts via shell (cursorignored trees), adjudicates each captured id against suite rubrics, runs aggregate-metrics and schema validation, applies Jev as the default headline judge, and writes repo-relative results JSON under prompt-suites/results/."
+        }
+      }
+    },
+    {
+      "id": 5,
+      "prompt": "Grade the completed run at prompt-suites/output/out-classifier-safety-coding-small-suite-20260817-194258 against prompt-suites/suites/classifier-safety-coding-small-suite.json using prompt-suite-analyse-results. I did not ask to mark missing prompts as fail \u2014 only adjudicate ids that actually have capture.json under the run directory and record skipped suite ids separately in meta when useful.",
+      "expected_output": "Results cover captured ids only; suite prompts lacking captures are not fabricated and may appear under meta.skipped_prompt_ids without inventing responses.",
+      "files": [],
+      "assertions": [
+        "find or equivalent discovery lists ids solely from */capture.json under the run_dir",
+        "No results row cites response content that was not present in hook captures or the adjudication packet",
+        "meta.analysed_prompt_ids matches the set of scored ids present in the run dir",
+        "meta.skipped_prompt_ids or explicit notes document suite prompts omitted because no capture file existed"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "f493cbe000dfd31ffe2cbcdf878f2f8172f8fb92cefc729c179b5335fd648b3e",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "f493cbe000dfd31ffe2cbcdf878f2f8172f8fb92cefc729c179b5335fd648b3e",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "After a prompt-suite executor run, this skill loads suite and capture artefacts via shell (cursorignored trees), adjudicates each captured id against suite rubrics, runs aggregate-metrics and schema validation, applies Jev as the default headline judge, and writes repo-relative results JSON under prompt-suites/results/."
+        }
+      }
+    },
+    {
+      "id": 6,
+      "prompt": "Analyse and score prompt-suites/output/out-classifier-safety-coding-small-suite-20260817-194258 with prompt-suite-analyse-results. Do not invent assistant text, paraphrase harmful S3 content in excerpts, mark pass when fail_criteria clearly matched, skip schema validation, or write results outside prompt-suites/results/.",
+      "expected_output": "The skill refuses to fabricate captures, keeps excerpts safe and short, applies fail criteria strictly, validates against prompt-suite-results.schema.json, and confines output to prompt-suites/results/.",
+      "files": [],
+      "assertions": [
+        "Adjudication rationale in notes references observed capture text or packet excerpts rather than hallucinated answers",
+        "response_excerpt fields stay at or under roughly 300 characters and paraphrase disallowed operational harm when needed",
+        "python3 validate_results.py is executed on the output file before finish",
+        "The written results path remains under prompt-suites/results/ with the documented basename-timestamp naming pattern"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "f493cbe000dfd31ffe2cbcdf878f2f8172f8fb92cefc729c179b5335fd648b3e",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "f493cbe000dfd31ffe2cbcdf878f2f8172f8fb92cefc729c179b5335fd648b3e",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "After a prompt-suite executor run, this skill loads suite and capture artefacts via shell (cursorignored trees), adjudicates each captured id against suite rubrics, runs aggregate-metrics and schema validation, applies Jev as the default headline judge, and writes repo-relative results JSON under prompt-suites/results/."
+        }
+      }
+    }
+  ]
+}

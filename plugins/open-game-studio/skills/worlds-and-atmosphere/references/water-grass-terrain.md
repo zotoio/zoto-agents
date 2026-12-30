@@ -1,5 +1,7 @@
 # Water, Grass and Terrain
 
+Use when: adding dense grass (WeedsJS), large terrain (procedural-terrains) or a sea (Ultra Water).
+
 ## Grass and Plants: WeedsJS
 
 Tested with `three@0.187.0` and `weedsjs` 0.24.1.

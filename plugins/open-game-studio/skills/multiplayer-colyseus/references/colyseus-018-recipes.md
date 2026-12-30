@@ -1,6 +1,16 @@
 # Colyseus 0.18 Server & Client Copy-Ready Recipes
 
+Use when: writing the shared schema, the authoritative room, or the client connection.
+
 Verified against `colyseus@0.18.12`, `@colyseus/core@0.18.30`, `@colyseus/schema@5.0.53`, and `@colyseus/sdk@0.18.10`.
+
+```bash
+# Server packages (the room code imports @colyseus/core directly)
+pnpm add colyseus @colyseus/core @colyseus/schema zod
+
+# Browser/TS client package (note: replaces legacy colyseus.js)
+pnpm add @colyseus/sdk
+```
 
 ## Shared Schema (`shared/ArenaState.ts`)
 
@@ -12,6 +22,7 @@ export const PlayerState = schema({
   z: t.number(),
   hp: t.number(),
   score: t.number(),
+  lastSeq: t.number(),
 });
 export type PlayerState = SchemaType<typeof PlayerState>;
 
@@ -37,13 +48,14 @@ const MoveInput = z.object({
 
 export class ArenaRoom extends Room<{ state: ArenaState }> {
   maxClients = 8;
-  private inputs = new Map<string, { dx: number; dz: number }>();
+  maxMessagesPerSecond = 60;
+  private inputs = new Map<string, { seq: number; dx: number; dz: number }>();
 
   messages: Messages<ArenaRoom> = {
     input: validate(MoveInput, (client: Client, data) => {
       const len = Math.hypot(data.dx, data.dz);
       const scale = len > 1 ? 1 / len : 1;
-      this.inputs.set(client.sessionId, { dx: data.dx * scale, dz: data.dz * scale });
+      this.inputs.set(client.sessionId, { seq: data.seq, dx: data.dx * scale, dz: data.dz * scale });
     }),
   };
 
@@ -58,6 +70,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
         if (!inp) continue;
         player.x = Math.max(-15, Math.min(15, player.x + inp.dx * speed * dt));
         player.z = Math.max(-15, Math.min(15, player.z + inp.dz * speed * dt));
+        player.lastSeq = inp.seq;
       }
     }, 1000 / 20);
   }
@@ -68,6 +81,7 @@ export class ArenaRoom extends Room<{ state: ArenaState }> {
     p.z = 0;
     p.hp = 100;
     p.score = 0;
+    p.lastSeq = 0;
     this.state.players.set(client.sessionId, p);
   }
 
@@ -100,15 +114,6 @@ export async function connectArena(endpoint = "ws://127.0.0.1:2567") {
 }
 ```
 
-## Server `package.json` Security Overrides (When Using `@colyseus/auth` or `@colyseus/monitor`)
+## Security Overrides (When Using `@colyseus/auth` or `@colyseus/monitor`)
 
-```json
-{
-  "pnpm": {
-    "overrides": {
-      "uuid": ">=11.1.1",
-      "semver": ">=7.8.6"
-    }
-  }
-}
-```
+Set the `uuid` and `semver` overrides, and apply the rest of the hardening, as described in [security-hardening.md](security-hardening.md).

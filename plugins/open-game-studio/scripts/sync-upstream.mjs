@@ -20,6 +20,7 @@
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import {
+  chmodSync,
   copyFileSync,
   cpSync,
   existsSync,
@@ -308,6 +309,7 @@ function copyMapped(sourceRoot, map) {
           let text = applyRewrites(readFileSync(src, 'utf8'), map.rewrites);
           if (isSkillMarkdown(destRel)) text = quoteSkillFrontmatterText(text).text;
           writeFileSync(dest, text);
+          if ((statSync(src).mode & 0o111) !== 0) chmodSync(dest, 0o755);
         } else {
           copyFileSync(src, dest);
         }
@@ -320,6 +322,7 @@ function copyMapped(sourceRoot, map) {
         let text = applyRewrites(readFileSync(fromAbs, 'utf8'), map.rewrites);
         if (isSkillMarkdown(destRel)) text = quoteSkillFrontmatterText(text).text;
         writeFileSync(toAbs, text);
+        if ((statSync(fromAbs).mode & 0o111) !== 0) chmodSync(toAbs, 0o755);
       } else {
         copyFileSync(fromAbs, toAbs);
       }

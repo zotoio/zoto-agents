@@ -1,4 +1,29 @@
-# Feel: Starting Values
+# Feel: Tuning Order and Starting Values
+
+Use when: controls feel stiff or floaty, hits feel weak, or the camera and screen shake need tuning (`Rung 2: Core Loop Feel` / legacy stage 4).
+
+Still grey. Change one thing at a time so the game stays playable after every step.
+
+## Feedback Order
+
+Add feedback to the most frequent action first, in this order, and stop when it feels good:
+1. a pose or squash before and after
+2. a short pause on contact
+3. a flash on what was hit
+4. a sound
+5. sparks
+6. knock-back
+7. a number, only if the player needs it
+
+Five sounds cover most games: action, hit, hurt, reward, end. Use `jsfxr` (`audio-and-music`) for instant zero-asset arcade presets during Core Loop Feel, and vary pitch by about 5% so repeats do not grate. For deeper genre-specific feel, camera, or input tuning patterns, you can also consult individual discipline guides in `gamedev-skills/awesome-gamedev-agent-skills` (without installing its router).
+
+**Always include** a switch for screen shake, and respect the system's reduced-motion setting. Never flash the full screen more than three times a second.
+
+## Playtest Checkpoint & Done Definition
+
+Let the user replay their core verb, offer **multi-select** feel tweaks (+ free-text `other`) based on their feedback, and advance once controls respond cleanly, feedback hits clearly, and shake/reduced-motion toggles work.
+
+## Starting Values
 
 Starting points, not rules. Put them in the settings file, then tune by playing. Adapted from [seeconever/game-studio](https://github.com/seeconever/game-studio) (MIT).
 

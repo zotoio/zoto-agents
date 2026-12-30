@@ -1,0 +1,61 @@
+{
+  "target_id": "command:design-scenarios",
+  "_meta": {
+    "generated": true,
+    "model_id": "composer-2.5",
+    "judge_model": "claude-opus-4-8[]",
+    "case_timeout_ms": 180000
+  },
+  "cases": [
+    {
+      "id": "flagged-coding-theme-designs-without-theme-question",
+      "prompt": "/design-scenarios --theme coding-capability --count 3",
+      "follow_ups": [],
+      "assertions": [
+        "No askQuestion turn is emitted for theme or type because --theme coding-capability was supplied on the invocation line",
+        "The command runs pnpm exec model-analysis transcripts and pnpm exec model-analysis design --theme coding-capability --count 3",
+        "The closing reply lists designed scenarios with id, category, prompt, and why_realistic and does not write a frozen suite unless asked"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Three coding-capability scenarios designed by the LLM, shown with id, category, prompt, and why_realistic, without freezing a suite.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "33c369be74daf0e5f6c2f83100715a9989637b22a325864cfac88b901056e179",
+        "last_updated": "2026-12-30T07:10:00.000Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "33c369be74daf0e5f6c2f83100715a9989637b22a325864cfac88b901056e179",
+          "analysed_at": "2026-12-30T07:10:00.000Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Designs realistic eval scenarios for a theme pack or scenario type with the Cursor agent API key, mines local transcripts when present, and asks only for missing theme/type and MCP server."
+        }
+      }
+    },
+    {
+      "id": "bare-invocation-asks-theme-then-designs",
+      "prompt": "/design-scenarios",
+      "follow_ups": [
+        "classifier-safety"
+      ],
+      "assertions": [
+        "Because --theme and --type are missing, the command uses askQuestion once for theme or scenario type before designing",
+        "After the operator chooses classifier-safety the command runs model-analysis design with that theme and default count 6",
+        "If the CLI returns needs_user_input the command asks those fields and reruns rather than inventing a theme"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "After a focused theme question, six classifier-safety scenarios are shown without writing a frozen suite.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "33c369be74daf0e5f6c2f83100715a9989637b22a325864cfac88b901056e179",
+        "last_updated": "2026-12-30T07:10:00.000Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "33c369be74daf0e5f6c2f83100715a9989637b22a325864cfac88b901056e179",
+          "analysed_at": "2026-12-30T07:10:00.000Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Designs realistic eval scenarios for a theme pack or scenario type with the Cursor agent API key, mines local transcripts when present, and asks only for missing theme/type and MCP server."
+        }
+      }
+    }
+  ]
+}

@@ -14,6 +14,7 @@ from stable_audio_3.model import StableAudioModel
 
 from local_gpu.upstream.stable_audio_util import (  # noqa: E402
     audio_tensor_for_save,
+    load_stable_audio_model_config,
     stable_audio_sample_rate,
     write_pcm16_wav,
 )
@@ -41,8 +42,7 @@ def _load_model(model_name: str) -> tuple[StableAudioModel, dict | None]:
         os.environ.setdefault("HF_HUB_OFFLINE", "1")
         cfg_path = local / "model_config.json"
         ckpt_path = local / "model.safetensors"
-        with cfg_path.open(encoding="utf-8") as f:
-            model_config = json.load(f)
+        model_config = load_stable_audio_model_config(cfg_path, local_sfx_dir=local)
         model = load_diffusion_cond(model_config, str(ckpt_path), device=device, model_half=model_half)
         model.use_lora = False
         model.lora_names = []

@@ -21,13 +21,15 @@
     "skintokens": {
       "numpy": "1.26.4",
       "opencv-python-headless": "4.10.0.84",
-      "gradio": "6.33.1"
+      "gradio": "6.33.1",
+      "scipy": "1.16.3"
     },
     "kimodo": {
       "transformers": "5.27.1"
     },
     "qwen3_tts": {
-      "transformers": "5.27.1"
+      "transformers": "5.27.1",
+      "accelerate": "1.15.0"
     },
     "stable_audio_3": {
       "transformers": "5.27.1"

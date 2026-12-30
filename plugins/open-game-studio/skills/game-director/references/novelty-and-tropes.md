@@ -52,12 +52,13 @@ When a pitch leans on these, **name the trope and break or invert it** unless th
 - If the user names a reference, extract the **mechanical feeling** (“tight air control”, “build identity each run”) and invent a new fiction + verb set.  
 - Aesthetic defaults (neon synth, pixel crisp, lowpoly stylized) are tools — pair them with an unexpected gameplay×feature cell on the design graph.
 
-## One-round brief additions
+## User-first elicitation additions
 
-When asking the brief, include at most one novelty probe if the prompt was open-ended:
+Never present pre-baked or canned pitches as starter options. If the user's idea is still open-ended:
 
-- “What should feel **unfamiliar** in the first 30 seconds — controls, goal, or tone?”  
-- Or offer 2–3 **one-line novel pitches**, never three stock genre clones.
+- First elicit what the user cares about (mood, feeling, memory, reference, or constraint) in their own words.
+- When using multiple-choice questions (**multi-select allowed** + optional free-text `other`), generate **every option from what the user already said**, never from a fixed genre/idea list.
+- Once the user states their own idea, ask at most one novelty probe: “What should feel **unfamiliar** in the first 30 seconds — controls, goal, or tone?”
 
 Record in `design/game-brief.md`:
 
