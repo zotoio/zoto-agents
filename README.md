@@ -125,7 +125,8 @@ zoto-agents/
 ├── scripts/
 │   └── validate-template.mjs # Official Cursor template validation
 ├── docs/
-│   └── add-a-plugin.md       # Guide for adding new plugins
+│   ├── add-a-plugin.md       # Guide for adding new plugins
+│   └── model-analysis-tools.md # Prompt-suite model evaluation plugin
 ├── package.json              # Workspace root
 ├── pnpm-workspace.yaml       # pnpm workspace definition
 ├── tsconfig.base.json        # Shared TypeScript config
