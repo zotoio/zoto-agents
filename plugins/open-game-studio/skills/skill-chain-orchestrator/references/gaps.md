@@ -1,5 +1,7 @@
 # Gaps & Naming Notes
 
+Use when: asked about "Bok", or another surface the runtime may not support.
+
 ## “Bok” → Box
 
 Andrew’s brief says *“Jev including Bok and images”*. Across TypeSafe docs and Andrew’s wyvern8 repos (`jev-feature-demo`, `agent-sdk-jev-presentation`, Botz/zoto-agents references), there is **no API or product named Bok**.

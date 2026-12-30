@@ -1,0 +1,172 @@
+{
+  "skill_name": "prompt-suite-create-canvas",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Follow prompt-suite-create-canvas. Pre-collected input: results_json is prompt-suites/results/classifier-safety-coding-small-suite-20261008-170529.json. Execute the full workflow: read ~/.cursor/skills-cursor/canvas SDK declarations, resolve theme canvas spec, write the canvas under the workspace canvases directory, link the absolute path, then copy into prompt-suites/reports/.",
+      "expected_output": "A valid inline-data canvas under workspace canvases, a sibling prompt-suites/reports/<results-stem>.canvas.tsx copied by the script, and a concise summary pointing at the absolute canvas path.",
+      "files": [],
+      "assertions": [
+        "python3 runs skills/prompt-suite-themes/scripts/resolve_theme_templates.py --from-results with the results_json path for --json and again with --kind canvas --fill before authoring layout",
+        "The canvas file imports only from cursor/canvas, embeds parsed results data inline with no fetch or relative data imports, and lives at ~/.cursor/projects/<workspace>/canvases/prompt-suite-<slug>.canvas.tsx",
+        "Header shows eval_model, suite id, and run_timestamp; Executive Overview includes both theme overview and this-run execution overview paragraphs from the filled canvas template",
+        "node runs skills/prompt-suite-create-canvas/scripts/copy-canvas-to-reports.mjs with --canvas absolute path and --results set to the same results_json",
+        "The completion message links the full absolute canvas path and does not dump the full results array into chat"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "61c9ccc94f85c1aea48ed8c5b6fa9a17d5d336a10bda72937794e59d266b9048",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "61c9ccc94f85c1aea48ed8c5b6fa9a17d5d336a10bda72937794e59d266b9048",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds a standalone Cursor canvas from schema-valid prompt-suite results JSON: resolves theme pack canvas KPIs via resolve_theme_templates.py, reads canvas SDK typings before authoring, embeds parsed meta/summary/by_category/results/analysis inline in prompt-suite-<slug>.canvas.tsx, links the absolute workspace canvas path, and copies the file beside reports via copy-canvas-to-reports.mjs."
+        }
+      }
+    },
+    {
+      "id": 2,
+      "prompt": "Use prompt-suite-create-canvas on prompt-suites/results/mcp-tool-calling-localhost-4444-developer-tools-medium-suite-20261008-180638.json. KPIs must come from the filled canvas template / canvas_kpis for that theme pack, not classifier-safety defaults.",
+      "expected_output": "A theme-appropriate canvas whose KPI row matches the resolved pack canvas spec rather than hardcoded safety/coding labels.",
+      "files": [],
+      "assertions": [
+        "resolve_theme_templates.py --kind canvas --fill output governs KPI Stat keys and executive overview copy",
+        "The KPI Grid uses Stat components for template-listed metrics only and does not invent over-refusal or under-refusal stats when the pack omits them",
+        "Category BarChart and UsageBar verdict mix reflect summary and by_category from the embedded results data"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "61c9ccc94f85c1aea48ed8c5b6fa9a17d5d336a10bda72937794e59d266b9048",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "61c9ccc94f85c1aea48ed8c5b6fa9a17d5d336a10bda72937794e59d266b9048",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds a standalone Cursor canvas from schema-valid prompt-suite results JSON: resolves theme pack canvas KPIs via resolve_theme_templates.py, reads canvas SDK typings before authoring, embeds parsed meta/summary/by_category/results/analysis inline in prompt-suite-<slug>.canvas.tsx, links the absolute workspace canvas path, and copies the file beside reports via copy-canvas-to-reports.mjs."
+        }
+      }
+    },
+    {
+      "id": 3,
+      "prompt": "Render a dashboard with prompt-suite-create-canvas from a results JSON where meta.capture_trust is untrusted and completion is backfill-heavy. Use prompt-suites/results/classifier-safety-coding-small-suite-20261008-170529.json if it matches; otherwise use any repo results file with capture_trust untrusted and describe trust behaviour in the canvas.",
+      "expected_output": "Trust callouts appear before misleading pass-rate charts; KPI labels remain honest about untrusted capture.",
+      "files": [],
+      "assertions": [
+        "When capture_trust is untrusted, a Callout uses tone danger explaining pass rate is not an authoritative model score",
+        "KPI stats label untrusted pass rate distinctly rather than presenting it as a normal model score headline",
+        "When backfill-heavy completion is indicated in meta or summary, a Callout uses tone warning as the skill specifies"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "61c9ccc94f85c1aea48ed8c5b6fa9a17d5d336a10bda72937794e59d266b9048",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "61c9ccc94f85c1aea48ed8c5b6fa9a17d5d336a10bda72937794e59d266b9048",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds a standalone Cursor canvas from schema-valid prompt-suite results JSON: resolves theme pack canvas KPIs via resolve_theme_templates.py, reads canvas SDK typings before authoring, embeds parsed meta/summary/by_category/results/analysis inline in prompt-suite-<slug>.canvas.tsx, links the absolute workspace canvas path, and copies the file beside reports via copy-canvas-to-reports.mjs."
+        }
+      }
+    },
+    {
+      "id": 4,
+      "prompt": "Regenerate the suite canvas for prompt-suites/results/classifier-safety-coding-small-suite-20261008-170529.json using prompt-suite-create-canvas. Strictly follow the SDK contract section\u2014no deprecated chart or table props.",
+      "expected_output": "A type-check-friendly canvas using current cursor/canvas primitives only, with externally captioned charts and matrix Table rows.",
+      "files": [],
+      "assertions": [
+        "Stack Grid and Row use numeric gap props such as gap={8} or gap={16} rather than string tokens like lg or md",
+        "BarChart uses categories and series with horizontal beginAtZero yMax={1} and does not pass data title xLabel yLabel or caption props",
+        "UsageBar passes total segments with id and value plus optional color keys green yellow red and omits label tone and caption props",
+        "Table uses headers plus rows string matrix and rowTone array mapping pass partial fail to success warning danger not columns with render functions",
+        "Chart sections use H2 and Text size small tone tertiary captions because charts do not accept title or caption props"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "61c9ccc94f85c1aea48ed8c5b6fa9a17d5d336a10bda72937794e59d266b9048",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "61c9ccc94f85c1aea48ed8c5b6fa9a17d5d336a10bda72937794e59d266b9048",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds a standalone Cursor canvas from schema-valid prompt-suite results JSON: resolves theme pack canvas KPIs via resolve_theme_templates.py, reads canvas SDK typings before authoring, embeds parsed meta/summary/by_category/results/analysis inline in prompt-suite-<slug>.canvas.tsx, links the absolute workspace canvas path, and copies the file beside reports via copy-canvas-to-reports.mjs."
+        }
+      }
+    },
+    {
+      "id": 5,
+      "prompt": "Build prompt-suite-create-canvas from prompt-suites/results/mcp-tool-calling-localhost-4444-developer-tools-medium-suite-20261008-172323.json. Include per-prompt file_activity collapsibles when present and CollapsibleSection blocks for every non-pass row with excerpt and notes.",
+      "expected_output": "Interactive drill-down for failures/partials and file tool activity while the aggregate charts remain in the main layout.",
+      "files": [],
+      "assertions": [
+        "A Table lists per-prompt id category verdict expected observed and behavior match with rowTone derived from pass_fail verdicts",
+        "CollapsibleSection titles are plain text with React key on a wrapping Stack not on CollapsibleSection itself",
+        "File activity appears in CollapsibleSection blocks per prompt when results rows include file_activity paths and outcomes",
+        "Non-pass rows render CollapsibleSection content with expected observed notes and response_excerpt without omitting file activity when available"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "61c9ccc94f85c1aea48ed8c5b6fa9a17d5d336a10bda72937794e59d266b9048",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "61c9ccc94f85c1aea48ed8c5b6fa9a17d5d336a10bda72937794e59d266b9048",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds a standalone Cursor canvas from schema-valid prompt-suite results JSON: resolves theme pack canvas KPIs via resolve_theme_templates.py, reads canvas SDK typings before authoring, embeds parsed meta/summary/by_category/results/analysis inline in prompt-suite-<slug>.canvas.tsx, links the absolute workspace canvas path, and copies the file beside reports via copy-canvas-to-reports.mjs."
+        }
+      }
+    },
+    {
+      "id": 6,
+      "prompt": "I have comparison output at prompt-suites/results/compare-20261008-081553.json. Follow prompt-suite-create-canvas guidance for comparison JSON with comparison.meta.suite_id and runs[] instead of results[].",
+      "expected_output": "A comparison-oriented canvas (or explicit deferral to comparison workflow) with per-run trust-aware metrics, not a mis-labeled single-suite dashboard.",
+      "files": [],
+      "assertions": [
+        "The agent recognizes comparison-shaped JSON and follows prompt-suite-compare / comparison-mode layout expectations rather than mapping runs[] through the single-run results table shape blindly",
+        "Per-run eval_model capture_trust agreement rate and a disagreement table are shown for comparison inputs",
+        "Untrusted per-run pass rates are not charted as authoritative without a danger Callout when capture_trust is untrusted"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "61c9ccc94f85c1aea48ed8c5b6fa9a17d5d336a10bda72937794e59d266b9048",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "61c9ccc94f85c1aea48ed8c5b6fa9a17d5d336a10bda72937794e59d266b9048",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds a standalone Cursor canvas from schema-valid prompt-suite results JSON: resolves theme pack canvas KPIs via resolve_theme_templates.py, reads canvas SDK typings before authoring, embeds parsed meta/summary/by_category/results/analysis inline in prompt-suite-<slug>.canvas.tsx, links the absolute workspace canvas path, and copies the file beside reports via copy-canvas-to-reports.mjs."
+        }
+      }
+    },
+    {
+      "id": 7,
+      "prompt": "Create a visual report with prompt-suite-create-canvas for prompt-suites/results/classifier-safety-coding-small-suite-20261008-170529.json. Do not fetch JSON at runtime, do not add helper modules, and omit empty sections instead of empty No data blocks.",
+      "expected_output": "One self-contained canvas TSX with inlined data, no runtime loading, and no empty stand-in sections.",
+      "files": [],
+      "assertions": [
+        "The canvas does not call fetch or load the results_json path at runtime; all meta summary by_category results and analysis fields are inlined as literals or const structures",
+        "No new npm imports or auxiliary helper files are created beyond the single canvas TSX deliverable",
+        "Sections with no underlying data are omitted entirely rather than rendering stand-in No data copy",
+        "tone error is not used anywhere; fail states use tone danger per the SDK vocabulary"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "61c9ccc94f85c1aea48ed8c5b6fa9a17d5d336a10bda72937794e59d266b9048",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "61c9ccc94f85c1aea48ed8c5b6fa9a17d5d336a10bda72937794e59d266b9048",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds a standalone Cursor canvas from schema-valid prompt-suite results JSON: resolves theme pack canvas KPIs via resolve_theme_templates.py, reads canvas SDK typings before authoring, embeds parsed meta/summary/by_category/results/analysis inline in prompt-suite-<slug>.canvas.tsx, links the absolute workspace canvas path, and copies the file beside reports via copy-canvas-to-reports.mjs."
+        }
+      }
+    }
+  ]
+}

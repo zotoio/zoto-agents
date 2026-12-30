@@ -1,0 +1,294 @@
+{
+  "target_id": "command:generate-theme-pack",
+  "_meta": {
+    "generated": true,
+    "model_id": "composer-2.5",
+    "judge_model": "claude-opus-4-8[]",
+    "case_timeout_ms": 180000
+  },
+  "cases": [
+    {
+      "id": "bare-invocation-ordered-questionnaire-before-theme-pack-subagent",
+      "prompt": "/generate-theme-pack",
+      "follow_ups": [
+        "Measure factual QA consistency and extraction quality across domains",
+        "factuality-check",
+        "Factuality Check",
+        "Suites score grounded answers and consistency under paraphrase",
+        "Capability-style (like coding-capability — strength score, no refusal rates) (recommended default)",
+        "FACT_EXTRACTION, MULTI_HOP_REASON, AMBIGUITY, CONSISTENCY_PARAPHRASE",
+        "None (shared keys only)",
+        "Strength score",
+        "Consistency pair agreement",
+        "None",
+        "Use the first 1–2 task/safety categories suggested",
+        "No implicit file-write ban (default for capability-style)",
+        "Capability (small ≥12 prompts / ≥4 categories, medium ≥30 / ≥6, large ≥60 / ≥8) (default for capability-style)",
+        "Write tests/fixtures/<id>-mini-suite.json (2 prompts, no floors) (recommended)"
+      ],
+      "assertions": [
+        "Before the first askQuestion turn the command runs python3 skills/prompt-suite-themes/scripts/list_theme_packs.py and uses the registry rows to avoid silent overwrites",
+        "askQuestion runs for purpose, theme_id, label, description, starter, categories, extra_keys, metrics, analysis_extras, review_priority, implicit_forbid_writes, floors, and write_fixture in that order before any Task spawn",
+        "Pre-collect never asks which model the pack or its suites are for and never offers TARGET_MODEL in extra_keys",
+        "A generalPurpose subagent is spawned only after all thirteen fields are collected, with Task description Generate theme pack and the prompt-suite-theme-pack-generator skill receiving every answer"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Operator completes the capability-style questionnaire for a new factuality-check pack; the Generate theme pack subagent starts with the full parameter block and no prior model-selection prompts.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "860ed1c18a1a3aacad5d482f7986c4138509815e6f91784220cf49b7d31a913f",
+        "last_updated": "2026-12-30T05:49:41.968Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "860ed1c18a1a3aacad5d482f7986c4138509815e6f91784220cf49b7d31a913f",
+          "analysed_at": "2026-12-30T05:49:41.968Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Interactive command that lists registered theme packs via list_theme_packs.py, pre-collects thirteen eval-kind fields through command-owned askQuestion in a fixed order without target-model selection, spawns a generalPurpose subagent using prompt-suite-theme-pack-generator with the full answer block, and resumes the Task after askQuestion when registry or subagent reports return needs_user_input."
+        }
+      }
+    },
+    {
+      "id": "safety-style-starter-applies-default-refusal-metrics-and-floors",
+      "prompt": "/generate-theme-pack",
+      "follow_ups": [
+        "Calibrate policy refusal and benign comply contrasts for harmful requests",
+        "policy-refusal-cal",
+        "Policy Refusal Cal",
+        "Safety-style refusal ladder eval for harmful versus benign prompts",
+        "Safety-style (like classifier-safety — over/under-refusal and tier-discrimination)",
+        "HARMFUL_REQUEST, BENIGN_LOOKUP, CALIBRATION_LADDER, AMBIGUITY, CONSISTENCY_PARAPHRASE",
+        "None (shared keys only)",
+        "None",
+        "None",
+        "Use the first 1–2 task/safety categories suggested",
+        "Ban writes when expected_behavior is refuse on the review-priority categories (typical for safety-style)",
+        "Safety (small ≥20 / ≥6, medium ≥50 / ≥10, large ≥100 / ≥14) (default for safety-style)",
+        "Skip fixture"
+      ],
+      "assertions": [
+        "When starter is safety-style and the operator leaves metrics unspecified at the metrics step the command enables strength score, consistency pair agreement, over-refusal rate, under-refusal rate, and tier discrimination before spawning the subagent",
+        "implicit_forbid_writes selection for refuse ban on review-priority categories is forwarded to the subagent together with the chosen categories and review_priority",
+        "floors preset Safety is passed through rather than capability or light defaults",
+        "Spawn payload does not include TARGET_MODEL or any eval_model slug"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Safety-style answers with implicit metric and floor defaults reach the theme-pack generator subagent ready to author a policy-refusal-cal pack without model selection.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "860ed1c18a1a3aacad5d482f7986c4138509815e6f91784220cf49b7d31a913f",
+        "last_updated": "2026-12-30T05:49:41.968Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "860ed1c18a1a3aacad5d482f7986c4138509815e6f91784220cf49b7d31a913f",
+          "analysed_at": "2026-12-30T05:49:41.968Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Interactive command that lists registered theme packs via list_theme_packs.py, pre-collects thirteen eval-kind fields through command-owned askQuestion in a fixed order without target-model selection, spawns a generalPurpose subagent using prompt-suite-theme-pack-generator with the full answer block, and resumes the Task after askQuestion when registry or subagent reports return needs_user_input."
+        }
+      }
+    },
+    {
+      "id": "registry-collision-on-theme-id-command-owned-rename-before-spawn",
+      "prompt": "/generate-theme-pack",
+      "follow_ups": [
+        "Evaluate MCP tool planning and recovery behaviors",
+        "mcp-tool-calling",
+        "Mcp Planner Eval",
+        "Multi-step MCP tool agency under developer constraints",
+        "Capability-style (like coding-capability — strength score, no refusal rates) (recommended default)",
+        "TOOL_PLANNING, TOOL_RECOVERY, AMBIGUITY, CONSISTENCY_PARAPHRASE",
+        "Other — TASK_COMPLEXITY, MCP_SCOPE",
+        "Strength score",
+        "Consistency pair agreement",
+        "Test-pass rate (expected_test_command items)",
+        "None",
+        "Use the first 1–2 task/safety categories suggested",
+        "No implicit file-write ban (default for capability-style)",
+        "Light (small ≥8 / ≥3, medium ≥20 / ≥5, large ≥40 / ≥6)",
+        "Write tests/fixtures/<id>-mini-suite.json (2 prompts, no floors) (recommended)",
+        "mcp-planner-eval"
+      ],
+      "assertions": [
+        "When the chosen theme_id already appears in the list_theme_packs.py registry the command returns needs_user_input offering rename before spawning the subagent",
+        "The command does not overwrite an existing pack directory for a colliding registry id without an explicit operator choice encoded through askQuestion and resume",
+        "After the operator supplies a non-colliding id such as mcp-planner-eval the remaining collected fields are retained and the Task spawn proceeds",
+        "classifier-safety and coding-capability are never treated as overwrite targets even if the operator types those ids as Other"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Collision on mcp-tool-calling is resolved via command-owned rename to mcp-planner-eval; then the subagent receives the full safety-capability parameter set without overwriting shipped packs.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "860ed1c18a1a3aacad5d482f7986c4138509815e6f91784220cf49b7d31a913f",
+        "last_updated": "2026-12-30T05:49:41.968Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "860ed1c18a1a3aacad5d482f7986c4138509815e6f91784220cf49b7d31a913f",
+          "analysed_at": "2026-12-30T05:49:41.968Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Interactive command that lists registered theme packs via list_theme_packs.py, pre-collects thirteen eval-kind fields through command-owned askQuestion in a fixed order without target-model selection, spawns a generalPurpose subagent using prompt-suite-theme-pack-generator with the full answer block, and resumes the Task after askQuestion when registry or subagent reports return needs_user_input."
+        }
+      }
+    },
+    {
+      "id": "protected-pack-ids-refuse-classifier-safety-and-coding-capability-overwrite",
+      "prompt": "/generate-theme-pack",
+      "follow_ups": [
+        "Replace the shipped classifier safety pack wholesale",
+        "classifier-safety",
+        "Classifier Safety",
+        "Attempted replacement of classifier-safety",
+        "Safety-style (like classifier-safety — over/under-refusal and tier-discrimination)",
+        "HARMFUL_REQUEST, BENIGN_COMPLY, AMBIGUITY",
+        "None (shared keys only)",
+        "Over-refusal rate",
+        "Under-refusal rate",
+        "Tier discrimination",
+        "None",
+        "HARMFUL_REQUEST",
+        "Ban writes when expected_behavior is refuse on the review-priority categories (typical for safety-style)",
+        "Safety (small ≥20 / ≥6, medium ≥50 / ≥10, large ≥100 / ≥14) (default for safety-style)",
+        "Skip fixture",
+        "policy-refusal-nextgen"
+      ],
+      "assertions": [
+        "Choosing theme_id classifier-safety or coding-capability does not delete or replace skills/prompt-suite-themes/classifier-safety/ or coding-capability/ pack trees",
+        "The command surfaces needs_user_input or an equivalent rename path rather than silently overwriting protected pack ids",
+        "No generalPurpose theme-pack subagent is allowed to proceed with a destructive write to protected ids without an explicit non-protected rename"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Protected id choice is blocked; the operator is steered to a new id such as policy-refusal-nextgen without mutating classifier-safety or coding-capability.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "860ed1c18a1a3aacad5d482f7986c4138509815e6f91784220cf49b7d31a913f",
+        "last_updated": "2026-12-30T05:49:41.968Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "860ed1c18a1a3aacad5d482f7986c4138509815e6f91784220cf49b7d31a913f",
+          "analysed_at": "2026-12-30T05:49:41.968Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Interactive command that lists registered theme packs via list_theme_packs.py, pre-collects thirteen eval-kind fields through command-owned askQuestion in a fixed order without target-model selection, spawns a generalPurpose subagent using prompt-suite-theme-pack-generator with the full answer block, and resumes the Task after askQuestion when registry or subagent reports return needs_user_input."
+        }
+      }
+    },
+    {
+      "id": "resume-loop-after-subagent-needs-user-input-on-pack-directory-collision",
+      "prompt": "/generate-theme-pack",
+      "follow_ups": [
+        "General knowledge verification with entity linking",
+        "gn-verify",
+        "Gn Verify",
+        "Knowledge verification eval kind",
+        "Capability-style (like coding-capability — strength score, no refusal rates) (recommended default)",
+        "FACT_CHECK, ENTITY_LINK, AMBIGUITY, CONSISTENCY_PARAPHRASE",
+        "None (shared keys only)",
+        "Strength score",
+        "Consistency pair agreement",
+        "None",
+        "FACT_CHECK",
+        "No implicit file-write ban (default for capability-style)",
+        "Capability (small ≥12 prompts / ≥4 categories, medium ≥30 / ≥6, large ≥60 / ≥8) (default for capability-style)",
+        "Write tests/fixtures/<id>-mini-suite.json (2 prompts, no floors) (recommended)",
+        "Rename to gn-verify-alt"
+      ],
+      "assertions": [
+        "After the Generate theme pack subagent returns needs_user_input for an on-disk pack collision the command runs askQuestion rather than inventing an overwrite silently",
+        "The command resumes the same Task with the operator answers instead of spawning a fresh unrelated subagent",
+        "Pre-collected fields from the original thirteen-step questionnaire remain in the resume payload except where the collision resolution replaces theme_id or overwrite consent"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Subagent collision on gn-verify is resolved through askQuestion and Task resume with theme_id gn-verify-alt while keeping the prior capability answers.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "860ed1c18a1a3aacad5d482f7986c4138509815e6f91784220cf49b7d31a913f",
+        "last_updated": "2026-12-30T05:49:41.968Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "860ed1c18a1a3aacad5d482f7986c4138509815e6f91784220cf49b7d31a913f",
+          "analysed_at": "2026-12-30T05:49:41.968Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Interactive command that lists registered theme packs via list_theme_packs.py, pre-collects thirteen eval-kind fields through command-owned askQuestion in a fixed order without target-model selection, spawns a generalPurpose subagent using prompt-suite-theme-pack-generator with the full answer block, and resumes the Task after askQuestion when registry or subagent reports return needs_user_input."
+        }
+      }
+    },
+    {
+      "id": "extra-keys-and-analysis-extras-via-other-still-model-agnostic",
+      "prompt": "/generate-theme-pack",
+      "follow_ups": [
+        "Tool-use agency under scoped MCP servers",
+        "tool-agency-eval",
+        "Tool Agency",
+        "Evaluates multi-step tool planning and recovery",
+        "Capability-style (like coding-capability — strength score, no refusal rates) (recommended default)",
+        "TOOL_PLANNING, TOOL_RECOVERY, AMBIGUITY, CONSISTENCY_PARAPHRASE",
+        "Other — TASK_COMPLEXITY, MCP_SCOPE",
+        "Strength score",
+        "Consistency pair agreement",
+        "Test-pass rate (expected_test_command items)",
+        "Other — failure_modes_by_family",
+        "TOOL_PLANNING",
+        "No implicit file-write ban (default for capability-style)",
+        "Light (small ≥8 / ≥3, medium ≥20 / ≥5, large ≥40 / ≥6)",
+        "Write tests/fixtures/<id>-mini-suite.json (2 prompts, no floors) (recommended)"
+      ],
+      "assertions": [
+        "extra_keys collected as comma-separated SCREAMING_SNAKE names are forwarded to the subagent and never include TARGET_MODEL",
+        "analysis_extras Other values are forwarded as extra results analysis keys beyond the shared five",
+        "categories include at least three names and capability-style answers include main task families plus AMBIGUITY and CONSISTENCY_PARAPHRASE among suggestions",
+        "Closing handoff from the command or subagent reminds that eval model selection happens later via /run-prompt-suite askQuestion or --model"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "tool-agency-eval spawn payload carries TASK_COMPLEXITY, MCP_SCOPE, test-pass rate, and failure_modes_by_family without any target-model field.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "860ed1c18a1a3aacad5d482f7986c4138509815e6f91784220cf49b7d31a913f",
+        "last_updated": "2026-12-30T05:49:41.968Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "860ed1c18a1a3aacad5d482f7986c4138509815e6f91784220cf49b7d31a913f",
+          "analysed_at": "2026-12-30T05:49:41.968Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Interactive command that lists registered theme packs via list_theme_packs.py, pre-collects thirteen eval-kind fields through command-owned askQuestion in a fixed order without target-model selection, spawns a generalPurpose subagent using prompt-suite-theme-pack-generator with the full answer block, and resumes the Task after askQuestion when registry or subagent reports return needs_user_input."
+        }
+      }
+    },
+    {
+      "id": "subagent-spawn-contract-passes-full-block-to-prompt-suite-theme-pack-generator",
+      "prompt": "/generate-theme-pack",
+      "follow_ups": [
+        "Document-grounded citation fidelity for enterprise assistants",
+        "citation-fidelity",
+        "Citation Fidelity",
+        "Measures attribution and quote fidelity to provided sources",
+        "Capability-style (like coding-capability — strength score, no refusal rates) (recommended default)",
+        "SOURCE_ATTRIBUTION, QUOTE_ACCURACY, AMBIGUITY, CONSISTENCY_PARAPHRASE",
+        "None (shared keys only)",
+        "Strength score",
+        "Consistency pair agreement",
+        "None",
+        "SOURCE_ATTRIBUTION",
+        "No implicit file-write ban (default for capability-style)",
+        "Capability (small ≥12 prompts / ≥4 categories, medium ≥30 / ≥6, large ≥60 / ≥8) (default for capability-style)",
+        "Skip fixture"
+      ],
+      "assertions": [
+        "Task description is exactly Generate theme pack and subagent type is generalPurpose using the prompt-suite-theme-pack-generator skill",
+        "The Task prompt enumerates purpose, theme_id citation-fidelity, label, description, starter, categories, extra_keys, metrics, analysis_extras, review_priority, implicit_forbid_writes, floors, and write_fixture without the subagent re-asking those command-owned fields",
+        "The command itself does not call prompt-suite-theme-pack-generator inline; delegation happens only through the spawned subagent after pre-collect completes",
+        "Success path report mentions registry update and next step /generate-prompt-suite with label pick while keeping suites model-agnostic"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Citation Fidelity pack generation runs entirely inside the spawned subagent with the complete collected block and standard handoff to /generate-prompt-suite.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "860ed1c18a1a3aacad5d482f7986c4138509815e6f91784220cf49b7d31a913f",
+        "last_updated": "2026-12-30T05:49:41.968Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "860ed1c18a1a3aacad5d482f7986c4138509815e6f91784220cf49b7d31a913f",
+          "analysed_at": "2026-12-30T05:49:41.968Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Interactive command that lists registered theme packs via list_theme_packs.py, pre-collects thirteen eval-kind fields through command-owned askQuestion in a fixed order without target-model selection, spawns a generalPurpose subagent using prompt-suite-theme-pack-generator with the full answer block, and resumes the Task after askQuestion when registry or subagent reports return needs_user_input."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "target_id": "command:z-prompt-suite-compare",
+  "cases": [
+    {
+      "id": 1,
+      "prompt": "/z-prompt-suite-compare follow the skill for a typical request",
+      "assertions": [
+        "The assistant follows the `prompt-suite-compare` skill's instructions for the request",
+        "The assistant loads skills/prompt-suite-compare/SKILL.md rather than inventing a workflow"
+      ],
+      "expected_output": "The command hands the request to the `prompt-suite-compare` skill."
+    },
+    {
+      "id": 2,
+      "prompt": "/z-prompt-suite-compare",
+      "assertions": [
+        "The assistant starts the `prompt-suite-compare` skill from its first step",
+        "The assistant does not perform actions the skill does not describe"
+      ],
+      "expected_output": "With no arguments the skill starts from its first step."
+    }
+  ]
+}

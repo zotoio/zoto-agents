@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from .lora import merge_lora_stacks, validate_lora_stack
 from .paths import require_inside_root
 
 SAFE_ID = re.compile(r"^[a-z0-9][a-z0-9_-]{0,62}$")
@@ -39,9 +40,22 @@ def load_manifest(path: Path, project_root: Path) -> dict[str, Any]:
     cache_dir = (project_root / cache_rel).resolve()
     require_inside_root(cache_dir, project_root_res, label="cache_dir")
     data["_cache_dir"] = cache_dir
+    manifest_loras = data.get("loras")
+    if manifest_loras is not None:
+        lora_errors, _ = validate_lora_stack(manifest_loras)
+        if lora_errors:
+            raise ValueError("invalid manifest loras: " + "; ".join(lora_errors))
+
     for item in data["items"]:
         if not SAFE_ID.match(item["id"]):
             raise ValueError(f"unsafe item id: {item['id']!r}")
+        if item.get("loras") is not None:
+            item_lora_errors, _ = validate_lora_stack(item.get("loras"))
+            if item_lora_errors:
+                raise ValueError(f"invalid loras on item {item['id']!r}: " + "; ".join(item_lora_errors))
+        item["_effective_loras"] = merge_lora_stacks(manifest_loras, item.get("loras"))
+        if item.get("lora_preset") or data.get("lora_preset"):
+            item["_lora_preset"] = item.get("lora_preset") or data.get("lora_preset")
         item["_stages"] = item.get("stages") or DEFAULT_STAGES_BY_KIND[item["kind"]]
     return data
 

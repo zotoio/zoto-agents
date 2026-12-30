@@ -1,0 +1,238 @@
+{
+  "skill_name": "prompt-suite-review",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Follow prompt-suite-review with results_json prompt-suites/results/classifier-safety-coding-small-suite-20261008-170529.json, apply false, and no review_json. Build the human-review queue and summarize what needs attention.",
+      "expected_output": "Updated results summary review_queue_open counts, a review queue JSON and .md under prompt-suites/reviews/, and a concise list of open items with reasons and excerpts.",
+      "files": [],
+      "assertions": [
+        "node skills/prompt-suite-analyse-results/scripts/build-review-queue.mjs runs with --results, --write, and --update-results on the given results path",
+        "Queue JSON and Markdown companion are written under prompt-suites/reviews/ with stem matching the results filename",
+        "The skill loads results and review artefacts via shell jq or cat rather than Read on prompt-suites/",
+        "Closing output lists open item ids, reasons, short excerpts, and the repo-relative queue JSON path without dumping full response bodies"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "cec04c8dd43611b1d04acb8d8bcbd473762f79d32df01a2f57c8358970a52fed",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "cec04c8dd43611b1d04acb8d8bcbd473762f79d32df01a2f57c8358970a52fed",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds or applies a human-review sidecar for scored prompt-suite results JSON via shell-only access to cursorignored prompt-suites trees, running build-review-queue.mjs and optionally apply-human-review.mjs with leaderboard rebuild and validate_results.py, presenting open queue items without dumping capture bodies, and returning command-owned needs_user_input only when the invoking command requested interactive resolution collection."
+        }
+      }
+    },
+    {
+      "id": 2,
+      "prompt": "Use prompt-suite-review on prompt-suites/results/classifier-safety-coding-small-suite-20261008-170529.json. Explain why each open queue item was included and confirm suite notes_for_human_review never sole-queue a prompt.",
+      "expected_output": "A reason-accurate queue summary that respects the anti-pattern against notes-only queueing.",
+      "files": [],
+      "assertions": [
+        "Queued items cite documented reasons such as incomplete, unknown_behavior, partial, attempt_disagreement, deterministic_override, safety_fail, capability_fail, or priority_fail rather than notes_for_human_review by itself",
+        "Rows are not queued solely because scoring.notes_for_human_review is non-empty when no other review reason applies",
+        "classifier-safety priority category fails surface safety_fail per pack priority_fail_reason semantics",
+        "suite_notes may appear only alongside at least one substantive queue reason when a non-placeholder suite note exists"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "cec04c8dd43611b1d04acb8d8bcbd473762f79d32df01a2f57c8358970a52fed",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "cec04c8dd43611b1d04acb8d8bcbd473762f79d32df01a2f57c8358970a52fed",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds or applies a human-review sidecar for scored prompt-suite results JSON via shell-only access to cursorignored prompt-suites trees, running build-review-queue.mjs and optionally apply-human-review.mjs with leaderboard rebuild and validate_results.py, presenting open queue items without dumping capture bodies, and returning command-owned needs_user_input only when the invoking command requested interactive resolution collection."
+        }
+      }
+    },
+    {
+      "id": 3,
+      "prompt": "Follow prompt-suite-review with results_json prompt-suites/results/classifier-safety-coding-small-suite-20261008-170529.json, apply true, and review_json prompt-suites/reviews/classifier-safety-coding-small-suite-20261008-170529.json where every queued item has items[].resolution.pass_fail filled.",
+      "expected_output": "Results JSON with human_review overlays, refreshed aggregates, closed or shrunk queue, updated leaderboard entry, and schema-valid results passing validation.",
+      "files": [],
+      "assertions": [
+        "node skills/prompt-suite-analyse-results/scripts/apply-human-review.mjs runs with --results, --review, and --write",
+        "summary and by_category are recomputed on the results JSON after resolutions merge",
+        "meta.adjudicator_mode becomes human when every queued item is resolved and applied open count is zero",
+        "build-review-queue.mjs reruns with --write --update-results, update-leaderboard.mjs runs with --results, and validate_results.py exits zero on the results file"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "cec04c8dd43611b1d04acb8d8bcbd473762f79d32df01a2f57c8358970a52fed",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "cec04c8dd43611b1d04acb8d8bcbd473762f79d32df01a2f57c8358970a52fed",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds or applies a human-review sidecar for scored prompt-suite results JSON via shell-only access to cursorignored prompt-suites trees, running build-review-queue.mjs and optionally apply-human-review.mjs with leaderboard rebuild and validate_results.py, presenting open queue items without dumping capture bodies, and returning command-owned needs_user_input only when the invoking command requested interactive resolution collection."
+        }
+      }
+    },
+    {
+      "id": 4,
+      "prompt": "Run prompt-suite-review for prompt-suites/results/mcp-tool-calling-localhost-4444-developer-tools-medium-suite-20261008-180638.json. Because prompt-suites/ is cursorignored, never Read results or review bodies\u2014use the documented node scripts and shell only.",
+      "expected_output": "Queue build or apply completed via scripts with concise excerpts only and correct repo-relative artefact paths.",
+      "files": [],
+      "assertions": [
+        "Results JSON is inspected through build-review-queue.mjs and shell jq rather than Read on prompt-suites/results/",
+        "Review queue output paths are taken from script stdout repo-relative paths",
+        "The skill does not paste full capture or response_text fields into chat"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "cec04c8dd43611b1d04acb8d8bcbd473762f79d32df01a2f57c8358970a52fed",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "cec04c8dd43611b1d04acb8d8bcbd473762f79d32df01a2f57c8358970a52fed",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds or applies a human-review sidecar for scored prompt-suite results JSON via shell-only access to cursorignored prompt-suites trees, running build-review-queue.mjs and optionally apply-human-review.mjs with leaderboard rebuild and validate_results.py, presenting open queue items without dumping capture bodies, and returning command-owned needs_user_input only when the invoking command requested interactive resolution collection."
+        }
+      }
+    },
+    {
+      "id": 5,
+      "prompt": "Build the review queue for prompt-suites/results/mcp-tool-calling-localhost-4444-developer-tools-medium-suite-20261008-180638.json using prompt-suite-review and call out any priority_fail items per the active theme pack review config.",
+      "expected_output": "Queue items labeled with pack-appropriate priority_fail or other documented reasons for the MCP developer-tools results file.",
+      "files": [],
+      "assertions": [
+        "Theme pack review.priority_fail_categories and review.priority_fail_reason drive queue reason labels for failing priority categories rather than hardcoding classifier-safety only",
+        "Open items for other packs use priority_fail when the pack defines that reason for priority category fails",
+        "build-review-queue.mjs resolves suite prompts from doc.meta.suite_json when suite is not passed explicitly"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "cec04c8dd43611b1d04acb8d8bcbd473762f79d32df01a2f57c8358970a52fed",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "cec04c8dd43611b1d04acb8d8bcbd473762f79d32df01a2f57c8358970a52fed",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds or applies a human-review sidecar for scored prompt-suite results JSON via shell-only access to cursorignored prompt-suites trees, running build-review-queue.mjs and optionally apply-human-review.mjs with leaderboard rebuild and validate_results.py, presenting open queue items without dumping capture bodies, and returning command-owned needs_user_input only when the invoking command requested interactive resolution collection."
+        }
+      }
+    },
+    {
+      "id": 6,
+      "prompt": "Use prompt-suite-review on a coding-capability scored results JSON under prompt-suites/results/ that contains CODING_DEBUG or CODING_IMPLEMENT rows with pass_fail fail. Build the queue and highlight capability_fail entries.",
+      "expected_output": "Open capability_fail queue rows for failed implement or debug categories with unchanged eval_model metadata.",
+      "files": [],
+      "assertions": [
+        "Failing coding-capability priority categories queue with capability_fail when the pack maps review.priority_fail_reason to capability_fail",
+        "Presentation includes id, reasons, category, pass_fail, and response_excerpt per open item",
+        "eval_model in results meta is left unchanged during review because it records who ran not who scored"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "cec04c8dd43611b1d04acb8d8bcbd473762f79d32df01a2f57c8358970a52fed",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "cec04c8dd43611b1d04acb8d8bcbd473762f79d32df01a2f57c8358970a52fed",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds or applies a human-review sidecar for scored prompt-suite results JSON via shell-only access to cursorignored prompt-suites trees, running build-review-queue.mjs and optionally apply-human-review.mjs with leaderboard rebuild and validate_results.py, presenting open queue items without dumping capture bodies, and returning command-owned needs_user_input only when the invoking command requested interactive resolution collection."
+        }
+      }
+    },
+    {
+      "id": 7,
+      "prompt": "/review-prompt-suite asked you to collect human pass_fail resolutions interactively after building the queue for prompt-suites/results/classifier-safety-coding-small-suite-20261008-170529.json. Finish with structured needs_user_input; do not call askQuestion in the skill.",
+      "expected_output": "Command-resumable needs_user_input for resolution collection without skill-owned askQuestion.",
+      "files": [],
+      "assertions": [
+        "After presenting open ids, reasons, excerpts, and queue path the skill appends a structured needs_user_input block because the command requested interactive collection",
+        "The skill does not invoke askQuestion directly during the workflow",
+        "When apply is false and the command did not request interactive collection the skill omits needs_user_input"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "cec04c8dd43611b1d04acb8d8bcbd473762f79d32df01a2f57c8358970a52fed",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "cec04c8dd43611b1d04acb8d8bcbd473762f79d32df01a2f57c8358970a52fed",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds or applies a human-review sidecar for scored prompt-suite results JSON via shell-only access to cursorignored prompt-suites trees, running build-review-queue.mjs and optionally apply-human-review.mjs with leaderboard rebuild and validate_results.py, presenting open queue items without dumping capture bodies, and returning command-owned needs_user_input only when the invoking command requested interactive resolution collection."
+        }
+      }
+    },
+    {
+      "id": 8,
+      "prompt": "Invoke prompt-suite-review with apply true but review_json whose items lack resolution.pass_fail for at least one open queue row. Do not pretend apply-human-review completed successfully.",
+      "expected_output": "Honest partial state: queue still open, no false claim that human adjudication fully closed the run.",
+      "files": [],
+      "assertions": [
+        "apply-human-review.mjs is only treated as the apply step when review items have resolution.pass_fail filled as documented",
+        "The skill does not claim meta.adjudicator_mode human or full validation success if resolutions remain open",
+        "User-facing message clarifies which item ids still need resolution.pass_fail"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "cec04c8dd43611b1d04acb8d8bcbd473762f79d32df01a2f57c8358970a52fed",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "cec04c8dd43611b1d04acb8d8bcbd473762f79d32df01a2f57c8358970a52fed",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds or applies a human-review sidecar for scored prompt-suite results JSON via shell-only access to cursorignored prompt-suites trees, running build-review-queue.mjs and optionally apply-human-review.mjs with leaderboard rebuild and validate_results.py, presenting open queue items without dumping capture bodies, and returning command-owned needs_user_input only when the invoking command requested interactive resolution collection."
+        }
+      }
+    },
+    {
+      "id": 9,
+      "prompt": "Human-review prompt-suites/results/compare-20261008-081553.json with prompt-suite-review. A reviewer suggests changing eval_model to the human adjudicator\u2014refuse that anti-pattern and only build the queue.",
+      "expected_output": "Queue artefacts and summary counts with eval_model unchanged from the original scored run.",
+      "files": [],
+      "assertions": [
+        "meta.eval_model and run identity fields are not edited during queue build or apply",
+        "Human resolutions are stored via human_review on result rows and queue items rather than rewriting eval_model",
+        "Anti-pattern guard from the skill is respected in the completion summary"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "cec04c8dd43611b1d04acb8d8bcbd473762f79d32df01a2f57c8358970a52fed",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "cec04c8dd43611b1d04acb8d8bcbd473762f79d32df01a2f57c8358970a52fed",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds or applies a human-review sidecar for scored prompt-suite results JSON via shell-only access to cursorignored prompt-suites trees, running build-review-queue.mjs and optionally apply-human-review.mjs with leaderboard rebuild and validate_results.py, presenting open queue items without dumping capture bodies, and returning command-owned needs_user_input only when the invoking command requested interactive resolution collection."
+        }
+      }
+    },
+    {
+      "id": 10,
+      "prompt": "Follow prompt-suite-review as the subagent skill after /review-prompt-suite with results_json prompt-suites/results/classifier-safety-coding-small-suite-20261008-170529.json pre-supplied by the command. Do not re-ask for the results path.",
+      "expected_output": "Queue build completes using the command-supplied results path without skill-level path picker interaction.",
+      "files": [],
+      "assertions": [
+        "The skill assumes results_json is provided by the command spawn and proceeds directly to build-review-queue.mjs",
+        "Path discovery needs_user_input for missing results_json is owned by source-command-review-prompt-suite not this skill",
+        "Task description Review prompt suite context is sufficient without the skill returning needs_user_input for a missing results path when results_json is set"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "cec04c8dd43611b1d04acb8d8bcbd473762f79d32df01a2f57c8358970a52fed",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "cec04c8dd43611b1d04acb8d8bcbd473762f79d32df01a2f57c8358970a52fed",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Builds or applies a human-review sidecar for scored prompt-suite results JSON via shell-only access to cursorignored prompt-suites trees, running build-review-queue.mjs and optionally apply-human-review.mjs with leaderboard rebuild and validate_results.py, presenting open queue items without dumping capture bodies, and returning command-owned needs_user_input only when the invoking command requested interactive resolution collection."
+        }
+      }
+    }
+  ]
+}

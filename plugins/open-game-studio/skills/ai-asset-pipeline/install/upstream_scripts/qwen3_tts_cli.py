@@ -5,10 +5,26 @@ from __future__ import annotations
 
 import argparse
 import os
+import sys
+from pathlib import Path
+
+_SKILL_DIR = Path(__file__).resolve().parents[2]
+if str(_SKILL_DIR) not in sys.path:
+    sys.path.insert(0, str(_SKILL_DIR))
+
+from local_gpu.upstream.qwen3_runtime import (  # noqa: E402
+    finalize_qwen3_runtime_after_import,
+    prepare_qwen3_runtime,
+    reinit_qwen3_rotary_embeddings,
+)
+
+prepare_qwen3_runtime()
 
 import soundfile as sf
 import torch
 from qwen_tts import Qwen3TTSModel
+
+finalize_qwen3_runtime_after_import()
 
 
 def _resolve_model(default: str) -> str:
@@ -37,12 +53,18 @@ def main() -> int:
     model_id = _resolve_model("Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice") if args.model == "auto" else args.model
     if os.path.isdir(os.path.expanduser(model_id)):
         os.environ.setdefault("HF_HUB_OFFLINE", "1")
+    device = os.environ.get("OGS_QWEN3_DEVICE", "cuda:0")
+    dtype_name = os.environ.get("OGS_QWEN3_DTYPE", "bfloat16")
+    dtype = getattr(torch, dtype_name, torch.bfloat16)
     tts = Qwen3TTSModel.from_pretrained(
         model_id,
-        device_map="cuda:0",
-        dtype=torch.bfloat16,
+        device_map=device,
+        dtype=dtype,
         attn_implementation=os.environ.get("OGS_QWEN3_ATTN", "sdpa"),
     )
+    # transformers 5.27: non-persistent rotary inv_freq lost/NaN after materialization;
+    # finalize_qwen3_runtime_after_import also aliases generate's cache= → past_key_values.
+    reinit_qwen3_rotary_embeddings(tts)
     wavs, sr = tts.generate_custom_voice(
         text=args.text,
         language=args.language,

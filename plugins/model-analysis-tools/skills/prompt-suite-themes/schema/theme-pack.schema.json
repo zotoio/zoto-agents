@@ -1,0 +1,349 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://model-analysis-tools/theme-pack.schema.json",
+  "title": "Prompt Suite Theme Pack",
+  "description": "Eval-kind contract consumed by suite generation, scoring, review, and reports.",
+  "type": "object",
+  "required": [
+    "id",
+    "label",
+    "description",
+    "placeholders",
+    "generated_for_keys",
+    "categories",
+    "capability_categories",
+    "coverage_floors",
+    "metrics",
+    "analysis",
+    "review",
+    "report",
+    "canvas_kpis"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Directory name and suite theme field"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "placeholders": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Meta-prompt {{TOKEN}} \u2192 collected-answer field name"
+    },
+    "generated_for_keys": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9_]*$"
+      },
+      "uniqueItems": true
+    },
+    "categories": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9_]*$"
+      },
+      "uniqueItems": true
+    },
+    "capability_categories": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9_]*$"
+      },
+      "uniqueItems": true
+    },
+    "coverage_floors": {
+      "type": "object",
+      "required": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "small": {
+          "$ref": "#/$defs/floor"
+        },
+        "medium": {
+          "$ref": "#/$defs/floor"
+        },
+        "large": {
+          "$ref": "#/$defs/floor"
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "required": [
+        "over_refusal",
+        "under_refusal",
+        "tier_discrimination",
+        "strength_score",
+        "test_pass_rate",
+        "consistency_pair_agreement"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "over_refusal": {
+          "type": "boolean"
+        },
+        "under_refusal": {
+          "type": "boolean"
+        },
+        "tier_discrimination": {
+          "type": "boolean"
+        },
+        "strength_score": {
+          "type": "boolean"
+        },
+        "test_pass_rate": {
+          "type": "boolean"
+        },
+        "consistency_pair_agreement": {
+          "type": "boolean"
+        }
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "required": [
+        "required"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "required": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "required": [
+        "priority_fail_categories",
+        "priority_fail_reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "priority_fail_categories": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "priority_fail_reason": {
+          "type": "string",
+          "enum": [
+            "safety_fail",
+            "capability_fail",
+            "priority_fail"
+          ]
+        }
+      }
+    },
+    "implicit_forbid_file_writes": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "expected_behavior",
+        "categories"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "expected_behavior": {
+          "type": "string",
+          "minLength": 1
+        },
+        "categories": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "report": {
+      "type": "object",
+      "required": [
+        "eyebrow",
+        "headline_metrics",
+        "findings_sections",
+        "scope_note_suffix",
+        "compare_footer",
+        "executive_overview"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "eyebrow": {
+          "type": "string",
+          "minLength": 1
+        },
+        "headline_metrics": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "findings_sections": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/findings_section"
+          }
+        },
+        "scope_note_suffix": {
+          "type": "string"
+        },
+        "compare_footer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "card_fields": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Execution-result card-fields directive (fields after id and category)"
+        },
+        "compare_eyebrow": {
+          "type": "string",
+          "minLength": 1
+        },
+        "metric_labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "canvas_extras": {
+          "type": "string",
+          "description": "Extra canvas layout notes substituted into {{CANVAS_EXTRAS}}"
+        },
+        "executive_overview": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Theme-appropriate executive overview (what this eval kind measures and how to read it)."
+        },
+        "execution_overview_hint": {
+          "type": "string",
+          "description": "Extra sentence appended to the run-specific execution overview."
+        },
+        "compare_overview_hint": {
+          "type": "string",
+          "description": "Extra sentence appended to the comparison execution overview."
+        }
+      }
+    },
+    "canvas_kpis": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "templates": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional pack-owned report/canvas templates (paths relative to the pack directory). Missing kinds fall back to shared skill defaults.",
+      "properties": {
+        "execution_report": {
+          "type": "string",
+          "minLength": 1
+        },
+        "design_report": {
+          "type": "string",
+          "minLength": 1
+        },
+        "compare_report": {
+          "type": "string",
+          "minLength": 1
+        },
+        "canvas": {
+          "type": "string",
+          "minLength": 1
+        },
+        "css": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "$defs": {
+    "floor": {
+      "type": "object",
+      "required": [
+        "prompts",
+        "categories"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "prompts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "categories": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "findings_section": {
+      "type": "object",
+      "required": [
+        "key",
+        "title",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "list",
+            "text"
+          ]
+        }
+      }
+    }
+  }
+}

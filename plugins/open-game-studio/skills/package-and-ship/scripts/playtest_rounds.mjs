@@ -25,7 +25,26 @@ function usageError(message) {
   process.exit(2);
 }
 
+const HELP = `Usage: node playtest_rounds.mjs --url <loopback-url> [--out <dir>] [--seconds <n>]
+
+Plays bot, idle, key-mash and phone-sized rounds on a running local build, then measures restart time,
+frame times and leaks across restarts. The game must expose window.__GAME_TEST_HOOKS__.getDiagnostics().
+Missing hooks are reported as "not measured", never as a pass.
+
+Options:
+  --url <url>       local build to test (127.0.0.1, localhost or [::1] only; default http://127.0.0.1:5188)
+  --out <dir>       folder for the report and screenshots (default artifacts/playtest)
+  --seconds <n>     length of each round, 2 to 600 (default 12)
+  -h, --help        show this help
+
+Environment variables: none.
+Exit codes: 0 every measured check passed, 1 a check failed, 2 bad usage.`;
+
 function parseArgs(argv) {
+  if (argv.includes("--help") || argv.includes("-h")) {
+    console.log(HELP);
+    process.exit(0);
+  }
   const args = { url: "http://127.0.0.1:5188", out: "artifacts/playtest", seconds: 12 };
   for (let i = 0; i < argv.length; i++) {
     const key = argv[i];

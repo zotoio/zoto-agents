@@ -2,13 +2,18 @@ apiVersion: spec-inception-template/v1
 id: d20-game-inception
 displayName: D20 Game Inception
 description: >-
-  Captures the Open Game Studio discovery slice before engineering specs: game-director
-  stages 1–4 (Pitch, Grey box, Fun check, Game feel) plus rigor tier and novelty constraints.
-  Template-guided spec creation and execution align with game-director stages 5–8 after plan approval.
+  Captures the Open Game Studio user-first discovery slice before engineering specs: never proposes
+  canned example games or fixed genre menus; elicits the user's own idea (or discovers it via
+  multi-select questions plus free-text 'other' derived from what the user already said), classifies
+  complexity into Fast Track, Staged, or Full Studio build modes (all passing the same release gates),
+  records build_mode, mode_reason, and mode_switch_history, defines the quick-win core loop (one verb,
+  one goal, one feedback moment), and maps execution onto the guided refinement ladder (mechanic
+  onboarding & always-available help, hero-quality first-person viewmodels, Ultra 60 fps fallbacks,
+  adaptive quality, adaptive audio, intro video, security scanning, and no Docker Hub publish sequenced along the ladder).
 minSpecSystemVersion: "0.10.0"
 stageSource:
-  label: Open Game Studio — The Eight Stages
-  docRef: skills/game-director/SKILL.md#4-the-eight-stages
+  label: Open Game Studio — Quick Win First → Guided Refinement Ladder
+  docRef: skills/game-director/references/refinement-ladder.md
   stageIds: [1, 2, 3, 4]
 persistence:
   sessionArtifact: .zoto/spec-system/inception/d20-game-inception.session.yml
@@ -98,6 +103,30 @@ briefFields:
     minEvidenceChars: 10
     detectPatterns:
       - "\\b(minimal|standard|full)\\s+(tier|rigor)\\b"
+  - id: build_mode
+    label: Build mode (Fast Track | Staged | Full Studio)
+    stageIds: [1]
+    required: true
+    detectMode: any
+    minEvidenceChars: 6
+    detectPatterns:
+      - "\\b(fast[- ]?track|staged|full[- ]?studio)\\b"
+  - id: mode_reason
+    label: Build mode selection reason (classifier score & drivers)
+    stageIds: [1]
+    required: true
+    detectMode: any
+    minEvidenceChars: 12
+    detectPatterns:
+      - "\\b(score|complexity|driver|because|recommended|fast[- ]?track|staged|full[- ]?studio)\\b"
+  - id: mode_switch_history
+    label: Build mode switch history (escalations & de-escalations)
+    stageIds: [1]
+    required: false
+    detectMode: any
+    minEvidenceChars: 2
+    detectPatterns:
+      - "\\b(switch|escalat|de-?escalat|mode_switch_history|history)\\b|\\[\\s*\\]"
   - id: novelty_notes
     label: Novelty / anti-clone constraints
     required: false
@@ -148,7 +177,9 @@ stages:
     questions:
       - id: pitch_core
         prompt: >-
-          Finish the pitch sentence — "You [verb] a [thing] through [place], and [what goes wrong]."
+          In your own words, what game do you want to make (or if you have no idea yet, share an
+          interest, feeling, reference, or constraint so we can discover one together with
+          multi-select questions generated from what you say — never a canned concept or fixed genre list)?
         mapsTo: pitch_sentence
         askWhen: missing
         priority: 1
@@ -177,7 +208,7 @@ stages:
               capturedAnswerPatterns:
                 - ".{8,}"
           - id: pitch_audience
-            prompt: Who is this for (jam demo, portfolio piece, commercial hobby project)?
+            prompt: Who is this for (in your own words — plus any delivery or scope constraint)?
             mapsTo: player_fantasy
             priority: 12
             when:
@@ -197,6 +228,46 @@ stages:
         askWhen: gap
         priority: 15
         tiers: [medium, complex]
+      - id: build_mode_q
+        prompt: >-
+          Run scripts/classify-build-mode.mjs on the brief, show the mode visibility note
+          (available: Fast Track | Staged | Full Studio, chosen mode + score reason, and how to
+          switch e.g. "say 'switch to Full Studio'"), and ask via multiple-choice with the
+          recommended mode first, the other two modes as options, plus free-text Other: which
+          build mode should we use? (Every mode passes the same release gates — Fast Track skips
+          stages, not quality.)
+        mapsTo: build_mode
+        askWhen: missing
+        priority: 2
+        tiers: [simple, medium, complex]
+        followUps:
+          - id: mode_reason_fu
+            prompt: >-
+              Confirm the short mode_reason (classifier score and top complexity drivers) to store
+              with the brief, and note that any mid-build escalation or de-escalation is logged in
+              mode_switch_history.
+            mapsTo: mode_reason
+            captureAs: mode_reason
+            askWhen: missing
+            priority: 3
+            when:
+              tiers: [simple, medium, complex]
+              answerToQuestionId: build_mode_q
+              capturedAnswerPatterns:
+                - ".{4,}"
+          - id: mode_switch_history_fu
+            prompt: >-
+              If switching away from the recommended build mode now, record the reason for
+              mode_switch_history (leave empty '[]' when keeping the recommended mode).
+            mapsTo: mode_switch_history
+            captureAs: mode_switch_history
+            askWhen: gap
+            priority: 4
+            when:
+              tiers: [simple, medium, complex]
+              answerToQuestionId: build_mode_q
+              capturedAnswerPatterns:
+                - ".{4,}"
   - id: greybox
     number: 2
     title: Grey box
@@ -242,7 +313,9 @@ stages:
               capturedAnswerPatterns:
                 - ".{8,}"
       - id: greybox_scope_q
-        prompt: What is playable in the first grey-box milestone (one sentence)?
+        prompt: >-
+          What is the smallest playable quick-win core loop for the first browser slice
+          (one verb, one goal, one feedback moment) so you can try it now fast?
         mapsTo: greybox_scope
         askWhen: missing
         priority: 4
@@ -331,14 +404,31 @@ execution:
   createGuidance:
     skillRef: zoto-create-spec
     generatorPreamble: >-
-      Use the captured D20 inception brief as authoritative for game-director stages 1–4 (Pitch,
-      Grey box, Fun check, Game feel). Engineering subtasks must map to stages 2–8 per
-      skills/game-director/SKILL.md §4 and cite artifacts/d20-inception-brief.md in the spec overview.
-      Do not schedule paid/slow ai-asset-pipeline work before fun check (stage 3) passes.
+      Use the captured D20 inception brief as authoritative for the user's own idea (never substitute
+      a canned example game concept), the selected build_mode (fast-track | staged | full-studio),
+      mode_reason, mode_switch_history, and the quick-win core loop (one verb, one goal, one
+      feedback moment). Print a brief mode visibility note at spec creation and every stage
+      transition naming all three modes (Fast Track | Staged | Full Studio), active mode + reason,
+      and how to switch (e.g. "say 'switch to Full Studio'"). Log any mid-build escalation or
+      de-escalation with reason in mode_switch_history. Fast Track executes with a single agent
+      straight to a polished playable build (collapsing grey-box/early rungs as separate stages);
+      Staged runs Rungs 0–8 with playtest checkpoints and multi-select refinement questions (+
+      free-text 'other'); Full Studio runs multi-agent parallel lanes (art, audio, systems, QA).
+      ALL modes must pass the exact same release gates: visual QA (Jev gate where present), tests,
+      locked 60 fps / Ultra default with fallbacks, adaptive quality (@demos/quality),
+      mobile/touch support, zoto intro video and adaptive soundtrack, security scanning
+      (no Docker Hub publish), interactive mechanic onboarding & persistent Help Codex
+      (@demos/guidance reference), and hero-quality first-person viewmodels (when
+      hands/held objects exist). Do not front-load paid/slow
+      ai-asset-pipeline work before fun check (stage 3) in Staged/Full Studio.
     subtaskAlignmentHint: >-
-      Stage 2–4 → greybox-and-feel; stage 5 → worlds-and-atmosphere (lighting on boxes); stage 6 →
-      worlds-and-atmosphere + characters-and-animation + game-ai-yuka + procedural-levels; stage 7 →
-      vfx-and-particles + audio-and-music; stage 8 → package-and-ship + intro video pipeline.
+      Stage 2 (Rung 1 quick-win vertical slice) → greybox-and-feel (one verb, one goal, one feedback
+      moment); Stage 4 (Rung 2 core loop feel) & Stage 3 (Rung 3 objectives/clarity + fun check) →
+      greybox-and-feel; Stage 5 (Rung 5a lighting on boxes) → worlds-and-atmosphere; Stage 6 (Rung 4
+      content/levels + Rung 5b world/assets) → procedural-levels + game-ai-yuka +
+      characters-and-animation; Stage 7 (Rung 5c VFX + adaptive audio, Rung 6 UX/onboarding/mobile) →
+      vfx-and-particles + audio-and-music; Stage 8 (Rung 7 polish/perf + Rung 8 intro video, security
+      scans, release — no Docker Hub publish) → package-and-ship.
   executeGuidance:
     skillRef: zoto-execute-spec
     assetPipelineAfterStageNumber: 3
@@ -405,6 +495,33 @@ execution:
         label: Asset pipeline gate
         verification: No paid/slow ai-asset-pipeline jobs started before stage 3 user sign-off
         skillRef: ai-asset-pipeline
+      - id: build-mode-gate
+        label: Build mode visibility & switch log
+        verification: >-
+          Active build_mode (Fast Track | Staged | Full Studio), mode_reason, and mode_switch_history
+          are shown at start/transitions with switch instructions; same release gates apply to all modes
+        skillRef: game-director
+      - id: onboarding-help-gate
+        label: Mechanic onboarding & always-available Help Codex
+        verification: >-
+          Every mechanic (environment management, guns/weapons, tools, movement, unlocks) provides an
+          interactive show-how (real input, skippable, re-offers on struggle) plus a persistent Help
+          Codex on desktop, touch, and gamepad (@demos/guidance reference)
+        skillRef: greybox-and-feel
+      - id: viewmodel-quality-gate
+        label: Hero-quality first-person viewmodels
+        verification: >-
+          If hands or held objects exist: sculpted hands, hero PBR, separate viewmodel layer (own near
+          plane & FOV), polished idle/move/action animations, and aspect-aware mobile placement
+        skillRef: engine-3d-threejs
+      - id: adaptive-quality-gate
+        label: Adaptive quality (capability-based browser performance)
+        verification: >-
+          Adaptive quality wired via @demos/quality (targetFps / fpsPolicy, quality-first on mobile);
+          QA matrix recorded (390x844 DPR 3 6x throttle, 1080p 4x throttle, Ultra 60 fps locked);
+          mobile stable locked 30/40/60 with p90 within 10% of target and no quality drop below the
+          starting tier; desktop Ultra 60; no visible popping; manual override works; viewmodels stay at LOD0
+        skillRef: package-and-ship
 plan:
   handoffCommand: /z-spec-create
   executionHandoffCommand: /z-spec-execute

@@ -1,19 +1,19 @@
 {
   "repo": "zotoio/D20",
-  "version": "1.2.0",
-  "tag": "v1.2.0",
-  "commit": "2409a08d05485460380e2f6936e24611a8c399d9",
+  "version": "1.6.1",
+  "tag": "v1.6.1",
+  "commit": "285da4feb293c9f9ce45b9deed3b67d18a85471f",
   "claude": {
     "source": "github",
     "repo": "zotoio/D20",
-    "ref": "v1.2.0",
-    "sha": "2409a08d05485460380e2f6936e24611a8c399d9"
+    "ref": "main",
+    "sha": "285da4feb293c9f9ce45b9deed3b67d18a85471f"
   },
   "codex": {
     "source": "url",
     "url": "https://github.com/zotoio/D20.git",
-    "ref": "v1.2.0",
-    "sha": "2409a08d05485460380e2f6936e24611a8c399d9"
+    "ref": "main",
+    "sha": "285da4feb293c9f9ce45b9deed3b67d18a85471f"
   },
   "cursor": {
     "source": "local",

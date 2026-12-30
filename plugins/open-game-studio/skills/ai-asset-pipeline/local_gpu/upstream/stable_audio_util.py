@@ -2,11 +2,38 @@
 
 from __future__ import annotations
 
+import json
 import wave
+from pathlib import Path
 from typing import Any, TYPE_CHECKING
 
 if TYPE_CHECKING:
     import torch
+
+
+def rewrite_stable_audio_config_for_local(model_config: dict, local_dir: Path) -> dict:
+    """Point conditioner checkpoints at a local ``small-sfx`` tree instead of gated hub repo ids."""
+    gated_repo = "stabilityai/stable-audio-3-small-sfx"
+    local_s = str(local_dir.resolve())
+
+    def _walk(node: Any) -> Any:
+        if isinstance(node, dict):
+            return {k: _walk(v) for k, v in node.items()}
+        if isinstance(node, list):
+            return [_walk(v) for v in node]
+        if isinstance(node, str) and node.strip() == gated_repo:
+            return local_s
+        return node
+
+    return _walk(model_config)
+
+
+def load_stable_audio_model_config(path: Path, *, local_sfx_dir: Path | None = None) -> dict:
+    with path.open(encoding="utf-8") as f:
+        data = json.load(f)
+    if local_sfx_dir is not None:
+        data = rewrite_stable_audio_config_for_local(data, local_sfx_dir)
+    return data
 
 
 def stable_audio_sample_rate(model: Any, model_config: dict | None = None) -> int:

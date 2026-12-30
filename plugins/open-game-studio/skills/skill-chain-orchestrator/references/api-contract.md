@@ -1,5 +1,7 @@
 # API Contract — TypeSafe Jev (verified)
 
+Use when: calling Jev (Noul, Choice, Score, Box, images) live or in fixtures.
+
 Sources of truth inspected (do not invent fields):
 
 - https://docs.typesafe.ai/ (System One primitives)

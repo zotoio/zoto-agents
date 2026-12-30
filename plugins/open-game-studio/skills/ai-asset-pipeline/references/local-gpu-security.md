@@ -37,8 +37,8 @@ OGS_VERIFY_PIN_RESOLVE=1 python3 skills/ai-asset-pipeline/scripts/verify_local_g
 
 | Mode | What it inspects |
 | --- | --- |
-| Default | `upstream-pins.json` stacks, `local-gpu-install-constraints.json`, pip `--dry-run --report` transitives per tool |
-| `--scan-venvs` | `pip freeze` from `venvs/<tool>/` under the install root (post-install ground truth) |
+| Default | `upstream-pins.json` stacks, `local-gpu-install-constraints.json`, pip `--dry-run --report` transitives per tool (bundled **ace_step** omitted unless `venvs/ace_step` exists under the install root) |
+| `--scan-venvs` | `pip freeze` from `venvs/_bootstrap/` and `venvs/<tool>/` under the install root (post-install ground truth) |
 | Upstream slice | Pinned repo `requirements.txt` / `pyproject.toml` at commits; only **`==` pins** queried (not `>=` minima) |
 
 Counts report **`distinct_vulnerabilities`** (CVE/GHSA/PYSEC alias merge) and **`osv_vuln_records`** (raw OSV objects). The JSON report includes **`pip_resolve_coverage`** when pip dry-run fails for a tool (incomplete transitive scan — not a silent fallback).
@@ -54,7 +54,7 @@ Do **not** satisfy upstream `pyproject.toml` by downgrading to OSV-vulnerable pi
 | `setuptools==84.1.0` | all tools at finalize | OSV-clean vs 82.x |
 | `huggingface-hub==2.8.0` | global | Kimodo/Qwen use per-venv finalize (no legacy hf-hub downgrade) |
 
-`finalize_tool_install` **raises `ToolFinalizeError`** on pin mismatch or `pip check` failure. Only substrings in `_PIP_CHECK_ALLOWLIST` inside `core.py` are exempt (empty until a verified harmless case is documented).
+`finalize_tool_install` **raises `ToolFinalizeError`** on pin mismatch or `pip check` failure. Allowlisted `pip check` lines (currently the bpy platform-tag diagnostic) are dropped individually; any remaining diagnostic still fails the install.
 
 **Global** constraint pins (every tool at `finalize_tool_install`):
 
@@ -85,7 +85,18 @@ Offline CI: default `pnpm run test:scripts` does **not** hit OSV/GitHub/pip reso
 | SkinTokens opencv / numpy | **opencv 4.10.0.84** + **numpy 1.26.4** per-tool |
 | Broken venv reported `ok` | Finalize raises; `setup_local_gpu.py` marks tool failed |
 | ComfyUI re-downloaded weights | Skip HF fetch when file exists; hardlink reuse |
-| bpy unsupported on zoto | Warning only (non-fatal) |
+| bpy unsupported on zoto | `pip check` platform tag allowlisted; import smoke remains warning-only |
+| TRELLIS.2 dense/sparse attention | **sdpa/sdpa** when real flash-attn absent; never install D20 flash_attn SDPA shim into trellis2; remove marked **and** legacy unmarked (1336eb1) shim files only |
+| SkinTokens flash-attn | **skip** vulnerable 2.7.4.post1; SDPA site-packages shims + `tokenrig`/`skin_vae_model`/miche patches; force `sdpa` attn; shims never overwrite real flash-attn |
+| HF local routing | `get_config_dict` + `PreTrainedModel.from_pretrained` + `get_cached_module_file` (no Auto* wrap) |
+| CUDA extension reruns | Untracked `build`/`build/` + `*.egg-info` allowed; managed paths include SkinTokens tokenrig/spec + Qwen modeling + TRELLIS sparse |
+| TRELLIS.2 RMBG / gated Hub loads | Config/weights/dynamic modules route to `models/hf_hub/*` snapshots (incl. `BiRefNet_config.py`) |
+| Qwen3 RoPE / mask / `_from_auto` | Mimi-safe RoPE shim; `inputs_embeds` mask kwargs; strip nested `_from_auto`; **accelerate 1.15.0** |
+| Qwen3 speech-tokenizer weights | TF4→TF5 Mimi encoder `WeightRenaming` + `self.decoder = None` |
+| Qwen3 rotary `inv_freq` + TF5 `cache=` | Non-persistent buffers lost/NaN after materialization **and** `generate`’s `cache=` ignored by Qwen `past_key_values` forwards → identical short “Thank you.” WAVs; `reinit_qwen3_rotary_embeddings` + `apply_qwen3_transformers_cache_alias`; verify two sentences + Whisper |
+| SkinTokens diffusers `LayerNorm` | `patch_skintokens_repo` uses `FP32LayerNorm` alias |
+| OSV “installed” vs ace_step | Theoretical install scan excludes bundled ACE-Step unless its venv is present; use `--scan-venvs` for ground truth |
+| Kimodo Meta Llama gate | Diagnose probes `meta-llama/Meta-Llama-3-8B-Instruct`; no bypass — `TEXT_ENCODER_MODE=api` alternative |
 
 ## CUDA / driver (zoto RTX 4090, Linux)
 
@@ -131,7 +142,7 @@ TRELLIS.2 may use **SDPA** instead of `flash_attn` on torch 2.14+ — expected.
 
 | Package / slice | Notes |
 | --- | --- |
-| **pillow 13.0.0** (all tools) | GHSA-rr9w-vmjp-9cg9 — no fixed PyPI release yet; moderate, ImageMath edge case only. |
+| **pillow 13.0.0** (all tools) | GHSA-rr9w-vmjp-9cg9 — fixed in **13.1.0** per advisory; PyPI still at 13.0.0 (2026-12-27); ImageMath edge case on untrusted mode-I TIFFs. |
 | **ComfyUI** | Upstream `requirements.txt` transitives; torch **2.16.0** OSV-clean. Re-scan with `--scan-venvs`. |
 | **ACE-Step 1.5 bundled** | Separate venv; not a first-class `install_tool`. |
 | **Hunyuan3D 2.1** | Opt-in (`OGS_ALLOW_HUNYUAN3D=1`). |

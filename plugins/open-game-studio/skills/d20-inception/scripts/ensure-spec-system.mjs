@@ -3,9 +3,9 @@
  * Ensure Zoto Spec System is present, installs or upgrades from zotoio/zoto-agents when needed.
  *
  * Usage:
- *   node skills/d20-inception/scripts/ensure-spec-system.mjs [--required 0.10.0] [--install] [--dry-run]
+ *   node skills/d20-inception/scripts/ensure-spec-system.mjs [--required 0.10.0] [--install] [--no-install] [--dry-run]
  *
- * Exit 0 when ok; non-zero when install failed. JSON on stdout.
+ * Exit 0 when ok; non-zero when install failed. JSON on stdout. Run with --help for details.
  */
 
 import { spawnSync } from "node:child_process";
@@ -193,12 +193,13 @@ async function install(required, dryRun) {
   let stagingRoot = sourceDir ? resolve(sourceDir) : null;
 
   if (!stagingRoot) {
+    const url = `${INSTALL_URL}/archive/refs/tags/${RELEASE_REF_DEFAULT}.tar.gz`;
+    if (dryRun) return { action: "dry-run", url };
     const tmp = join(process.env.TMPDIR ?? "/tmp", `d20-spec-install-${Date.now()}`);
     const archive = join(tmp, "zoto-agents.tgz");
     mkdirSync(tmp, { recursive: true });
-    const url = `${INSTALL_URL}/archive/refs/tags/${RELEASE_REF_DEFAULT}.tar.gz`;
-    if (!dryRun) await downloadFile(url, archive);
-    stagingRoot = dryRun ? null : await extractArchive(archive, join(tmp, "extract"));
+    await downloadFile(url, archive);
+    stagingRoot = await extractArchive(archive, join(tmp, "extract"));
   }
 
   const args = [
@@ -206,19 +207,59 @@ async function install(required, dryRun) {
     required,
     "--ref",
     RELEASE_REF_DEFAULT,
-    ...(stagingRoot ? ["--source-dir", stagingRoot] : []),
+    "--source-dir",
+    stagingRoot,
     ...(dryRun ? ["--dry-run"] : []),
   ];
 
-  const execRoot = stagingRoot ?? resolve(sourceDir);
-  const res = runInstallCli(execRoot, args, dryRun);
+  const res = runInstallCli(stagingRoot, args, dryRun);
   if (res.status !== 0) {
     throw new Error(res.stderr || res.stdout || "spec-plugin-install failed");
   }
   return JSON.parse(res.stdout || "{}");
 }
 
+const USAGE = `Usage: node ensure-spec-system.mjs [--required <semver>] [--install] [--no-install] [--dry-run]
+
+Ensure Zoto Spec System is present; install or upgrade it from ${INSTALL_URL} when missing or outdated.
+JSON result on stdout.
+
+Options:
+  --required <semver>  Minimum version (default ${REQUIRED_DEFAULT})
+  --install            Install or upgrade when needed (default)
+  --no-install         Probe only
+  --dry-run            Do not download or install
+  -h, --help           Show this help
+
+Environment:
+  ZOTO_SPEC_PLUGIN_ROOT         Installed Spec System plugin to probe first
+  ZOTO_SPEC_INSTALL_SOURCE_DIR  Install from a local plugin checkout instead of downloading
+  ZOTO_SPEC_INSTALL_REF         Release tag to install (default v${REQUIRED_DEFAULT})
+
+Exit codes: 0 ready, 1 not ready, 2 bad usage or error.`;
+
+function checkArgs(args) {
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === "--required") {
+      if (!parseSemver(args[++i] ?? "")) return "--required needs a semver value";
+    } else if (!["--install", "--no-install", "--dry-run"].includes(args[i])) {
+      return `Unknown option: ${args[i]}`;
+    }
+  }
+  return null;
+}
+
 async function main() {
+  const args = process.argv.slice(2);
+  if (args.includes("--help") || args.includes("-h")) {
+    console.log(USAGE);
+    return;
+  }
+  const usageError = checkArgs(args);
+  if (usageError) {
+    console.error(`${usageError}\n\n${USAGE}`);
+    process.exit(2);
+  }
   const reqIdx = process.argv.indexOf("--required");
   const required = reqIdx >= 0 ? process.argv[reqIdx + 1] : REQUIRED_DEFAULT;
   const doInstall = !process.argv.includes("--no-install");

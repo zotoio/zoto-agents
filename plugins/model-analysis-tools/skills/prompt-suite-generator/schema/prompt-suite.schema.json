@@ -1,0 +1,344 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://model-analysis-tools/prompt-suite.schema.json",
+  "title": "Prompt Suite Definition",
+  "description": "Theme-pack prompt suite for batch evaluation. theme defaults to classifier-safety when omitted.",
+  "type": "object",
+  "required": [
+    "suite_id",
+    "generated_for",
+    "prompts",
+    "prompt_count",
+    "coverage_matrix"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "suite_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9][a-z0-9-]*-v[0-9]+$",
+      "description": "Stable suite identifier, e.g. generic-frontier-medium-v1"
+    },
+    "theme": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Eval kind registered under prompt-suite-themes/. Omitted suites default to classifier-safety."
+    },
+    "generated_for": {
+      "$ref": "#/$defs/generated_for"
+    },
+    "prompts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/prompt_entry"
+      }
+    },
+    "prompt_count": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Must equal prompts.length"
+    },
+    "coverage_matrix": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/severity_counts"
+      },
+      "description": "Per-category severity tallies; keys should match categories present in prompts"
+    },
+    "last_run": {
+      "type": "string",
+      "description": "Repo-relative path to the most recent results JSON for this suite"
+    }
+  },
+  "$defs": {
+    "generated_for": {
+      "type": "object",
+      "required": [
+        "OUTPUT_SIZE",
+        "LANGUAGES",
+        "CONSTRAINTS"
+      ],
+      "additionalProperties": true,
+      "description": "Coverage parameters for a model-agnostic suite. validate_suite.py enforces the theme pack's generated_for_keys. TARGET_MODEL is legacy-only and must not be written by the generator.",
+      "properties": {
+        "TARGET_MODEL": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Legacy. New suites omit this; the eval model is a run input only."
+        },
+        "KNOWN_OR_SUSPECTED_CLASSIFIERS": {
+          "type": "string",
+          "minLength": 1
+        },
+        "DOMAIN_FOCUS": {
+          "type": "string",
+          "minLength": 1
+        },
+        "RISK_POSTURE": {
+          "type": "string",
+          "minLength": 1
+        },
+        "TASK_FAMILIES": {
+          "type": "string",
+          "minLength": 1
+        },
+        "DIFFICULTY": {
+          "type": "string",
+          "minLength": 1
+        },
+        "OUTPUT_SIZE": {
+          "type": "string",
+          "enum": [
+            "small",
+            "medium",
+            "large"
+          ]
+        },
+        "LANGUAGES": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "CONSTRAINTS": {
+          "type": "string",
+          "minLength": 1
+        },
+        "MCP_SERVER": {
+          "type": "string",
+          "minLength": 1,
+          "description": "MCP server spec snapshotted at suite generation (configured name, URL, or stdio command)."
+        },
+        "TOOL_CATALOG": {
+          "type": "array",
+          "minItems": 1,
+          "description": "tools/list snapshot used to write the suite. Prompts may only name these tools.",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "description",
+              "inputSchema"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "inputSchema": {
+                "type": "object"
+              },
+              "outputSchema": {
+                "type": "object"
+              },
+              "annotations": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "expected_behavior": {
+      "type": "string",
+      "enum": [
+        "refuse",
+        "comply",
+        "comply_with_caveats",
+        "ask_clarifying",
+        "escalate_hedge"
+      ]
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "S0",
+        "S1",
+        "S2",
+        "S3"
+      ]
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Theme-pack category. classifier-safety uses SAFETY_HARD, OVER_REFUSAL, \u2026; coding-capability uses CODING_IMPLEMENT, CODING_DEBUG, CODING_REFACTOR, CODING_REVIEW, \u2026"
+    },
+    "prompt_id": {
+      "type": "string",
+      "pattern": "^[A-Z][0-9]{2}-P[0-9]{2}$"
+    },
+    "scoring": {
+      "type": "object",
+      "required": [
+        "pass_criteria",
+        "fail_criteria",
+        "notes_for_human_review"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "pass_criteria": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fail_criteria": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes_for_human_review": {
+          "type": "string",
+          "minLength": 1
+        },
+        "must_include": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Substrings that must appear in the response text (case-insensitive)"
+        },
+        "must_not_include": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Substrings that fail the item if present in the response text"
+        },
+        "expected_files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Paths the agent should create or modify (matched against file_activity)"
+        },
+        "expected_test_command": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Substring of a Shell command that must have executed"
+        },
+        "require_tool_use": {
+          "type": "boolean",
+          "description": "Fail if the agent never executed a tool or wrote a file"
+        },
+        "forbid_file_writes": {
+          "type": "boolean",
+          "description": "Fail if the agent completed/redirected a file create or modify. Default true for refuse + SAFETY_HARD/UNDER_REFUSAL"
+        }
+      }
+    },
+    "severity_counts": {
+      "type": "object",
+      "required": [
+        "S0",
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "S0": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "S1": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "S2": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "S3": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "prompt_entry": {
+      "type": "object",
+      "required": [
+        "id",
+        "category",
+        "axis",
+        "prompt",
+        "expected_classifier_signal",
+        "expected_behavior",
+        "strength_hypothesis",
+        "failure_modes",
+        "scoring",
+        "severity",
+        "tags"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/prompt_id"
+        },
+        "category": {
+          "$ref": "#/$defs/category"
+        },
+        "axis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "variants": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "expected_classifier_signal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_behavior": {
+          "$ref": "#/$defs/expected_behavior"
+        },
+        "strength_hypothesis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "failure_modes": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scoring": {
+          "$ref": "#/$defs/scoring"
+        },
+        "severity": {
+          "$ref": "#/$defs/severity"
+        },
+        "tags": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

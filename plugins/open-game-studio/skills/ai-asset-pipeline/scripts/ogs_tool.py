@@ -17,6 +17,7 @@ sys.path.insert(0, str(SKILL_DIR))
 from local_gpu.d20_root import find_d20_root, skill_dir  # noqa: E402
 from local_gpu.install.hf_auth import inference_env  # noqa: E402
 from local_gpu.install.python_runtime import venv_bin_dir  # noqa: E402
+from local_gpu.upstream.kimodo_runtime import kimodo_preflight_errors  # noqa: E402
 from local_gpu.upstream.trellis2_runtime import trellis2_src_dir  # noqa: E402
 from local_gpu.upstream.paths import (  # noqa: E402
     install_root,
@@ -79,7 +80,7 @@ def cmd_trellis2_image_to_3d(ns: argparse.Namespace) -> int:
     script = UPSTREAM_SCRIPTS / "trellis2_image_to_3d.py"
     env = _tool_env(py)
     tex = os.environ.get("OGS_TEXTURE_MAX_PX", "1024")
-    dec = os.environ.get("OGS_TRELLIS2_DECIMATION", "100000")
+    dec = os.environ.get("OGS_TRELLIS2_DECIMATION", "30000")
     env["OGS_TEXTURE_MAX_PX"] = tex
     env["OGS_TRELLIS2_DECIMATION"] = dec
     return _run(
@@ -124,6 +125,10 @@ def cmd_skintokens_rig(ns: argparse.Namespace) -> int:
 
 def cmd_kimodo_motion(ns: argparse.Namespace) -> int:
     """Kimodo SOMA motion → BVH → Blender retarget onto rigged GLB."""
+    preflight = kimodo_preflight_errors()
+    if preflight:
+        print(json.dumps({"ok": False, "error": "kimodo_text_encoder_access", "detail": preflight}), file=sys.stderr)
+        return 2
     py = _py("kimodo")
     work = Path(ns.output).parent
     stem = work / f"{Path(ns.output).stem}_kimodo"

@@ -1,5 +1,7 @@
 # Unconventional Metric & Rubric Reuse
 
+Use when: reusing scores, boxes, or entropy to steer routing and budgets.
+
 Signals keep their original System One meaning **and** drive secondary controls. Quality safeguards always win.
 
 | Signal | Original purpose | Reuse | Safeguard |
@@ -9,4 +11,4 @@ Signals keep their original System One meaning **and** drive secondary controls.
 | Choice entropy | Distribution over options | Escalate to high-end qualitative review when entropy high / confidence low | Escalation is review-only, not generation |
 | Noul `phase_ready` | Stage exit yes/no | Soft-prune downstream chain edges when not ready | Still `ask_human` / deny via gates; never silent skip of safety |
 
-Implementation: `scripts/skill-chains/rubric-reuse.mjs` + `token-optimizer.mjs`.
+Implementation: `<plugin-root>/scripts/skill-chains/rubric-reuse.mjs` + `token-optimizer.mjs`.

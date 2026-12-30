@@ -28,10 +28,11 @@
  *   - state=completed/verdict=verified with checklist items still open.
  */
 
-import type { ValidateFunction } from "ajv";
+import { Ajv, type ValidateFunction } from "ajv";
+import addFormatsImport from "ajv-formats";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import YAML from "yaml";
 
 import {
@@ -48,24 +49,10 @@ import {
   type SubtaskStatusDoc,
 } from "../scripts/spec-status-roundtrip.js";
 
-type AjvInstance = import("ajv").default;
-const req = createRequire(import.meta.url);
-const ajvExported = req("ajv") as
-  | (new (opts?: object) => AjvInstance)
-  | { default: new (opts?: object) => AjvInstance };
-const AjvCtor =
-  typeof ajvExported === "function"
-    ? ajvExported
-    : (ajvExported as { default: new (opts?: object) => AjvInstance }).default;
-const addFormatsExported = req("ajv-formats") as
-  | ((a: AjvInstance) => void)
-  | { default: (a: AjvInstance) => void };
-const addFormatsFn =
-  typeof addFormatsExported === "function"
-    ? addFormatsExported
-    : (addFormatsExported as { default: (a: AjvInstance) => void }).default;
+const addFormatsFn = addFormatsImport as unknown as (a: InstanceType<typeof Ajv>) => void;
 
-const PLUGIN_ROOT = resolve(import.meta.dirname, "..");
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const PLUGIN_ROOT = resolve(__dirname, "..");
 const SPEC_STATUS_SCHEMA_PATH = join(
   PLUGIN_ROOT,
   "templates/schema/spec-status.schema.json",
@@ -81,7 +68,7 @@ let _configValidator: ValidateFunction | undefined;
 function specStatusValidator(): ValidateFunction {
   if (_specStatusValidator === undefined) {
     const raw = JSON.parse(readFileSync(SPEC_STATUS_SCHEMA_PATH, "utf-8")) as object;
-    const ajv = new AjvCtor({ allErrors: true, strict: false });
+    const ajv = new Ajv({ allErrors: true, strict: false });
     addFormatsFn(ajv);
     _specStatusValidator = ajv.compile(raw);
   }
@@ -91,7 +78,7 @@ function specStatusValidator(): ValidateFunction {
 function configValidator(): ValidateFunction {
   if (_configValidator === undefined) {
     const raw = JSON.parse(readFileSync(CONFIG_SCHEMA_PATH, "utf-8")) as object;
-    const ajv = new AjvCtor({
+    const ajv = new Ajv({
       allErrors: true,
       strict: false,
       useDefaults: true,

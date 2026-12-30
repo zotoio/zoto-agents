@@ -29,21 +29,47 @@ function emit(output: HookOutput): void {
   process.stdout.write(`${JSON.stringify(output)}\n`);
 }
 
-function consumeStdin(): void {
-  // Cursor pipes context to hooks via stdin. We don't need to inspect it but
-  // we do drain it so the parent process doesn't block on a back-pressured
-  // pipe. Errors are silently ignored — empty stdin is also fine.
+function consumeStdin(): string {
+  // Cursor pipes context to hooks via stdin. Drain it so the parent process
+  // doesn't block on a back-pressured pipe and extract workspace cwd when given.
   try {
-    readFileSync(0, "utf-8");
+    return readFileSync(0, "utf-8");
   } catch {
     /* ignore — empty stdin or non-piped invocation */
+    return "";
   }
 }
 
-function main(): void {
-  consumeStdin();
+function resolveProjectRoot(stdinText: string): string {
+  let event: Record<string, unknown> = {};
+  try {
+    const trimmed = stdinText.trim();
+    if (trimmed) {
+      const parsed = JSON.parse(trimmed);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        event = parsed as Record<string, unknown>;
+      }
+    }
+  } catch {
+    // Non-JSON or empty stdin is fine.
+  }
 
-  const repoRoot = resolve(process.cwd());
+  const workspaceRoots = Array.isArray(event.workspace_roots) ? event.workspace_roots : [];
+  const candidate =
+    (typeof event.cwd === "string" && event.cwd) ||
+    (typeof event.working_directory === "string" && event.working_directory) ||
+    (typeof workspaceRoots[0] === "string" && workspaceRoots[0]) ||
+    process.env.CURSOR_PROJECT_DIR ||
+    process.env.CLAUDE_PROJECT_DIR ||
+    process.cwd();
+
+  return resolve(candidate);
+}
+
+function main(): void {
+  const rawStdin = consumeStdin();
+
+  const repoRoot = resolveProjectRoot(rawStdin);
 
   // Skip silently when neither the spec-system config nor any spec dir with a
   // status/ subdirectory is present — most repos won't have either.

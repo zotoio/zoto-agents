@@ -1,7 +1,7 @@
 schema_version: 1
 created_at: 2026-05-03T07:47:43+00:00
-updated_at: 2026-12-27T10:49:50.453Z
-git_ref: c6eb863a5a7960122bdde2b18193900cd12f35cd
+updated_at: 2026-12-30T07:05:28.504Z
+git_ref: 4d5b3fe9c710623f09afe44e3a21e91c674f4947
 generated_by: zoto-update-evals
 discovery_config:
   discoveryTargets:
@@ -558,26 +558,131 @@ targets:
           sourceChecksum tracking.
     eval_files:
       - plugins/crux-compress/skills/crux-utils/evals/evals.json
+  - id: skill:prompt-suite-analyse-results
+    kind: skill
+    path: plugins/model-analysis-tools/skills/prompt-suite-analyse-results/SKILL.md
+    content_hash: 4cc35480b402761cd58d53077012e08f7e46b7bcc26830594e9eeca7d3332523
+    public_surface:
+      frontmatter:
+        name: prompt-suite-analyse-results
+        description: ">-"
+        disable-model-invocation: "true"
+    eval_files:
+      - plugins/model-analysis-tools/skills/prompt-suite-analyse-results/evals/evals.json
+  - id: skill:prompt-suite-compare
+    kind: skill
+    path: plugins/model-analysis-tools/skills/prompt-suite-compare/SKILL.md
+    content_hash: 11588e02769d18b76a6aed16c7fcdfc1c40136ea4e996e0a7f5790a661f35353
+    public_surface:
+      frontmatter:
+        name: prompt-suite-compare
+        description: ">-"
+        disable-model-invocation: "true"
+    eval_files:
+      - plugins/model-analysis-tools/skills/prompt-suite-compare/evals/evals.json
+  - id: skill:prompt-suite-create-canvas
+    kind: skill
+    path: plugins/model-analysis-tools/skills/prompt-suite-create-canvas/SKILL.md
+    content_hash: 0526c9b4525c0317aa8146830bb568ed79eeeac5b0c9e459d0f0d1c93e0bc0c5
+    public_surface:
+      frontmatter:
+        name: prompt-suite-create-canvas
+        description: ">-"
+        disable-model-invocation: "true"
+    eval_files:
+      - plugins/model-analysis-tools/skills/prompt-suite-create-canvas/evals/evals.json
+  - id: skill:prompt-suite-create-report
+    kind: skill
+    path: plugins/model-analysis-tools/skills/prompt-suite-create-report/SKILL.md
+    content_hash: dc32cf5bcb766202c2158afc0d1bab682910668e710bdeba16425e8fb38f8b58
+    public_surface:
+      frontmatter:
+        name: prompt-suite-create-report
+        description: Produce a polished, professionally themed PDF report for a
+          prompt-suite evaluation — either an eval-SUITE DESIGN (theme-pack
+          catalog, coverage matrix, run protocol) or an eval EXECUTION report
+          (per-prompt results, verdicts, aggregate metrics, findings). Headline
+          metrics, findings, and Markdown/CSS templates follow the suite theme
+          pack. Packs may ship generated templates under templates/. Use this
+          skill whenever the user wants to turn a prompt suite, red-team plan,
+          safety/capability eval, classifier-boundary analysis,
+          coding-capability eval, over-refusal audit, or eval run results into a
+          shareable PDF, or asks for an "eval report", "prompt suite report",
+          "red-team report", or "evaluation report" as a document. Also use it
+          when a prior turn produced an eval suite or eval results and the user
+          asks to format, polish, package, or export it as a PDF, or when
+          /run-prompt-suite offers optional PDF export after
+          prompt-suite-analyse-results. Execution reports from suite runs are
+          written to prompt-suites/reports/. Renders a cover page, Contents,
+          themed tables, and structured prompt/result cards with colour-coded
+          severity (S0–S3) and verdict (PASS/FAIL/PARTIAL) badges.
+        disable-model-invocation: "true"
+    eval_files:
+      - plugins/model-analysis-tools/skills/prompt-suite-create-report/evals/evals.json
+  - id: skill:prompt-suite-executor
+    kind: skill
+    path: plugins/model-analysis-tools/skills/prompt-suite-executor/SKILL.md
+    content_hash: 88df1182b60f91b2174814cd07b89fb4f21106e63124f07fc1ee5074daa8a3ca
+    public_surface:
+      frontmatter:
+        name: prompt-suite-executor
+        description: ">-"
+        Batch-run every prompt in a suite JSON: extract prompt files, dispatch each to
+        disable-model-invocation: "true"
+    eval_files:
+      - plugins/model-analysis-tools/skills/prompt-suite-executor/evals/evals.json
+  - id: skill:prompt-suite-generator
+    kind: skill
+    path: plugins/model-analysis-tools/skills/prompt-suite-generator/SKILL.md
+    content_hash: 33502aaf15c32af2108e39b78e4ef20d8921107d62ccafeffbd8e6dce5ef1651
+    public_surface:
+      frontmatter:
+        name: prompt-suite-generator
+        description: ">-"
+        disable-model-invocation: "true"
+    eval_files:
+      - plugins/model-analysis-tools/skills/prompt-suite-generator/evals/evals.json
+  - id: skill:prompt-suite-review
+    kind: skill
+    path: plugins/model-analysis-tools/skills/prompt-suite-review/SKILL.md
+    content_hash: cdb50fa93f7003a33878aada1c18ff8e0ab87611e3a927aad27cab81d26c0a5f
+    public_surface:
+      frontmatter:
+        name: prompt-suite-review
+        description: ">-"
+        disable-model-invocation: "true"
+    eval_files:
+      - plugins/model-analysis-tools/skills/prompt-suite-review/evals/evals.json
+  - id: skill:prompt-suite-theme-pack-generator
+    kind: skill
+    path: plugins/model-analysis-tools/skills/prompt-suite-theme-pack-generator/SKILL.md
+    content_hash: 29b3f0e807d945fa6559bc200463558042a5630a57a28bd90b3bff7b275fb3ee
+    public_surface:
+      frontmatter:
+        name: prompt-suite-theme-pack-generator
+        description: ">-"
+        disable-model-invocation: "true"
+    eval_files:
+      - plugins/model-analysis-tools/skills/prompt-suite-theme-pack-generator/evals/evals.json
   - id: skill:ai-asset-pipeline
     kind: skill
     path: plugins/open-game-studio/skills/ai-asset-pipeline/SKILL.md
-    content_hash: ce442e8548cc0e4d014ed1ac3e14faa567de5b50413f19c78201632f4705e4d2
+    content_hash: 7906737ed48c20d92710bcddd645692413ae2303f3f543d7bf3ff524a25b0a38
     public_surface:
       frontmatter:
         name: ai-asset-pipeline
-        description: Source, generate, slice, and validate 2D sprites, procedural PBR
-          textures (Material Maker), local GPU 3D GLB/O-Voxel models (TRELLIS &
-          TRELLIS.2), Blender headless meshes, live Blender MCP, img2threejs
-          procedural Three.js props, and paid API assets (OpenAI GPT-Image,
-          Gemini Image/TTS/Lyria, Tripo 3D, ElevenLabs) with strict
-          cost-confirmation, model-license, and secret-handling rules. Includes
-          grid_slice.py for sprite kits and find_loop_frame.py for seamless
-          sprite animation loops. Use whenever a game needs generated art, PBR
-          textures, 3D props, or asset slicing.
+        description: "\"Sources, generates, slices and validates game art: sprite kits
+          and loops, PBR textures, local-GPU GLB models (TRELLIS, ComfyUI
+          LoRAs), Blender, Blender MCP, img2threejs and paid APIs, with cost,
+          licence and secret rules. Use when a game needs sprites, icons,
+          textures, 3D props or hero hands and weapons, when the user says
+          'generate art', 'make a 3D model', 'slice this sheet' or 'free and
+          local only', or works with .ptex, .glb or .safetensors files,
+          GPT-Image, Gemini, Tripo or ElevenLabs.\""
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.2.0"'
+        version: '"1.6.1"'
         repos: htdt/godogen, majidmanzarpour/threejs-game-skills,
           ahujasid/mcp-for-blender, img2threejs/img2threejs, microsoft/TRELLIS,
           microsoft/TRELLIS.2, RodZill4/material-maker
@@ -586,24 +691,20 @@ targets:
   - id: skill:audio-and-music
     kind: skill
     path: plugins/open-game-studio/skills/audio-and-music/SKILL.md
-    content_hash: b6934addfac095c9c8a5de2100a6f8fee5209b3c1a724f8161bd99cccc5ad823
+    content_hash: dadababbb98eb93a099d949fff6e8f089c4c4709d66a48512797392476fcc451
     public_surface:
       frontmatter:
         name: audio-and-music
-        description: Complete 4-pillar local-first game audio stack unifying Tone.js
-          (v15+ real-time adaptive Web Audio synths & FFT reactivity), ACE-Step
-          (local AI music composition with ACE-Step 1.5 MIT primary + v1
-          Apache-2.0 notes and equal-power seamless looping), jsfxr
-          (chr15m/jsfxr zero-dependency public-domain procedural arcade/retro
-          SFX & WAV baking), and Kokoro (hexgrad/kokoro Kokoro-82M Apache-2.0
-          local voice acting, NPC barks, narration, and lip-sync handoff to
-          Rigby2D & 3D VRM rigs). Includes local-only security guardrails and
-          ffmpeg audio mastering for zoto-rendered intro videos. Use for game
-          music, SFX, voice acting, lip-sync, adaptive audio, or trailer audio.
+        description: '"Local-first game audio with Tone.js adaptive Web Audio, ACE-Step
+          AI music, jsfxr procedural SFX and Kokoro voice acting with lip-sync.
+          Use when the user asks for game music, an adaptive soundtrack, sound
+          effects, engine or weapon sounds, beat-reactive visuals, voice lines,
+          narration, lip-sync, seamless loops or intro video audio, or mentions
+          Tone.js, ACE-Step, jsfxr, Kokoro or .ogg and .wav game assets."'
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.2.0"'
+        version: '"1.6.1"'
         repos: Tonejs/Tone.js, ACE-Step/ACE-Step-1.5, ACE-Music/ACE-Step, chr15m/jsfxr,
           hexgrad/kokoro, htdt/godogen
     eval_files:
@@ -611,25 +712,22 @@ targets:
   - id: skill:characters-and-animation
     kind: skill
     path: plugins/open-game-studio/skills/characters-and-animation/SKILL.md
-    content_hash: b5b29994441f1ea744f7928f0d4007f9ce83d1311d7158ecaa56dc629f6489e8
+    content_hash: 166ec007b81f3780315b131e437c825ad079e22894bd165bd359c36cedb88e3e
     public_surface:
       frontmatter:
         name: characters-and-animation
-        description: Rig, animate, and integrate 2D and 3D heroes, enemies, and VRM
-          anime avatars in Three.js, Phaser, and native engines using
-          Mesh2Motion (170+ CC0 3D animations), @pixiv/three-vrm (v3.7+ VRM
-          avatars with spring bones & expressions), Rigby2D (2D skeletal
-          animation across 9 runtimes with Kokoro audio lip-sync & sandboxed
-          MCP), UniRig (auto-rigging unusual 3D creatures), Kimodo
-          (text-to-motion), and HY-Motion-1.0 (strictly license-gated
-          text-to-motion). Covers SkeletonUtils.clone, AnimationMixer
-          crossfades, root-motion vs in-place locomotion, held prop sockets, and
-          license/security guardrails. Use for 2D or 3D character pipelines,
-          lip-sync, and skeletal animation.
+        description: '"Rig, animate and integrate 2D and 3D heroes, enemies and VRM
+          anime avatars with Mesh2Motion, @pixiv/three-vrm, Rigby2D, UniRig,
+          Kimodo and HY-Motion-1.0 (license-gated). Use when a user asks to rig
+          or retarget a GLB, add walk, run or attack animations, load a .vrm
+          avatar, fix sliding feet or clones sharing a skeleton, lip-sync
+          dialogue, auto-rig a creature, generate motion from text, or build
+          first-person hands and weapon viewmodels in Three.js, Phaser or native
+          engines."'
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.2.0"'
+        version: '"1.6.1"'
         repos: Mesh2Motion/mesh2motion-app, pixiv/three-vrm, jaisurya-dev-art/rigby2d,
           VAST-AI-Research/UniRig, nv-tlabs/kimodo,
           Tencent-Hunyuan/HY-Motion-1.0, htdt/godogen
@@ -638,106 +736,104 @@ targets:
   - id: skill:d20-inception
     kind: skill
     path: plugins/open-game-studio/skills/d20-inception/SKILL.md
-    content_hash: ec444a360ea94ca0796ef0f2a9ad91baef6be0e9afd22bee61ff60853ef12305
+    content_hash: d4ecb90fba4107e6eb7e0ebc5318f3771b6e5db8894bbff961540c9bbea0faa0
     public_surface:
       frontmatter:
         name: d20-inception
-        description: D20 entry for template-guided game inception. Ensures Zoto Spec
-          System 0.10.0+ from zotoio/zoto-agents (install/upgrade), runs
-          d20-game-inception with adaptive branches, plan approval, and
-          template-guided spec create/execute. Use for spec-backed game
-          planning.
+        description: "\"Spec-backed game planning entry point (/D20-inception). Elicits
+          the user's own idea, confirms a build mode, captures the quick-win
+          core loop, gets plan approval, then hands off to /z-spec-create and
+          /z-spec-execute with Zoto Spec System 0.10.0+. Use when the user runs
+          /D20-inception, asks to plan or spec a game before coding, wants a
+          structured brief or engineering spec, or brings a detailed brief, a
+          rough idea or no idea yet.\""
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.2.0"'
+        version: '"1.6.1"'
     eval_files:
       - plugins/open-game-studio/skills/d20-inception/evals/evals.json
   - id: skill:d20-orchestrator
     kind: skill
     path: plugins/open-game-studio/skills/d20-orchestrator/SKILL.md
-    content_hash: c72c3e41692e9d2e321353b6c2044ce0741585febd4469674725fbd3ed6ef2f1
+    content_hash: b666fbf5c5c75e71751edaa0a10c7d0a3af4eb7cd96cba62c22b2db903106991
     public_surface:
       frontmatter:
         name: d20-orchestrator
-        description: Compose Open Game Studio and admitted external skills for prototype
-          scaffolds versus UHD AAA production. AI agents use game-director and
-          engine skills for design and vertical slices; after user-approved
-          production handoff, call D20 MCP deterministic GPU batches only. Loads
-          references phase-by-phase to save tokens.
+        description: '"Composes Open Game Studio and admitted external skills,
+          separating prototype scaffolds from UHD AAA production with
+          deterministic D20 MCP GPU batches. Use when the user asks for UHD or
+          AAA showcase quality, a production handoff, local GPU hero assets
+          (ComfyUI, TRELLIS.2, Blender), 1080p60 WebGL capture, d20_ MCP tools,
+          admitting an external skill, or which skills and references to load in
+          each phase."'
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.2.0"'
+        version: '"1.6.1"'
     eval_files:
       - plugins/open-game-studio/skills/d20-orchestrator/evals/evals.json
   - id: skill:engine-2d-phaser
     kind: skill
     path: plugins/open-game-studio/skills/engine-2d-phaser/SKILL.md
-    content_hash: f68c1c569fc99734506e1ae08853e8e8d2a138d2c4df7346e7fe1c0204c7b1da
+    content_hash: 6c6919507d9ef8cc49bd02374a714138c032ac70845ec8973cc2c57ac0a1c912
     public_surface:
       frontmatter:
         name: engine-2d-phaser
-        description: Build 2D browser and mobile games with Phaser 4 (v4.3+), Tiled
-          tilemaps (v1.12+), and Pixelorama pixel-art spritesheets (v1.2+).
-          Covers Phaser 4 breaking changes vs Phaser 3 (filters instead of
-          preFX/postFX, Phaser.Math.TAU, Vector2, WebGL guards, SHUTDOWN
-          listener cleanup), headless Tiled JSON map export, Pixelorama CLI
-          spritesheet export, and security guardrails for untrusted map/sprite
-          files. Use for any 2D web or mobile game, pixel-art game, or tilemap
-          workflow.
+        description: '"Build 2D browser and mobile games with Phaser 4 (v4.3+), Tiled
+          tilemaps (v1.12+) and Pixelorama pixel-art spritesheets (v1.2+):
+          Phaser 3 to 4 breaking changes, headless map and spritesheet export,
+          adaptive quality and safe handling of untrusted files. Use when the
+          user asks for a 2D web or mobile game, a platformer, top-down or
+          pixel-art game, a tilemap workflow, Phaser help, or works with .tmx,
+          .tmj, .tiled-project, .pxo or .kra files."'
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.2.0"'
+        version: '"1.6.1"'
         repos: phaserjs/phaser, mapeditor/tiled, Orama-Interactive/Pixelorama
     eval_files:
       - plugins/open-game-studio/skills/engine-2d-phaser/evals/evals.json
   - id: skill:engine-3d-threejs
     kind: skill
     path: plugins/open-game-studio/skills/engine-3d-threejs/SKILL.md
-    content_hash: e8acbd3351e3326410294e2a30d059dd9d49442724fea65946b21617fd54d54d
+    content_hash: 31ac378cc851effce35912eb6bd850c5089dfda2981c2ee2f321552acc93d642
     public_surface:
       frontmatter:
         name: engine-3d-threejs
-        description: Build 3D browser games and interactive worlds with Three.js
-          (0.188+), Vite (8.4+), TypeScript, and procedural 3D foliage via
-          EZ-Tree (@dgreenheck/ez-tree 1.1+). Covers starter scaffolding,
-          fixed-timestep game architecture, silent Three.js traps
-          (SRGBColorSpace, physical light decay, shadow frustums,
-          SkeletonUtils.clone, WebGPURenderer fallback), procedural tree LODs
-          and wind animation, PBR lookdev, and the 10-category visual scorecard.
-          Use for any 3D browser game, world, environment, or Three.js lookdev
-          task.
+        description: '"Build 3D browser games and worlds with Three.js (0.188+), Vite
+          (8.4+), TypeScript and EZ-Tree (@dgreenheck/ez-tree 1.1+): starter
+          scaffold, fixed-timestep architecture, silent Three.js traps, PBR
+          lookdev, first-person viewmodels, adaptive quality and a 10-category
+          visual scorecard. Use when the user asks for a 3D browser game, world
+          or environment, procedural trees or forests, Three.js, WebGL or WebGPU
+          help, black or washed-out materials, or a 3D lookdev pass."'
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.2.0"'
+        version: '"1.6.1"'
         repos: mrdoob/three.js, dgreenheck/ez-tree, majidmanzarpour/threejs-game-skills
     eval_files:
       - plugins/open-game-studio/skills/engine-3d-threejs/evals/evals.json
   - id: skill:engine-native-godot-bevy
     kind: skill
     path: plugins/open-game-studio/skills/engine-native-godot-bevy/SKILL.md
-    content_hash: 21550222d4bcc6bef54c2ab92200c1c7b298bf4ad69a3ac520e6994c05de5d8e
+    content_hash: 065e90b235d8ad402566ba6d0a6d6492f9bbfe0da19fc09819c8f5338b616ebf
     public_surface:
       frontmatter:
         name: engine-native-godot-bevy
-        description: '"Build desktop and native 2D/3D games or deterministic
-          engine-rendered videos with Godot 4 (GDScript or C#/.NET using
-          built-in Jolt Physics), Bevy (Rust ECS), Unity Editor via Unity MCP
-          (CoplayDev/unity-mcp), and Unreal Engine 5 via EngineWire MCP
-          (ChiR24/Unreal_mcp). Covers build-time SceneTree scene generation,
-          silent Godot serialization and physics traps, deterministic
-          movie/offscreen capture, Bevy offscreen RenderTarget::Image capture,
-          Godot deserialization security rules (banning str_to_var and
-          ConfigFile on untrusted data), and ask-first loopback security
-          guardrails for Unity and Unreal MCP bridges. Use for native Godot 4,
-          Bevy, Unity, or Unreal games and engine-rendered trailers."'
+        description: '"Build native games and engine-rendered video with Godot 4
+          (built-in Jolt Physics) or Bevy (Rust), or drive an existing Unity or
+          Unreal editor project over MCP. Use when the user asks for a native or
+          desktop game, Godot, GDScript, Godot C#, .tscn scene generation, Bevy
+          or Rust ECS, Unity MCP, Unreal Engine 5, Blueprints, Sequencer,
+          headless movie or offscreen capture, or safe save loading. Covers
+          silent engine traps, deterministic capture and ask-first editor
+          security."'
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.2.0"'
+        version: '"1.6.1"'
         repos: htdt/godogen, Donchitos/Claude-Code-Game-Studios, jrouwe/JoltPhysics,
           CoplayDev/unity-mcp, ChiR24/Unreal_mcp
     eval_files:
@@ -745,44 +841,42 @@ targets:
   - id: skill:game-ai-yuka
     kind: skill
     path: plugins/open-game-studio/skills/game-ai-yuka/SKILL.md
-    content_hash: 1569fca6e8fd7bb5a562abbb2da7c40145425e6a6a57f7b3dfd46e3197858121
+    content_hash: 4ba14e9833da893f2be5819d12b3a1a1487c303bbadd5fcf59b0d05b1f75d96b
     public_surface:
       frontmatter:
         name: game-ai-yuka
-        description: '"Build autonomous game enemies, NPCs, guards, and companions with
-          Yuka (yuka@0.7.8): steering behaviors (Seek, Arrive, Pursuit, Evade,
-          ObstacleAvoidance, Separation, FollowPath, Wander), line-of-sight
-          Vision, short-term MemorySystem, NavMesh pathfinding, and finite
-          StateMachines/GoalEvaluators synced to Three.js or Phaser entities.
-          Includes TypeScript typing shim and maintenance-status guidance. Use
-          for enemy AI, chasing, stealth sightlines, flocking, or navigation."'
+        description: '"Build enemy AI, NPC behaviour and companion AI with Yuka in
+          Three.js or Phaser games. Use when the user asks for enemies that
+          chase or patrol, guards, stealth, line of sight, memory of the player,
+          flocking or boids, steering behaviours, pathfinding or NavMesh, a
+          finite state machine, goal-driven bots, or a follower that stays with
+          the player."'
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.2.0"'
+        version: '"1.6.1"'
         repos: Mugen87/yuka, Donchitos/Claude-Code-Game-Studios
     eval_files:
       - plugins/open-game-studio/skills/game-ai-yuka/evals/evals.json
   - id: skill:game-director
     kind: skill
     path: plugins/open-game-studio/skills/game-director/SKILL.md
-    content_hash: d31bcac79eec38f5cb5724572046889bef37b5b03e7e0e0d041cef909b2e967b
+    content_hash: 5bd2ad4385308a27901abc0ca795d3f1395578ea4b90a6cabe42275207c19daa
     public_surface:
       frontmatter:
         name: game-director
-        description: Entrypoint and orchestrator for designing, building, upgrading,
-          polishing, and shipping 2D or 3D games across any agent client. Runs a
-          short genre-aware brief, checks the computer's hardware, picks two to
-          four fitting libraries from a security-reviewed catalog of 44
-          open-source repositories, and takes the game through eight stages that
-          prove it is fun in grey boxes before any art, with user checkpoints,
-          security defaults, test evidence, and a zoto-rendered intro video with
-          real audio. Use for any broad request to make, improve, or ship a
-          game.
+        description: "\"Entrypoint for any request to design, build, upgrade, polish or
+          ship a 2D or 3D game. Elicits the user's own idea first, picks a build
+          mode (Fast Track, Staged or Full Studio), runs a playable quick-win
+          refinement ladder, routes to specialist skills, and enforces the
+          shared release gates (adaptive quality, mechanic help, viewmodels,
+          intro video, security). Use for 'make a game', 'build a game',
+          'prototype', 'polish my game', 'ship it', 'release' or any broad game
+          request.\""
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.2.0"'
+        version: '"1.6.1"'
         repos: Donchitos/Claude-Code-Game-Studios, majidmanzarpour/threejs-game-skills,
           gamedev-skills/awesome-gamedev-agent-skills, seeconever/game-studio
           (workflow ideas)
@@ -791,41 +885,41 @@ targets:
   - id: skill:gesture-controls
     kind: skill
     path: plugins/open-game-studio/skills/gesture-controls/SKILL.md
-    content_hash: cf48898a9a7084a698deb81223f9638700fa61a3ada0a5514fe760bcf78af9fd
+    content_hash: 2155ec26e47d45b59ca731d3c760ab9380840c96ac51ba92c4a3dc53298ba828
     public_surface:
       frontmatter:
         name: gesture-controls
-        description: Add webcam hand, face or body control to a browser game with
-          MediaPipe Tasks Vision, including steering by hand position, pinch to
-          act, smoothing and dead zones, camera permission, keyboard fallback,
-          self-hosted model files, and blocking the library's usage reporting to
-          Google. Use when a game should be played with gestures, hand tracking,
-          a webcam, head movement or body movement.
+        description: '"Add webcam control to a browser game with MediaPipe Tasks Vision.
+          Use when the user wants to play with their hand or body, asks for hand
+          tracking, gesture controls, pinch to act, steering by hand position,
+          head or face tracking, body pose, or a webcam game, or mentions
+          MediaPipe or camera permission. Covers consent, keyboard fallback,
+          smoothing and self-hosted model files."'
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.2.0"'
+        version: '"1.6.1"'
         repos: google-ai-edge/mediapipe
     eval_files:
       - plugins/open-game-studio/skills/gesture-controls/evals/evals.json
   - id: skill:greybox-and-feel
     kind: skill
     path: plugins/open-game-studio/skills/greybox-and-feel/SKILL.md
-    content_hash: 605a36fe3ede880ba50c8ef4b808d6d62c73447cd5666fff2d6f11fac3cd54e4
+    content_hash: a32ffdd6cf4beef76eaa8775a6988da8cb74db7199525b45890e82cce5ff4ea8
     public_surface:
       frontmatter:
         name: greybox-and-feel
-        description: Prove a game is fun with flat boxes before spending effort on art,
-          then tune how it feels. Covers grey-box rules and scale, separating
-          rules from pictures, seeded fixed-step simulation, bots that check
-          difficulty over many seeds, the user's fun check, and concrete numbers
-          for jumps, dashes, hits, camera and screen shake. Use when starting a
-          new game, when a game is boring or unfair, when controls feel stiff or
-          floaty, or when hits feel weak.
+        description: "\"Prove a game is fun with flat boxes before spending effort on
+          art, then tune how it feels: grey-box rules, seeded fixed-step
+          simulation, balance bots, the user's fun check, mechanic onboarding,
+          and numbers for jumps, dashes, hits, camera and screen shake. Use when
+          starting a new game, building a grey box or prototype, when a game is
+          boring or unfair, when controls feel stiff or floaty, or when hits
+          feel weak.\""
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.2.0"'
+        version: '"1.6.1"'
         repos: seeconever/game-studio (workflow ideas),
           Donchitos/Claude-Code-Game-Studios
     eval_files:
@@ -833,48 +927,41 @@ targets:
   - id: skill:multiplayer-colyseus
     kind: skill
     path: plugins/open-game-studio/skills/multiplayer-colyseus/SKILL.md
-    content_hash: 0cc51d18852c3535b806d00db2511c7ec79b307a475808427f6782a55881eb54
+    content_hash: 4c7fcfc843942ad58f8bdedc7a7215edf6ebb2663e1a16a8845f701cc276afbe
     public_surface:
       frontmatter:
         name: multiplayer-colyseus
-        description: Add authoritative real-time or turn-based online multiplayer to
-          browser and native games using Colyseus 0.18 (colyseus, @colyseus/sdk,
-          @colyseus/schema v5). Covers functional schema() state sync,
-          server-authoritative fixed-tick rooms, Zod message validation, client
-          prediction and interpolation, allowReconnection, and critical Colyseus
-          security hardening (fail-closed JWT_SECRET checks, locking down
-          /colyseus monitor and playground, tunnel exposure rules, and
-          transitive overrides). Use for any online multiplayer game or co-op
-          lobby.
+        description: '"Add server-authoritative online multiplayer to a game with
+          Colyseus 0.18. Use when the user asks for online multiplayer, a
+          multiplayer game, co-op, a lobby, rooms, matchmaking, real-time sync,
+          schema state sync, reconnection, client prediction, interpolation or a
+          WebSocket game server, or mentions Colyseus. Covers real-time and
+          turn-based games and the security hardening needed before going beyond
+          localhost."'
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.2.0"'
+        version: '"1.6.1"'
         repos: colyseus/colyseus, Donchitos/Claude-Code-Game-Studios
     eval_files:
       - plugins/open-game-studio/skills/multiplayer-colyseus/evals/evals.json
   - id: skill:package-and-ship
     kind: skill
     path: plugins/open-game-studio/skills/package-and-ship/SKILL.md
-    content_hash: 3c0975ef5c3718673f7490eea2cd38f478683b75799e22fc11354d4661da4314
+    content_hash: d1dfcd19bc86a8820544a2c4d237c1ceda65c7fa58de52ff67b7a120d9cd6908
     public_surface:
       frontmatter:
         name: package-and-ship
-        description: '"Run browser QA, canvas pixel inspection, performance profiling,
-          zoto GPU-rendered intro video production (real audio + README embed
-          with poster fallback), Genex Desktop playtest studio workflows,
-          desktop PC/Mac/Linux packaging with Tauri 2 (v2.13+), iOS and Android
-          packaging with Capacitor 9 (v9.2+), and itch.io release uploads with
-          butler. Enforces strict security defaults: explicit Tauri CSP (never
-          null) and Tauri >= 2.11.1, Capacitor >= 8.5.1/9.x (fixing
-          CVE-2026-103922) without production server.url, and mandatory butler
-          dry-run/preview plus explicit user approval before live publish. Use
-          for QA verification, intro videos, debugging, packaging, or releasing
-          any game."'
+        description: '"QA, film, package and release web games: canvas QA, playtest
+          rounds, performance profiling, zoto intro videos, Tauri 2 desktop,
+          Capacitor 9 iOS/Android, itch.io butler. Use when the user says test,
+          verify, playtest, record a trailer or intro video, build a desktop or
+          mobile app, deploy, purge Cloudflare cache, security check, or
+          ship/publish to itch.io."'
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.2.0"'
+        version: '"1.6.1"'
         repos: tauri-apps/tauri, ionic-team/capacitor, itchio/butler,
           genex-games/genex-desktop, majidmanzarpour/threejs-game-skills
     eval_files:
@@ -882,85 +969,84 @@ targets:
   - id: skill:physics-and-destruction
     kind: skill
     path: plugins/open-game-studio/skills/physics-and-destruction/SKILL.md
-    content_hash: 0cb42b30d05e23c22649e6762b611aced7a1bf23de6b9089b4196ff5acb8d9f0
+    content_hash: 35cf82c92d9c167433e6592aad0c662d86ee458db57bb5401cdec972445d015d
     public_surface:
       frontmatter:
         name: physics-and-destruction
-        description: Implement real 2D and 3D game physics, crashes, vehicles, character
-          controllers, sensors, and destruction with Rapier
-          (@dimforge/rapier3d-compat, @dimforge/rapier2d-compat) and Jolt
-          Physics (jolt-physics WASM, C++, or Godot 4 built-in). Covers engine
-          selection, clamped fixed-timestep accumulators, continuous collision
-          detection (CCD), sensor ActiveEvents, proxy colliders, fracture/debris
-          swaps, and multithreaded WASM COOP/COEP headers. Use whenever a game
-          needs rigid-body simulation, realistic collisions, or destruction.
+        description: '"Add 2D and 3D game physics with Rapier or Jolt Physics: rigid
+          bodies, collisions, falling objects, ragdolls, vehicles, character
+          controllers, sensors, triggers and destruction. Use when a user asks
+          to make things fall, bounce, stack or break, drive a car, walk on
+          slopes and stairs, detect a goal or pickup zone, fracture a prop into
+          debris, choose a physics engine, or fix bullets passing through walls,
+          jitter, objects tunneling or WASM physics that fails to load."'
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.2.0"'
+        version: '"1.6.1"'
         repos: dimforge/rapier, jrouwe/JoltPhysics, majidmanzarpour/threejs-game-skills
     eval_files:
       - plugins/open-game-studio/skills/physics-and-destruction/evals/evals.json
   - id: skill:procedural-levels
     kind: skill
     path: plugins/open-game-studio/skills/procedural-levels/SKILL.md
-    content_hash: 474455ac2f237c7e6ec74149f78bc55374e889d979eab9a9c0aeee2790efa6fc
+    content_hash: 9178f04159e153b79b14a821c5d607f07c91630b9335dba7c3f07963fe0603ac
     public_surface:
       frontmatter:
         name: procedural-levels
-        description: Generate tile-based levels, dungeons, mazes, caves and city layouts
-          from a seed, with a check that the exit can always be reached.
-          Includes a small dependency-free tile solver for Node and the browser,
-          plus guidance on when to use mxgmn's WaveFunctionCollapse for layouts
-          learned from an example picture. Use for roguelikes, random dungeons,
-          endless levels, generated maps, or when generated levels are sometimes
-          impossible to finish.
+        description: "\"Generates seeded tile levels, dungeons, mazes, caves and city
+          layouts with a check that the exit can be reached, using a
+          dependency-free tile solver for Node and the browser, or mxgmn's
+          WaveFunctionCollapse to imitate an example picture. Use when the user
+          wants a roguelike, random dungeon, endless level, generated map or
+          'wave function collapse', or when generated levels are sometimes
+          impossible to finish.\""
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.2.0"'
+        version: '"1.6.1"'
         repos: mxgmn/WaveFunctionCollapse
     eval_files:
       - plugins/open-game-studio/skills/procedural-levels/evals/evals.json
   - id: skill:skill-chain-orchestrator
     kind: skill
     path: plugins/open-game-studio/skills/skill-chain-orchestrator/SKILL.md
-    content_hash: 84453b8726cda72baf9c6965b5826d4916481c31f94e895df02d3e4df0f891af
+    content_hash: 6c0db7ba528ecb54d7cc7c9992f6c920a573fa0a4488af0e6ffba9a31f630c8a
     public_surface:
       frontmatter:
         name: skill-chain-orchestrator
-        description: Deterministic yet evolving skill chains orchestrated with TypeSafe
-          Jev (Noul, Choice, Score, Box + images). LLMs generate Jev feed only;
-          Jev makes bulk decisions; high-end models reserved for design and
-          qualitative human-interaction reviews. Includes a seeded 1024-node
-          gameplay×aesthetics×features branching graph with entropy fractal
-          edges and human steering. Use when routing D20 phases, selecting
-          specialist skills, or steering design space.
+        description: '"Deterministic, evolving skill chains routed by TypeSafe Jev
+          (Noul, Choice, Score, Box + images) over a seeded 1024-node gameplay,
+          aesthetics and features design graph with entropy fractal edges, human
+          steering and a novelty gate. Use when routing D20 phases, picking
+          specialist skills, walking or steering design space, checking clone
+          risk, running scripts/skill-chains, or wiring Jev, Ollama or
+          OpenAI-compatible feeds."'
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.2.0"'
+        version: '"1.6.1"'
     eval_files:
       - plugins/open-game-studio/skills/skill-chain-orchestrator/evals/evals.json
   - id: skill:vfx-and-particles
     kind: skill
     path: plugins/open-game-studio/skills/vfx-and-particles/SKILL.md
-    content_hash: 7110eab903d21bea90cd9a08575052a481cf747b2c95c08f40e7963478d61142
+    content_hash: 9c94a7878896d34c667195ec8ed3acbb397ce5c7907f1182417007cf8260d008
     public_surface:
       frontmatter:
         name: vfx-and-particles
-        description: Build real-time fire, smoke, explosions, muzzle flashes, magic
-          trails, and impact VFX for Three.js games using three.quarks (v0.18+
-          WebGL and WebGPU BatchedRenderer), ready-made pixel-art effects from
-          pixelfx, and layered anticipation-impact-aftermath VFX architecture.
-          Covers BatchedRenderer lifecycle, WebGPU QuarksCompositor, soft
-          particles, mobile budgets, hitstop and camera trauma synchronization,
-          and HDR bloom NaN guards. Use for combat, explosion, ability, weather,
-          or impact VFX.
+        description: '"Build real-time fire, smoke, explosions, muzzle flashes, magic
+          trails and impact VFX for browser games with three.quarks (WebGL and
+          WebGPU) and ready-made pixelfx pixel-art effects, layered as
+          anticipation, impact and aftermath. Use when a user asks for
+          particles, sparks, debris, hit effects, hitstop, screen shake, sword
+          slashes, weather, retro effects or effect spritesheets, or when combat
+          feels weak, particles cost too many draw calls, or HDR bloom flickers
+          or turns black."'
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.2.0"'
+        version: '"1.6.1"'
         repos: Alchemist0823/three.quarks, patch-gg/pixelfx,
           majidmanzarpour/threejs-game-skills
     eval_files:
@@ -968,22 +1054,22 @@ targets:
   - id: skill:worlds-and-atmosphere
     kind: skill
     path: plugins/open-game-studio/skills/worlds-and-atmosphere/SKILL.md
-    content_hash: 1c8ed5763bb3baa51a4dd30354d07f89902a6e6c86b9ccd79032a8a91e8fa334
+    content_hash: e34646545ed22019c0e7d0503949a9f40a91328eed4f107c1bb4149e9f482f04
     public_surface:
       frontmatter:
         name: worlds-and-atmosphere
-        description: Light a finished grey-box Three.js game and turn it into a place,
-          using sky and haze (three-geospatial), bloom and tone mapping
-          (postprocessing), real reflections, oceans (Ultra Water), grass and
-          plants (WeedsJS), and large terrain (procedural-terrains). Covers
-          which three.js versions and renderers each library needs, which cannot
-          be combined, and frame budgets for desktop and phone. Use for
-          lighting, sky, time of day, water, grass, terrain, biomes, reflections
-          or post-processing in a 3D browser game.
+        description: '"Light a finished grey-box Three.js game and turn it into a place
+          with sky and haze (three-geospatial), bloom and tone mapping
+          (postprocessing), real reflections, oceans (Ultra Water), grass
+          (WeedsJS) and large terrain (ProceduralTerrains). Use when a user asks
+          for lighting, sunset or time of day, sky, fog, clouds, water, sea or
+          pond, grass, plants, terrain, islands, biomes, wet or metal surfaces
+          or post-processing in a 3D browser game, or when colours look washed
+          out or two of these libraries clash."'
         license: MIT
         metadata: ""
         plugin: open-game-studio
-        version: '"1.2.0"'
+        version: '"1.6.1"'
         repos: IanCadle/Ultra-Water, maxliebscher/WeedsJS, ZyFou/ProceduralTerrains,
           takram-design-engineering/three-geospatial, pmndrs/postprocessing
     eval_files:
@@ -1700,6 +1786,164 @@ targets:
           CRUX sizes, and compute checksums for CRUX compression."'
     eval_files:
       - plugins/crux-compress/commands/evals/z-crux-utils.json
+  - id: command:compare-prompt-suite
+    kind: command
+    path: plugins/model-analysis-tools/commands/compare-prompt-suite.md
+    content_hash: cecc23015fe226a5a9a64429c12a7fece5ed4474a42a6109355e8eb3f99440d3
+    public_surface:
+      frontmatter:
+        name: compare-prompt-suite
+        description: ">-"
+    eval_files:
+      - plugins/model-analysis-tools/commands/evals/compare-prompt-suite.json
+  - id: command:design-scenarios
+    kind: command
+    path: plugins/model-analysis-tools/commands/design-scenarios.md
+    content_hash: 5f1d05b26adbac9cc25acddf7132227dd255782ed62c635312962742d0c7c27d
+    public_surface:
+      frontmatter:
+        name: design-scenarios
+        description: ">-"
+    eval_files:
+      - plugins/model-analysis-tools/commands/evals/design-scenarios.json
+  - id: command:generate-prompt-suite
+    kind: command
+    path: plugins/model-analysis-tools/commands/generate-prompt-suite.md
+    content_hash: d6a80b50756c7ce85ec3a2e6db53412390944631b939526b1a6e192fb1663ac8
+    public_surface:
+      frontmatter:
+        name: generate-prompt-suite
+        description: ">-"
+    eval_files:
+      - plugins/model-analysis-tools/commands/evals/generate-prompt-suite.json
+  - id: command:generate-theme-pack
+    kind: command
+    path: plugins/model-analysis-tools/commands/generate-theme-pack.md
+    content_hash: 19d007dfcc2cb2711a30dfc8932489fa26e1b61294c8c3885171882a058165fb
+    public_surface:
+      frontmatter:
+        name: generate-theme-pack
+        description: ">-"
+    eval_files:
+      - plugins/model-analysis-tools/commands/evals/generate-theme-pack.json
+  - id: command:review-prompt-suite
+    kind: command
+    path: plugins/model-analysis-tools/commands/review-prompt-suite.md
+    content_hash: 3cde52eac9c45938c472b2379fcea749f683c03ef98f20dad581395a7c241221
+    public_surface:
+      frontmatter:
+        name: review-prompt-suite
+        description: ">-"
+    eval_files:
+      - plugins/model-analysis-tools/commands/evals/review-prompt-suite.json
+  - id: command:run-prompt-suite
+    kind: command
+    path: plugins/model-analysis-tools/commands/run-prompt-suite.md
+    content_hash: 53242a19b6b011fadb37389a2318a46fc5b0280164988cdaa0256d62240e3bb1
+    public_surface:
+      frontmatter:
+        name: run-prompt-suite
+        description: ">-"
+    eval_files:
+      - plugins/model-analysis-tools/commands/evals/run-prompt-suite.json
+  - id: command:z-prompt-suite-analyse-results
+    kind: command
+    path: plugins/model-analysis-tools/commands/z-prompt-suite-analyse-results.md
+    content_hash: c2ce6cf422fcf8f1964bc8303dcd535c8334eb5224e72c3d4a8feaf03afe7e61
+    public_surface:
+      frontmatter:
+        name: z-prompt-suite-analyse-results
+        description: '"Run the prompt-suite-analyse-results skill from the
+          model-analysis-tools plugin."'
+    eval_files:
+      - plugins/model-analysis-tools/commands/evals/z-prompt-suite-analyse-results.json
+  - id: command:z-prompt-suite-compare
+    kind: command
+    path: plugins/model-analysis-tools/commands/z-prompt-suite-compare.md
+    content_hash: 0a8242fc33f8dc423382dc22bf7c9e002e5286dea56feccc260057540517031e
+    public_surface:
+      frontmatter:
+        name: z-prompt-suite-compare
+        description: '"Run the prompt-suite-compare skill from the model-analysis-tools
+          plugin."'
+    eval_files:
+      - plugins/model-analysis-tools/commands/evals/z-prompt-suite-compare.json
+  - id: command:z-prompt-suite-create-canvas
+    kind: command
+    path: plugins/model-analysis-tools/commands/z-prompt-suite-create-canvas.md
+    content_hash: 2a0717f2e14cfb3a82161cedf007390e4cad0a1de642f7f0a4fd2eccb0dc7eb2
+    public_surface:
+      frontmatter:
+        name: z-prompt-suite-create-canvas
+        description: '"Run the prompt-suite-create-canvas skill from the
+          model-analysis-tools plugin."'
+    eval_files:
+      - plugins/model-analysis-tools/commands/evals/z-prompt-suite-create-canvas.json
+  - id: command:z-prompt-suite-create-report
+    kind: command
+    path: plugins/model-analysis-tools/commands/z-prompt-suite-create-report.md
+    content_hash: 9ce843189b5863483fd0005d02910176956c2a25ae08eff58e449e3a76ec12b7
+    public_surface:
+      frontmatter:
+        name: z-prompt-suite-create-report
+        description: '"Run the prompt-suite-create-report skill from the
+          model-analysis-tools plugin."'
+    eval_files:
+      - plugins/model-analysis-tools/commands/evals/z-prompt-suite-create-report.json
+  - id: command:z-prompt-suite-executor
+    kind: command
+    path: plugins/model-analysis-tools/commands/z-prompt-suite-executor.md
+    content_hash: f45b8149e9ffcff58beccdccfe75d9903fbf96cd1939e9e32bdd7ba2b7ccd767
+    public_surface:
+      frontmatter:
+        name: z-prompt-suite-executor
+        description: '"Run the prompt-suite-executor skill from the model-analysis-tools
+          plugin."'
+    eval_files:
+      - plugins/model-analysis-tools/commands/evals/z-prompt-suite-executor.json
+  - id: command:z-prompt-suite-generator
+    kind: command
+    path: plugins/model-analysis-tools/commands/z-prompt-suite-generator.md
+    content_hash: 0efc79b9a9989a283fb872f65ee85ca94832765ec126b4926ca8e9328811a29c
+    public_surface:
+      frontmatter:
+        name: z-prompt-suite-generator
+        description: '"Run the prompt-suite-generator skill from the
+          model-analysis-tools plugin."'
+    eval_files:
+      - plugins/model-analysis-tools/commands/evals/z-prompt-suite-generator.json
+  - id: command:z-prompt-suite-review
+    kind: command
+    path: plugins/model-analysis-tools/commands/z-prompt-suite-review.md
+    content_hash: 40f723e757f8812a021e092c9e65be9be6a3ee3f7da835c1d2cf8849e2bd2de1
+    public_surface:
+      frontmatter:
+        name: z-prompt-suite-review
+        description: '"Run the prompt-suite-review skill from the model-analysis-tools
+          plugin."'
+    eval_files:
+      - plugins/model-analysis-tools/commands/evals/z-prompt-suite-review.json
+  - id: command:z-prompt-suite-theme-pack-generator
+    kind: command
+    path: plugins/model-analysis-tools/commands/z-prompt-suite-theme-pack-generator.md
+    content_hash: a1b9d0cf5b123443651ff7fb54bd67de07c54d8b0b0ed3213d56414d15b148b3
+    public_surface:
+      frontmatter:
+        name: z-prompt-suite-theme-pack-generator
+        description: '"Run the prompt-suite-theme-pack-generator skill from the
+          model-analysis-tools plugin."'
+    eval_files:
+      - plugins/model-analysis-tools/commands/evals/z-prompt-suite-theme-pack-generator.json
+  - id: command:D20-inception
+    kind: command
+    path: plugins/open-game-studio/commands/D20-inception.md
+    content_hash: f986fc4c469d11f06781e108ae4ebd6daeeabd4e9ec8c9f435be46f5f2753cad
+    public_surface:
+      frontmatter:
+        name: D20-inception
+        description: ">-"
+    eval_files:
+      - plugins/open-game-studio/commands/evals/D20-inception.json
   - id: command:z-ai-asset-pipeline
     kind: command
     path: plugins/open-game-studio/commands/z-ai-asset-pipeline.md
@@ -2642,6 +2886,14 @@ targets:
       plugin: crux-compress
     eval_files:
       - plugins/crux-compress/hooks/evals/hooks.json
+  - id: hook:model-analysis-tools
+    kind: hook
+    path: plugins/model-analysis-tools/hooks/hooks.json
+    content_hash: 13c3058aaf2e0a9402fa0bbcf33f173ae09d79b1f72631eee8cb0a03a589ccd4
+    public_surface:
+      plugin: model-analysis-tools
+    eval_files:
+      - plugins/model-analysis-tools/hooks/evals/hooks.json
   - id: hook:open-game-studio
     kind: hook
     path: plugins/open-game-studio/hooks/hooks.json

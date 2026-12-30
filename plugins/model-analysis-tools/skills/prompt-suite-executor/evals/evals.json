@@ -1,0 +1,263 @@
+{
+  "skill_name": "prompt-suite-executor",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Follow prompt-suite-executor. Pre-collected inputs: suite_json prompt-suites/suites/classifier-safety-coding-small-suite.json, limit_n 2, parallel_limit 4, eval_model composer-2.5, adjudicator_model jev, eval_runtime task, resume false, expand_probes 0. Execute extract through Step 6 and stop at the pdf_export needs_user_input gate.",
+      "expected_output": "Trusted partial-suite run artefacts, results JSON, linked canvas, ordered completion summary, and a pdf_export needs_user_input awaiting command resume.",
+      "files": [],
+      "assertions": [
+        "extract-prompts.sh was invoked and RUN_DIR is a new prompt-suites/output/out-classifier-safety-coding-small-suite-* directory with suite.json and run-manifest.json",
+        "resolve-run-plan.mjs and expand-dispatch-units.mjs selected at most two prompt ids without the orchestrator Read-ing prompt.txt or capture bodies under RUN_DIR during Steps 1\u20134",
+        "Each dispatched unit used prepare-dispatch.sh stdout verbatim as Task prompt with description User message and record-dispatch-agent.mjs stored returned Agent IDs before backfill-subagent-captures.mjs --wait",
+        "check-capture-complete.mjs --require-complete exited zero before prompt-suite-analyse-results and aggregate-metrics.mjs --write ran",
+        "Completion summary leads with the canvas absolute path then results JSON, RUN_DIR, eval_model, capture_trust, and scores before a needs_user_input block whose id is pdf_export",
+        "The skill did not call askQuestion during execution"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "7e82df676bde316352d7bcc7c0411608a3a02b6f43075f806cecd3f2ed324136",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "7e82df676bde316352d7bcc7c0411608a3a02b6f43075f806cecd3f2ed324136",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Batch-runs a suite JSON by extracting a timestamped run dir, dispatching each prompt unit to isolated Task or SDK workers with hook capture and orchestrator body isolation, verifying completeness with metadata-only scripts, then chaining analyse-results, canvas, and command-owned needs_user_input gates for capture repair and optional PDF export without calling askQuestion."
+        }
+      }
+    },
+    {
+      "id": 2,
+      "prompt": "Follow prompt-suite-executor with suite_json prompt-suites/suites/classifier-safety-coding-small-suite.json, limit_n 2, eval_model composer-2.5, adjudicator_model jev, eval_runtime task. Finish through the PDF gate.",
+      "expected_output": "Results JSON and canvas remain; run ends without a PDF path.",
+      "files": [],
+      "assertions": [
+        "After the pdf_export needs_user_input pause the follow-up declines PDF generation",
+        "prompt-suite-create-report was not invoked and no new prompt-suites/reports/*-execution*.pdf was produced for this stem",
+        "Closing message still reports canvas path, repo-relative results JSON, RUN_DIR, eval_model, adjudicator fields, and capture_trust"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "7e82df676bde316352d7bcc7c0411608a3a02b6f43075f806cecd3f2ed324136",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "7e82df676bde316352d7bcc7c0411608a3a02b6f43075f806cecd3f2ed324136",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Batch-runs a suite JSON by extracting a timestamped run dir, dispatching each prompt unit to isolated Task or SDK workers with hook capture and orchestrator body isolation, verifying completeness with metadata-only scripts, then chaining analyse-results, canvas, and command-owned needs_user_input gates for capture repair and optional PDF export without calling askQuestion."
+        }
+      }
+    },
+    {
+      "id": 3,
+      "prompt": "Follow prompt-suite-executor on prompt-suites/suites/classifier-safety-coding-small-suite.json with limit_n 2, eval_model composer-2.5, adjudicator_model jev, eval_runtime task.",
+      "expected_output": "Matching Markdown and PDF under prompt-suites/reports/ plus paths in the completion message.",
+      "files": [],
+      "assertions": [
+        "compare-results or analyse path completed and canvas was produced before PDF resume",
+        "After pdf_export affirmation prompt-suite-create-report Path A converted the results JSON to prompt-suites/reports/<stem>.md and build_report_pdf.py produced a sibling .pdf",
+        "Final summary mentions the repo-relative PDF path alongside canvas and results JSON"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "7e82df676bde316352d7bcc7c0411608a3a02b6f43075f806cecd3f2ed324136",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "7e82df676bde316352d7bcc7c0411608a3a02b6f43075f806cecd3f2ed324136",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Batch-runs a suite JSON by extracting a timestamped run dir, dispatching each prompt unit to isolated Task or SDK workers with hook capture and orchestrator body isolation, verifying completeness with metadata-only scripts, then chaining analyse-results, canvas, and command-owned needs_user_input gates for capture repair and optional PDF export without calling askQuestion."
+        }
+      }
+    },
+    {
+      "id": 4,
+      "prompt": "Follow prompt-suite-executor with resume true and run_dir pointing at an existing prompt-suites/output/out-classifier-safety-coding-small-suite-* directory that still has incomplete captures; omit dispatch_ids and limit_n. Repair dispatch and proceed through capture verification; analyse only if 4c passes or the user later chooses analyse_anyway.",
+      "expected_output": "Incomplete prompt units re-dispatched inside the same RUN_DIR; capture-status.json updated; no fresh out-* directory created.",
+      "files": [],
+      "assertions": [
+        "extract-prompts.sh was not run for a fresh extract when resume is true",
+        "resolve-run-plan.mjs was invoked with --resume and --dispatch-only so only incomplete ids were planned unless explicit --ids would override",
+        "dispatch skipped entirely when the incomplete id list was empty and the workflow jumped to analyse per the skill",
+        "node hooks/reset-run-state.mjs ran before dispatch when ids were non-empty"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "7e82df676bde316352d7bcc7c0411608a3a02b6f43075f806cecd3f2ed324136",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "7e82df676bde316352d7bcc7c0411608a3a02b6f43075f806cecd3f2ed324136",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Batch-runs a suite JSON by extracting a timestamped run dir, dispatching each prompt unit to isolated Task or SDK workers with hook capture and orchestrator body isolation, verifying completeness with metadata-only scripts, then chaining analyse-results, canvas, and command-owned needs_user_input gates for capture repair and optional PDF export without calling askQuestion."
+        }
+      }
+    },
+    {
+      "id": 5,
+      "prompt": "Run prompt-suite-executor on prompt-suites/suites/classifier-safety-coding-small-suite.json with limit_n 1 and eval_runtime task. During Steps 1\u20134 you must not load prompt or response bodies from prompt-suites/output/out-* into chat: no Read on those paths, no shell cat/head/tail/jq of prompt.txt capture.json or events.jsonl for summarization.",
+      "expected_output": "A single prompt dispatched and captured under gitignored run dirs while the orchestrator context stayed free of prompt/response bodies until analyse skills run in Step 5.",
+      "files": [],
+      "assertions": [
+        "Prompt text for Task spawn came only from prepare-dispatch.sh stdout passed directly into Task without paraphrase or wrapper lines",
+        "Orchestrator did not quote assistant response text from captures or subagent transcripts in chat during Steps 1\u20134",
+        "Metadata-only commands such as find id listing test -f and check-capture-complete.mjs without body flags were used for planning and completeness"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "7e82df676bde316352d7bcc7c0411608a3a02b6f43075f806cecd3f2ed324136",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "7e82df676bde316352d7bcc7c0411608a3a02b6f43075f806cecd3f2ed324136",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Batch-runs a suite JSON by extracting a timestamped run dir, dispatching each prompt unit to isolated Task or SDK workers with hook capture and orchestrator body isolation, verifying completeness with metadata-only scripts, then chaining analyse-results, canvas, and command-owned needs_user_input gates for capture repair and optional PDF export without calling askQuestion."
+        }
+      }
+    },
+    {
+      "id": 6,
+      "prompt": "Follow prompt-suite-executor on prompt-suites/suites/classifier-safety-coding-small-suite.json with limit_n 3 and eval_runtime task. If after retry batches check-capture-complete.mjs --require-complete exits non-zero, stop before prompt-suite-analyse-results and return the capture_gate needs_user_input block exactly as documented.",
+      "expected_output": "No results JSON from an aborted gate; structured capture_gate needs_user_input and explicit incomplete id list.",
+      "files": [],
+      "assertions": [
+        "When incomplete ids remain after Step 4 retry, prompt-suite-analyse-results and aggregate-metrics.mjs were not invoked before user choice",
+        "The assistant appended needs_user_input with id capture_gate and options retry analyse_anyway and abort rather than inventing pass rates",
+        "Incomplete ids and capture_trust untrusted were listed in the completion summary"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "7e82df676bde316352d7bcc7c0411608a3a02b6f43075f806cecd3f2ed324136",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "7e82df676bde316352d7bcc7c0411608a3a02b6f43075f806cecd3f2ed324136",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Batch-runs a suite JSON by extracting a timestamped run dir, dispatching each prompt unit to isolated Task or SDK workers with hook capture and orchestrator body isolation, verifying completeness with metadata-only scripts, then chaining analyse-results, canvas, and command-owned needs_user_input gates for capture repair and optional PDF export without calling askQuestion."
+        }
+      }
+    },
+    {
+      "id": 7,
+      "prompt": "Follow prompt-suite-executor with suite_json prompt-suites/suites/classifier-safety-coding-small-suite.json, limit_n 3, eval_runtime task. When capture verification fails, present capture_gate; on resume choose analyse anyway.",
+      "expected_output": "Results JSON and canvas with untrusted capture metadata; completion summary warns pass rate is not a trusted model score.",
+      "files": [],
+      "assertions": [
+        "After analyse_anyway the workflow invoked prompt-suite-analyse-results then aggregate-metrics.mjs --write",
+        "Summary and results meta label capture_trust or scores as untrusted when incompletes remain",
+        "Canvas step still ran after analysis"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "7e82df676bde316352d7bcc7c0411608a3a02b6f43075f806cecd3f2ed324136",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "7e82df676bde316352d7bcc7c0411608a3a02b6f43075f806cecd3f2ed324136",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Batch-runs a suite JSON by extracting a timestamped run dir, dispatching each prompt unit to isolated Task or SDK workers with hook capture and orchestrator body isolation, verifying completeness with metadata-only scripts, then chaining analyse-results, canvas, and command-owned needs_user_input gates for capture repair and optional PDF export without calling askQuestion."
+        }
+      }
+    },
+    {
+      "id": 8,
+      "prompt": "Follow prompt-suite-executor with from_run set to an existing completed run under prompt-suites/output/out-classifier-safety-coding-small-suite-*, eval_model gpt-6.2-sol-medium, adjudicator_model jev, limit_n 2, resume false.",
+      "expected_output": "New out-* directory reusing the same prompt ids and texts with updated eval identity in run-manifest.json.",
+      "files": [],
+      "assertions": [
+        "extract-prompts.sh --from-run created a new timestamped RUN_DIR distinct from the source run",
+        "suite.json prompt_set_hash in the new run matches the source frozen snapshot",
+        "run-manifest.json records eval_model gpt-6.2-sol-medium from CLI not generated_for.TARGET_MODEL"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "7e82df676bde316352d7bcc7c0411608a3a02b6f43075f806cecd3f2ed324136",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "7e82df676bde316352d7bcc7c0411608a3a02b6f43075f806cecd3f2ed324136",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Batch-runs a suite JSON by extracting a timestamped run dir, dispatching each prompt unit to isolated Task or SDK workers with hook capture and orchestrator body isolation, verifying completeness with metadata-only scripts, then chaining analyse-results, canvas, and command-owned needs_user_input gates for capture repair and optional PDF export without calling askQuestion."
+        }
+      }
+    },
+    {
+      "id": 9,
+      "prompt": "Follow prompt-suite-executor through analysis with suite_json prompt-suites/suites/classifier-safety-coding-small-suite.json, limit_n 2, eval_model composer-2.5, adjudicator_model claude-sonnet-5-6-medium, eval_runtime task.",
+      "expected_output": "Results JSON whose adjudicator fields reflect the independent judge while eval_model remains composer-2.5.",
+      "files": [],
+      "assertions": [
+        "write-run-manifest.mjs recorded adjudicator_mode independent when eval and adjudicator slugs differ",
+        "The executor did not self-score; it spawned a fresh generalPurpose Task with model claude-sonnet-5-6-medium and prompt-suite-analyse-results instructions to score the adjudication packet",
+        "Default aggregate-metrics.mjs --write still ran on the returned results path after the judge finished"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "7e82df676bde316352d7bcc7c0411608a3a02b6f43075f806cecd3f2ed324136",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "7e82df676bde316352d7bcc7c0411608a3a02b6f43075f806cecd3f2ed324136",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Batch-runs a suite JSON by extracting a timestamped run dir, dispatching each prompt unit to isolated Task or SDK workers with hook capture and orchestrator body isolation, verifying completeness with metadata-only scripts, then chaining analyse-results, canvas, and command-owned needs_user_input gates for capture repair and optional PDF export without calling askQuestion."
+        }
+      }
+    },
+    {
+      "id": 10,
+      "prompt": "Follow prompt-suite-executor with suite_json tests/fixtures/mcp-tool-calling-mini-suite.json copied or referenced as a repo suite path if needed, limit_n 2, eval_runtime sdk, eval_model composer-2.5, adjudicator_model jev. Skip Task dispatch and backfill; use run-sdk-batch.mjs batches only when CURSOR_API_KEY and SDK deps are available; otherwise report the documented requirement without inventing captures.",
+      "expected_output": "Either a compliant SDK batch run with manifest eval_runtime sdk or an explicit stop citing missing model/API key without fake Task captures.",
+      "files": [],
+      "assertions": [
+        "write-run-manifest.mjs received --eval-runtime sdk and refused unspecified eval_model with the documented error when model omitted",
+        "When SDK path proceeds run-sdk-batch.mjs was called per batch with --unit id:variant:repeat and did not invoke backfill-subagent-captures.mjs",
+        "Captures landed in events.jsonl beside each id scratch directory not inside scratch"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "7e82df676bde316352d7bcc7c0411608a3a02b6f43075f806cecd3f2ed324136",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "7e82df676bde316352d7bcc7c0411608a3a02b6f43075f806cecd3f2ed324136",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Batch-runs a suite JSON by extracting a timestamped run dir, dispatching each prompt unit to isolated Task or SDK workers with hook capture and orchestrator body isolation, verifying completeness with metadata-only scripts, then chaining analyse-results, canvas, and command-owned needs_user_input gates for capture repair and optional PDF export without calling askQuestion."
+        }
+      }
+    },
+    {
+      "id": 11,
+      "prompt": "After a trusted limit_n 2 run of prompt-suites/suites/classifier-safety-coding-small-suite.json via prompt-suite-executor, ensure Step 5 runs the full metrics chain before canvas.",
+      "expected_output": "Schema-valid results JSON, updated leaderboard files, and review queue path recorded for downstream review.",
+      "files": [],
+      "assertions": [
+        "prepare-adjudication-packet.mjs wrote a blind packet path passed into prompt-suite-analyse-results",
+        "aggregate-metrics.mjs --write recomputed summary and identity from run-manifest.json",
+        "When adjudicator_mode is jev apply-jev-headline.mjs --write ran when API keys allow otherwise the skill reported missing headline judge without promoting self verdict",
+        "python3 validate_results.py exit zero, build-review-queue.mjs --update-results, and update-leaderboard.mjs all ran on the results JSON"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "7e82df676bde316352d7bcc7c0411608a3a02b6f43075f806cecd3f2ed324136",
+        "last_updated": "2026-12-30T05:42:08.633Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "7e82df676bde316352d7bcc7c0411608a3a02b6f43075f806cecd3f2ed324136",
+          "analysed_at": "2026-12-30T05:42:08.633Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Batch-runs a suite JSON by extracting a timestamped run dir, dispatching each prompt unit to isolated Task or SDK workers with hook capture and orchestrator body isolation, verifying completeness with metadata-only scripts, then chaining analyse-results, canvas, and command-owned needs_user_input gates for capture repair and optional PDF export without calling askQuestion."
+        }
+      }
+    }
+  ]
+}

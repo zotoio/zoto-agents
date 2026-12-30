@@ -264,12 +264,19 @@ def upstream_packages_for_tool(tool: str, pins: dict[str, Any]) -> list[tuple[st
     return dedupe_package_rows(rows)
 
 
-def bundled_packages(pins: dict[str, Any]) -> list[tuple[str, str, str, str]]:
+def bundled_packages(
+    pins: dict[str, Any], install_root: Path | None = None
+) -> list[tuple[str, str, str, str]]:
     rows: list[tuple[str, str, str, str]] = []
     bundled = pins.get("bundled_d20") or {}
     for name, meta in bundled.items():
         if name == "mesh2motion":
             continue
+        if name == "ace_step":
+            # ACE-Step is bundled in D20 but not an ogs-local-gpu venv; do not attribute its CVEs
+            # to the default ``installed`` summary unless that venv actually exists.
+            if install_root is None or not (install_root / "venvs" / "ace_step" / "bin" / "python").is_file():
+                continue
         repo = meta.get("repo")
         commit = meta.get("commit")
         path = BUNDLED_REQ_PATHS.get(name)
@@ -333,7 +340,10 @@ def resolve_install_root(path: Path | None, pins: dict[str, Any]) -> Path:
 
 def packages_from_installed_venvs(install_root: Path, tools: tuple[str, ...]) -> list[tuple[str, str, str, str]]:
     rows: list[tuple[str, str, str, str]] = []
-    for tool in tools:
+    scan_tools: tuple[str, ...] = tools
+    if "_bootstrap" not in scan_tools:
+        scan_tools = ("_bootstrap",) + scan_tools
+    for tool in scan_tools:
         if tool == "ace_step":
             continue
         py = install_root / "venvs" / tool / "bin" / "python"
@@ -391,6 +401,7 @@ def main() -> int:
     args = parser.parse_args()
 
     pins = json.loads(args.pins.read_text(encoding="utf-8"))
+    install_root = resolve_install_root(args.install_root, pins)
     installed: list[tuple[str, str, str, str]] = []
     upstream: list[tuple[str, str, str, str]] = []
     upstream_resolved: list[tuple[str, str, str, str]] = []
@@ -412,7 +423,8 @@ def main() -> int:
                 coverage["installed_resolve"][tool] = {"ok": True}
             else:
                 coverage["installed_resolve"][tool] = {"ok": False, "error": fail.error}
-    installed.extend(bundled_packages(pins))
+    bundled_rows = bundled_packages(pins, install_root)
+    installed.extend(bundled_rows)
     installed = dedupe_package_rows(installed)
     for tool in UPSTREAM_REQ_PATHS:
         upstream.extend(upstream_packages_for_tool(tool, pins))
@@ -435,11 +447,10 @@ def main() -> int:
     only_installed_ids = set(inst_adv) - set(up_adv)
     venv_report: dict[str, Any] | None = None
     if args.scan_venvs:
-        root = resolve_install_root(args.install_root, pins)
-        venv_rows = packages_from_installed_venvs(root, INSTALLER_TOOLS)
+        venv_rows = packages_from_installed_venvs(install_root, INSTALLER_TOOLS)
         vadv, vby_tool, vraw = osv_report(venv_rows)
         venv_report = {
-            "install_root": str(root),
+            "install_root": str(install_root),
             "package_rows": len(venv_rows),
             "distinct_vulnerabilities": len(vadv),
             "osv_vuln_records": vraw,
@@ -449,7 +460,7 @@ def main() -> int:
     report = {
         "pins_review_date": pins.get("review_date"),
         "methodology": {
-            "installed": "upstream-pins stacks + install-constraints + pip dry-run transitive resolve (exact versions only)",
+            "installed": "upstream-pins stacks + install-constraints + pip dry-run transitive resolve (exact versions only); optional bundled ace_step only when venvs/ace_step exists",
             "upstream_declarations": "requirements/pyproject at pinned repo commits; only ``==`` pins are OSV-queried (``>=`` minima are not treated as installed)",
             "advisory_dedup": "OSV vuln ids merged by CVE/PYSEC/GHSA aliases into distinct_vulnerabilities",
         },
