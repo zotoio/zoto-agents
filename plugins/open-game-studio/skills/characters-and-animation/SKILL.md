@@ -4,7 +4,7 @@ description: "Rig, animate and integrate 2D and 3D heroes, enemies and VRM anime
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.6.0"
+  version: "1.6.1"
   repos: Mesh2Motion/mesh2motion-app, pixiv/three-vrm, jaisurya-dev-art/rigby2d, VAST-AI-Research/UniRig, nv-tlabs/kimodo, Tencent-Hunyuan/HY-Motion-1.0, htdt/godogen
 ---
 

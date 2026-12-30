@@ -4,7 +4,7 @@ description: "Generates seeded tile levels, dungeons, mazes, caves and city layo
 license: MIT
 metadata:
   plugin: open-game-studio
-  version: "1.6.0"
+  version: "1.6.1"
   repos: mxgmn/WaveFunctionCollapse
 ---
 
