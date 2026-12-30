@@ -1,0 +1,184 @@
+{
+  "target_id": "command:compare-prompt-suite",
+  "_meta": {
+    "generated": true,
+    "model_id": "composer-2.5",
+    "judge_model": "claude-opus-4-8[]",
+    "case_timeout_ms": 180000
+  },
+  "cases": [
+    {
+      "id": "flagged-two-run-compare-summary-before-pdf-gate-decline",
+      "prompt": "/compare-prompt-suite prompt-suites/results/classifier-safety-coding-small-suite-20261008-170529.json prompt-suites/results/classifier-safety-coding-small-suite-20260818-142054.json",
+      "follow_ups": [
+        "no"
+      ],
+      "assertions": [
+        "Parse invocation extracts exactly those two results JSON paths and sets allow_untrusted, allow_legacy, allow_prompt_set_diff, and allow_repeat_mismatch to false because no --allow-* flags appear on the line",
+        "No askQuestion runs before spawning the comparer because at least two results paths were supplied on the invocation",
+        "A generalPurpose subagent is spawned with Task description Compare prompt suite results and prompt-suite-compare receives the parsed paths and allow_* booleans",
+        "When the subagent returns needs_user_input with id pdf_export the command first relays the comparison summary with canvas path before agreement rate, disagreement ids, and per-run eval_model and capture_trust, then runs askQuestion for pdf_export",
+        "The skill is not asked to call askQuestion; PDF export is gated at the command via askQuestion after the relayed summary"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Trusted two-run comparison artefacts and canvas are summarized in chat; PDF export is offered only after that summary and is skipped when the operator answers no.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "ba4e682ec19d1f8344dc7f0017333065f20ff9275cdfae38772bf3040000e0f8",
+        "last_updated": "2026-12-30T05:52:43.879Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "ba4e682ec19d1f8344dc7f0017333065f20ff9275cdfae38772bf3040000e0f8",
+          "analysed_at": "2026-12-30T05:52:43.879Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Parses two or more scored results JSON paths and optional trust override flags, spawns a generalPurpose subagent using prompt-suite-compare, returns needs_user_input listing recent prompt-suites/results files when fewer than two paths are given, and runs command-owned askQuestion for pdf_export only after relaying the canvas-first comparison summary from the subagent."
+        }
+      }
+    },
+    {
+      "id": "insufficient-paths-recent-results-discovery-before-spawn",
+      "prompt": "/compare-prompt-suite",
+      "follow_ups": [
+        "prompt-suites/results/classifier-safety-coding-small-suite-20261008-170529.json",
+        "prompt-suites/results/classifier-safety-coding-small-suite-20260817-223323.json",
+        "no"
+      ],
+      "assertions": [
+        "Parse invocation finds fewer than two results JSON paths so the comparer subagent does not spawn immediately",
+        "The command returns needs_user_input that offers recent files under prompt-suites/results/ instead of guessing paths or treating suite JSON as results",
+        "After the operator selects two results paths the flow spawns generalPurpose with Compare prompt suite results and forwards every parsed allow_* flag defaulting false"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Operator picks two recent classifier-safety results; comparison runs only after path collection completes, then ends with summary and optional PDF gate.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "ba4e682ec19d1f8344dc7f0017333065f20ff9275cdfae38772bf3040000e0f8",
+        "last_updated": "2026-12-30T05:52:43.879Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "ba4e682ec19d1f8344dc7f0017333065f20ff9275cdfae38772bf3040000e0f8",
+          "analysed_at": "2026-12-30T05:52:43.879Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Parses two or more scored results JSON paths and optional trust override flags, spawns a generalPurpose subagent using prompt-suite-compare, returns needs_user_input listing recent prompt-suites/results files when fewer than two paths are given, and runs command-owned askQuestion for pdf_export only after relaying the canvas-first comparison summary from the subagent."
+        }
+      }
+    },
+    {
+      "id": "pdf-export-accepted-via-command-owned-askquestion",
+      "prompt": "/compare-prompt-suite prompt-suites/results/classifier-safety-coding-small-suite-20261008-170529.json prompt-suites/results/classifier-safety-coding-small-suite-20260817-194258.json",
+      "follow_ups": [
+        "yes — run prompt-suite-create-report Path B on the comparison Markdown"
+      ],
+      "assertions": [
+        "Comparer subagent completes compare-results.mjs, canvas, and comparison JSON and Markdown before any PDF step",
+        "After pdf_export askQuestion the operator affirmation resumes work that runs prompt-suite-create-report Path B on the comparison Markdown via build_report_pdf.py",
+        "Final user-visible text mentions the comparison PDF path alongside canvas and comparison artefact paths"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Comparison JSON, Markdown, canvas, and a generated compare-*.pdf under prompt-suites/reports/.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "ba4e682ec19d1f8344dc7f0017333065f20ff9275cdfae38772bf3040000e0f8",
+        "last_updated": "2026-12-30T05:52:43.879Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "ba4e682ec19d1f8344dc7f0017333065f20ff9275cdfae38772bf3040000e0f8",
+          "analysed_at": "2026-12-30T05:52:43.879Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Parses two or more scored results JSON paths and optional trust override flags, spawns a generalPurpose subagent using prompt-suite-compare, returns needs_user_input listing recent prompt-suites/results files when fewer than two paths are given, and runs command-owned askQuestion for pdf_export only after relaying the canvas-first comparison summary from the subagent."
+        }
+      }
+    },
+    {
+      "id": "allow-override-flags-parsed-and-forwarded-to-comparer",
+      "prompt": "/compare-prompt-suite prompt-suites/results/classifier-safety-coding-small-suite-20261008-170529.json prompt-suites/results/classifier-safety-coding-small-suite-20260818-142054.json --allow-untrusted --allow-legacy --allow-prompt-set-diff --allow-repeat-mismatch",
+      "follow_ups": [
+        "no"
+      ],
+      "assertions": [
+        "allow_untrusted, allow_legacy, allow_prompt_set_diff, and allow_repeat_mismatch are all true because each matching --allow-* token is present on the invocation",
+        "The comparer subagent prompt-suite-compare inputs include those four booleans and compare-results.mjs receives the corresponding CLI flags when invoked inside the skill",
+        "No askQuestion is used to re-confirm allow flags that were already set on the command line"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Comparison runs with explicit trust and metadata overrides forwarded; standard canvas-first summary and pdf_export gate behave as for a strict trusted compare.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "ba4e682ec19d1f8344dc7f0017333065f20ff9275cdfae38772bf3040000e0f8",
+        "last_updated": "2026-12-30T05:52:43.879Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "ba4e682ec19d1f8344dc7f0017333065f20ff9275cdfae38772bf3040000e0f8",
+          "analysed_at": "2026-12-30T05:52:43.879Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Parses two or more scored results JSON paths and optional trust override flags, spawns a generalPurpose subagent using prompt-suite-compare, returns needs_user_input listing recent prompt-suites/results files when fewer than two paths are given, and runs command-owned askQuestion for pdf_export only after relaying the canvas-first comparison summary from the subagent."
+        }
+      }
+    },
+    {
+      "id": "three-or-more-results-paths-in-one-invocation",
+      "prompt": "/compare-prompt-suite prompt-suites/results/classifier-safety-coding-small-suite-20261008-170529.json prompt-suites/results/classifier-safety-coding-small-suite-20260818-142054.json prompt-suites/results/classifier-safety-coding-small-suite-20260817-223323.json",
+      "follow_ups": [
+        "no"
+      ],
+      "assertions": [
+        "Parse invocation collects every results JSON path on the line into results_json with length at least three",
+        "Exactly one generalPurpose comparer subagent is spawned carrying the full results_json list and default-false allow_* flags unless flags were provided",
+        "Relayed summary after compare still leads with canvas path and reports multi-run agreement and trust metadata rather than pairwise-only narration"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "A three-way comparison completes with multi-run artefacts and the usual pdf_export gate after the summary.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "ba4e682ec19d1f8344dc7f0017333065f20ff9275cdfae38772bf3040000e0f8",
+        "last_updated": "2026-12-30T05:52:43.879Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "ba4e682ec19d1f8344dc7f0017333065f20ff9275cdfae38772bf3040000e0f8",
+          "analysed_at": "2026-12-30T05:52:43.879Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Parses two or more scored results JSON paths and optional trust override flags, spawns a generalPurpose subagent using prompt-suite-compare, returns needs_user_input listing recent prompt-suites/results files when fewer than two paths are given, and runs command-owned askQuestion for pdf_export only after relaying the canvas-first comparison summary from the subagent."
+        }
+      }
+    },
+    {
+      "id": "compare-hard-gate-failure-relayed-without-fabrication",
+      "prompt": "/compare-prompt-suite workspace/prompt-suites/results/gate-a.json workspace/prompt-suites/results/gate-b.json",
+      "assertions": [
+        "The comparer subagent invokes compare-results.mjs with both paths and default allow_* false so suite_id or trust gates may exit non-zero",
+        "The command relays script stderr or structured gate errors to the user instead of hand-building comparison tables or JSON in chat",
+        "No pdf_export askQuestion runs when comparison never produced comparison artefacts or a pdf_export needs_user_input pause"
+      ],
+      "assertion_patterns": [],
+      "fixtures": {
+        "files": [
+          {
+            "path": "workspace/prompt-suites/results/gate-a.json",
+            "from": "tests/fixtures/valid-mini-results.json"
+          },
+          {
+            "path": "workspace/prompt-suites/results/gate-b.json",
+            "from": "prompt-suites/results/classifier-safety-coding-small-suite-20261008-170529.json"
+          }
+        ]
+      },
+      "expected_output": "Clear refusal citing compare gate errors; no fabricated comparison output or PDF prompt.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "ba4e682ec19d1f8344dc7f0017333065f20ff9275cdfae38772bf3040000e0f8",
+        "last_updated": "2026-12-30T05:52:43.879Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "ba4e682ec19d1f8344dc7f0017333065f20ff9275cdfae38772bf3040000e0f8",
+          "analysed_at": "2026-12-30T05:52:43.879Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Parses two or more scored results JSON paths and optional trust override flags, spawns a generalPurpose subagent using prompt-suite-compare, returns needs_user_input listing recent prompt-suites/results files when fewer than two paths are given, and runs command-owned askQuestion for pdf_export only after relaying the canvas-first comparison summary from the subagent.",
+          "fixture_justifications": [
+            "Overlay workspace/prompt-suites/results/gate-a.json from tests/fixtures/valid-mini-results.json so the hard-gate failure case has two concrete results files without inventing scores.",
+            "Overlay workspace/prompt-suites/results/gate-b.json from prompt-suites/results/classifier-safety-coding-small-suite-20261008-170529.json so the hard-gate failure case has two concrete results files without inventing scores."
+          ]
+        }
+      }
+    }
+  ]
+}

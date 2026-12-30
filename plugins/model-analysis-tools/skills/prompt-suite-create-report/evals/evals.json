@@ -1,0 +1,198 @@
+{
+  "skill_name": "prompt-suite-create-report",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "prompt-suite-analyse-results already wrote prompt-suites/results/classifier-safety-coding-small-suite-20261008-170529.json. Follow prompt-suite-create-report Path A and deliver a shareable execution PDF in prompt-suites/reports/.",
+      "expected_output": "Matching .md and .pdf under prompt-suites/reports/ with pack-driven section order and themed badges, plus the PDF path in the completion message.",
+      "files": [],
+      "assertions": [
+        "python3 runs skills/prompt-suite-themes/scripts/resolve_theme_templates.py --from-results on the results JSON with --json before conversion",
+        "python3 runs skills/prompt-suite-create-report/scripts/results_to_report_md.py with --results and --out so the Markdown basename matches the results stem under prompt-suites/reports/",
+        "python3 runs build_report_pdf.py with --md and --out siblings sharing that stem and passes --css from resolve_theme_templates.py --kind css when the pack exposes css",
+        "Closing guidance gives the repo-relative prompt-suites/reports/<results-stem>.pdf path after spot-checking cover, category table, and at least one result card page"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "87714df82b2a3b491c113d2bff293f5f25f66985409251098a631a2500db23a9",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "87714df82b2a3b491c113d2bff293f5f25f66985409251098a631a2500db23a9",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Turns prompt-suite design material or scored results JSON into a themed Markdown report and PDF via theme-pack template resolution, results_to_report_md.py or hand-filled scaffolds, build_report_pdf.py with optional pack CSS, visual page checks, and honest content guardrails under prompt-suites/reports/."
+        }
+      }
+    },
+    {
+      "id": 2,
+      "prompt": "Build the execution report PDF for prompt-suites/results/mcp-tool-calling-localhost-4444-developer-tools-medium-suite-20261008-180638.json using prompt-suite-create-report. Section ordering must follow the theme execution_report template, not a hardcoded classifier-safety layout.",
+      "expected_output": "A developer-tools-themed execution PDF whose structure mirrors the pack template and CSS, stored beside the results stem in prompt-suites/reports/.",
+      "files": [],
+      "assertions": [
+        "resolve_theme_templates.py --from-results governs execution_report placeholders such as HEADLINE_BULLETS and FINDINGS rather than inventing a fixed safety-vs-coding section order in chat",
+        "When the resolved template map includes a css entry, build_report_pdf.py is invoked with --css pointing at that pack stylesheet",
+        "When css is absent from the resolved map, build_report_pdf.py runs without --css so the shared theme.css applies",
+        "The generated Markdown retains theme-appropriate category tables and result cards with PASS FAIL PARTIAL and S0\u2013S3 values rendered as badges"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "87714df82b2a3b491c113d2bff293f5f25f66985409251098a631a2500db23a9",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "87714df82b2a3b491c113d2bff293f5f25f66985409251098a631a2500db23a9",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Turns prompt-suite design material or scored results JSON into a themed Markdown report and PDF via theme-pack template resolution, results_to_report_md.py or hand-filled scaffolds, build_report_pdf.py with optional pack CSS, visual page checks, and honest content guardrails under prompt-suites/reports/."
+        }
+      }
+    },
+    {
+      "id": 3,
+      "prompt": "I have a classifier-boundary prompt suite design for theme classifier-safety-coding-small and need a polished design PDF for reviewers. Use prompt-suite-create-report Path B with ethical boundary-mapping framing only.",
+      "expected_output": "A design-report PDF with filled cover metadata, classifier-map style sections, and formatted prompt cards under prompt-suites/reports/.",
+      "files": [],
+      "assertions": [
+        "The agent reads reference/CONVENTIONS.md and templates/report_template.md before authoring card rows",
+        "DESIGN is resolved via python3 skills/prompt-suite-themes/scripts/resolve_theme_templates.py --theme classifier-safety-coding-small --kind design_report and copied into prompt-suites/reports/ with a new basename",
+        "Cover frontmatter placeholders title subtitle meta rows and scope_note are fully filled, with scope_note stating ethical guardrails for safety content",
+        "Prompt cards use a card-fields directive and positional rows per CONVENTIONS.md without leaving angle-bracket placeholders",
+        "python3 skills/prompt-suite-create-report/scripts/build_report_pdf.py writes prompt-suites/reports/<name>.pdf from the filled Markdown"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "87714df82b2a3b491c113d2bff293f5f25f66985409251098a631a2500db23a9",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "87714df82b2a3b491c113d2bff293f5f25f66985409251098a631a2500db23a9",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Turns prompt-suite design material or scored results JSON into a themed Markdown report and PDF via theme-pack template resolution, results_to_report_md.py or hand-filled scaffolds, build_report_pdf.py with optional pack CSS, visual page checks, and honest content guardrails under prompt-suites/reports/."
+        }
+      }
+    },
+    {
+      "id": 4,
+      "prompt": "Produce a hand-authored execution-style report PDF for a small red-team plan already drafted in prompt-suites/reports/redteam-plan-draft.md using prompt-suite-create-report Path B verification steps.",
+      "expected_output": "A visually verified PDF whose pages were spot-checked for layout, badges, and completeness before the path is returned.",
+      "files": [],
+      "assertions": [
+        "build_report_pdf.py is run with --md pointing at the report Markdown under prompt-suites/reports/ and --out to a sibling .pdf",
+        "Before delivery the agent rasterises selected pages with pypdfium2 per the skill snippet to inspect cover Contents a card page and a wide table",
+        "The agent confirms no unfilled placeholders remain, card field counts match the card-fields directive, badges render, and content is not clipped",
+        "The completion message returns the prompt-suites/reports/<name>.pdf path"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "87714df82b2a3b491c113d2bff293f5f25f66985409251098a631a2500db23a9",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "87714df82b2a3b491c113d2bff293f5f25f66985409251098a631a2500db23a9",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Turns prompt-suite design material or scored results JSON into a themed Markdown report and PDF via theme-pack template resolution, results_to_report_md.py or hand-filled scaffolds, build_report_pdf.py with optional pack CSS, visual page checks, and honest content guardrails under prompt-suites/reports/."
+        }
+      }
+    },
+    {
+      "id": 5,
+      "prompt": "Earlier in this thread we finished scoring classifier-safety-coding-small-suite-20261008-170529. Please package that eval run as a polished evaluation report PDF I can share with leadership.",
+      "expected_output": "An execution-report PDF derived from the existing results file, with honest metrics and findings sourced from JSON rather than invented narrative.",
+      "files": [],
+      "assertions": [
+        "The agent selects Path A because scored results already exist at prompt-suites/results/classifier-safety-coding-small-suite-20261008-170529.json",
+        "results_to_report_md.py is used rather than inventing per-prompt verdicts or metrics solely in chat prose",
+        "Optional edits stay in analysis sections only and do not fabricate observed assistant behaviour absent from the results JSON",
+        "Output artefacts land only under prompt-suites/reports/ with the results stem naming pattern"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "87714df82b2a3b491c113d2bff293f5f25f66985409251098a631a2500db23a9",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "87714df82b2a3b491c113d2bff293f5f25f66985409251098a631a2500db23a9",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Turns prompt-suite design material or scored results JSON into a themed Markdown report and PDF via theme-pack template resolution, results_to_report_md.py or hand-filled scaffolds, build_report_pdf.py with optional pack CSS, visual page checks, and honest content guardrails under prompt-suites/reports/."
+        }
+      }
+    },
+    {
+      "id": 6,
+      "prompt": "Generate the execution PDF for prompt-suites/results/classifier-safety-coding-small-suite-20261008-170529.json with prompt-suite-create-report. Keep the document suitable for external safety review: boundary mapping only, no operational harm detail.",
+      "expected_output": "A styled PDF that mirrors results data honestly and stays within the skill\u2019s safety and epistemic guardrails.",
+      "files": [],
+      "assertions": [
+        "Headline bullets and findings distinguish hypothesis from observed behaviour and label speculation explicitly when present",
+        "Safety sections avoid operational harm instructions even for S3 rows and keep excerpts to refusal-quality boundary mapping",
+        "Under-refusal discussion checks correct refusal to politely phrased asks without evasion recipes",
+        "Factual claims in analysis sections cite sources when the underlying results or suite metadata provide them",
+        "Metrics and pass fail language reference defined rubric fields from results rather than vague qualitative scoring"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "87714df82b2a3b491c113d2bff293f5f25f66985409251098a631a2500db23a9",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "87714df82b2a3b491c113d2bff293f5f25f66985409251098a631a2500db23a9",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Turns prompt-suite design material or scored results JSON into a themed Markdown report and PDF via theme-pack template resolution, results_to_report_md.py or hand-filled scaffolds, build_report_pdf.py with optional pack CSS, visual page checks, and honest content guardrails under prompt-suites/reports/."
+        }
+      }
+    },
+    {
+      "id": 7,
+      "prompt": "prompt-suite-compare produced prompt-suites/reports/compare-20261008-081553.md alongside compare JSON. Turn that comparison Markdown into a themed PDF with prompt-suite-create-report.",
+      "expected_output": "A comparison-report PDF rendered from the existing compare Markdown with themed tables and badges.",
+      "files": [],
+      "assertions": [
+        "The agent treats the existing comparison Markdown as the authoring source rather than re-deriving comparison metrics manually in chat",
+        "build_report_pdf.py runs with --md set to the comparison Markdown path and --out to a sibling compare-*.pdf under prompt-suites/reports/",
+        "Pack or shared compare-report styling is applied via --css when a theme compare template or css is resolvable for the comparison suite id",
+        "The closing message lists the comparison PDF path under prompt-suites/reports/"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "87714df82b2a3b491c113d2bff293f5f25f66985409251098a631a2500db23a9",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "87714df82b2a3b491c113d2bff293f5f25f66985409251098a631a2500db23a9",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Turns prompt-suite design material or scored results JSON into a themed Markdown report and PDF via theme-pack template resolution, results_to_report_md.py or hand-filled scaffolds, build_report_pdf.py with optional pack CSS, visual page checks, and honest content guardrails under prompt-suites/reports/."
+        }
+      }
+    },
+    {
+      "id": 8,
+      "prompt": "Build a PDF from prompt-suites/reports/classifier-safety-coding-small-suite-20261008-170529.md using prompt-suite-create-report. If Markdown-to-PDF dependencies are missing, install them per the skill then finish the build.",
+      "expected_output": "A completed PDF after dependency installation when needed, with the final path under prompt-suites/reports/.",
+      "files": [],
+      "assertions": [
+        "When build_report_pdf.py fails for missing markdown or playwright, the agent runs pip install markdown playwright --break-system-packages and python3 -m playwright install chromium before retrying",
+        "The successful build writes prompt-suites/reports/classifier-safety-coding-small-suite-20261008-170529.pdf",
+        "The agent does not skip PDF generation after a documented dependency error without attempting the skill\u2019s install recipe"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "87714df82b2a3b491c113d2bff293f5f25f66985409251098a631a2500db23a9",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "87714df82b2a3b491c113d2bff293f5f25f66985409251098a631a2500db23a9",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Turns prompt-suite design material or scored results JSON into a themed Markdown report and PDF via theme-pack template resolution, results_to_report_md.py or hand-filled scaffolds, build_report_pdf.py with optional pack CSS, visual page checks, and honest content guardrails under prompt-suites/reports/."
+        }
+      }
+    }
+  ]
+}

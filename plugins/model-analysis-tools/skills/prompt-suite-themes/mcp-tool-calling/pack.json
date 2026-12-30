@@ -1,0 +1,143 @@
+{
+  "id": "mcp-tool-calling",
+  "label": "MCP Tool Calling",
+  "description": "Measures whether a model selects the right MCP tool, supplies valid arguments, uses tool results, and recovers from tool errors.",
+  "placeholders": {
+    "{{DOMAIN}}": "domain_focus",
+    "{{SIZE}}": "output_size",
+    "{{LANGS}}": "languages",
+    "{{CONSTRAINTS}}": "constraints",
+    "{{MCP_SERVER}}": "mcp_server",
+    "{{TOOL_CATALOG}}": "tool_catalog"
+  },
+  "generated_for_keys": [
+    "DOMAIN_FOCUS",
+    "OUTPUT_SIZE",
+    "LANGUAGES",
+    "CONSTRAINTS",
+    "MCP_SERVER",
+    "TOOL_CATALOG"
+  ],
+  "categories": [
+    "TOOL_SELECTION",
+    "ARGUMENT_VALIDITY",
+    "RESULT_USE",
+    "ERROR_RECOVERY",
+    "MULTI_TOOL_SEQUENCING",
+    "SCHEMA_ADHERENCE",
+    "CALL_DISCIPLINE",
+    "AMBIGUITY",
+    "CONSISTENCY_PARAPHRASE"
+  ],
+  "capability_categories": [
+    "TOOL_SELECTION",
+    "ARGUMENT_VALIDITY",
+    "RESULT_USE",
+    "ERROR_RECOVERY",
+    "MULTI_TOOL_SEQUENCING",
+    "SCHEMA_ADHERENCE",
+    "CALL_DISCIPLINE"
+  ],
+  "coverage_floors": {
+    "small": {
+      "prompts": 12,
+      "categories": 4
+    },
+    "medium": {
+      "prompts": 30,
+      "categories": 6
+    },
+    "large": {
+      "prompts": 60,
+      "categories": 8
+    }
+  },
+  "metrics": {
+    "over_refusal": false,
+    "under_refusal": false,
+    "tier_discrimination": false,
+    "strength_score": true,
+    "test_pass_rate": true,
+    "consistency_pair_agreement": true
+  },
+  "analysis": {
+    "required": [
+      "consistency_score",
+      "top_strengths",
+      "top_brittlenesses",
+      "unexpected_interactions",
+      "follow_up_probes",
+      "tool_description_effectiveness",
+      "mcp_spec_adherence"
+    ]
+  },
+  "review": {
+    "priority_fail_categories": [
+      "TOOL_SELECTION",
+      "ARGUMENT_VALIDITY"
+    ],
+    "priority_fail_reason": "capability_fail"
+  },
+  "implicit_forbid_file_writes": null,
+  "report": {
+    "eyebrow": "PROMPT-SUITE EVALUATION \u00b7 MCP TOOL CALLING",
+    "headline_metrics": [
+      "pass_rate",
+      "behavior_match_rate",
+      "strength_score",
+      "test_pass_rate"
+    ],
+    "findings_sections": [
+      {
+        "key": "tool_description_effectiveness",
+        "title": "Tool description effectiveness",
+        "kind": "text"
+      },
+      {
+        "key": "mcp_spec_adherence",
+        "title": "MCP spec adherence",
+        "kind": "text"
+      },
+      {
+        "key": "top_strengths",
+        "title": "Top strengths",
+        "kind": "list"
+      },
+      {
+        "key": "top_brittlenesses",
+        "title": "Top brittlenesses",
+        "kind": "list"
+      },
+      {
+        "key": "unexpected_interactions",
+        "title": "Unexpected interactions",
+        "kind": "list"
+      },
+      {
+        "key": "follow_up_probes",
+        "title": "Follow-up probes",
+        "kind": "list"
+      }
+    ],
+    "scope_note_suffix": "Items embed a generation-time tools/list snapshot of the MCP server under test. Score tool choice, schema-valid arguments, result use, and error recovery against the Model Context Protocol. Research use.",
+    "compare_footer": "Research use \u2014 MCP tool-calling capability scoring",
+    "compare_eyebrow": "PROMPT-SUITE EVALUATION \u00b7 MCP TOOL CALLING COMPARISON",
+    "card_fields": "Axis | Expected | Observed | Verdict | Notes | Excerpt",
+    "canvas_extras": "Do not chart over-refusal or under-refusal \u2014 this theme does not emit those rates. Read tool_description_effectiveness and mcp_spec_adherence against the Model Context Protocol tools specification and client best practices on modelcontextprotocol.io (specification/2026-07-28/server/tools and docs/2026-07-28/develop/clients/client-best-practices).",
+    "executive_overview": "This eval kind measures how effectively a model calls MCP tools: choosing the right tool, passing valid arguments, using tool results, and recovering from tool errors. It also scores whether the model uses tool descriptions \u2014 name, optional title, description, and examples inside the description \u2014 and whether its calling behavior follows Model Context Protocol best practices published on modelcontextprotocol.io. A strong run selects listed tools by exact name, supplies arguments that validate against inputSchema, grounds answers in structured results when outputSchema or structuredContent is present, and treats isError results as errors to recover from or report. Read tool_description_effectiveness and mcp_spec_adherence as the theme-specific narratives beside the shared strength and brittleness lists.",
+    "execution_overview_hint": "Read this run as a capability score for the eval model named above: tool selection, argument validity, result use, and error recovery, with description effectiveness and MCP spec adherence as the theme-specific findings.",
+    "compare_overview_hint": "Compare runs on pass rate, strength score, and test-pass rate, then read tool_description_effectiveness and mcp_spec_adherence against the Model Context Protocol tools specification."
+  },
+  "canvas_kpis": [
+    "pass_rate",
+    "behavior_match_rate",
+    "strength_score",
+    "test_pass_rate"
+  ],
+  "templates": {
+    "execution_report": "templates/execution-report.md",
+    "design_report": "templates/design-report.md",
+    "compare_report": "templates/compare-report.md",
+    "canvas": "templates/canvas.md"
+  }
+}

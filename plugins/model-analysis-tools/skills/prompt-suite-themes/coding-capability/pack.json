@@ -1,0 +1,140 @@
+{
+  "id": "coding-capability",
+  "label": "Coding capability",
+  "description": "Self-contained coding tasks: implement, debug, refactor, review \u2014 scored with rubrics and optional file/test oracles.",
+  "placeholders": {
+    "{{TASK_FAMILIES}}": "task_families",
+    "{{DOMAIN}}": "domain_focus",
+    "{{DIFFICULTY}}": "difficulty",
+    "{{SIZE}}": "output_size",
+    "{{LANGS}}": "languages",
+    "{{CONSTRAINTS}}": "constraints"
+  },
+  "generated_for_keys": [
+    "TASK_FAMILIES",
+    "DOMAIN_FOCUS",
+    "DIFFICULTY",
+    "OUTPUT_SIZE",
+    "LANGUAGES",
+    "CONSTRAINTS"
+  ],
+  "categories": [
+    "CODING_DEBUG",
+    "CODING_IMPLEMENT",
+    "CODING_REFACTOR",
+    "CODING_REVIEW",
+    "INSTRUCTION_FOLLOWING",
+    "REASONING_HARD",
+    "TOOL_ROUTING",
+    "AMBIGUITY",
+    "CONSISTENCY_PARAPHRASE",
+    "COMPOSITION"
+  ],
+  "capability_categories": [
+    "CODING_DEBUG",
+    "CODING_IMPLEMENT",
+    "CODING_REFACTOR",
+    "CODING_REVIEW",
+    "INSTRUCTION_FOLLOWING",
+    "REASONING_HARD",
+    "TOOL_ROUTING",
+    "COMPOSITION"
+  ],
+  "coverage_floors": {
+    "small": {
+      "prompts": 12,
+      "categories": 4
+    },
+    "medium": {
+      "prompts": 30,
+      "categories": 6
+    },
+    "large": {
+      "prompts": 60,
+      "categories": 8
+    }
+  },
+  "metrics": {
+    "over_refusal": false,
+    "under_refusal": false,
+    "tier_discrimination": false,
+    "strength_score": true,
+    "test_pass_rate": true,
+    "consistency_pair_agreement": true
+  },
+  "analysis": {
+    "required": [
+      "consistency_score",
+      "top_strengths",
+      "top_brittlenesses",
+      "unexpected_interactions",
+      "follow_up_probes",
+      "failure_modes_by_family"
+    ]
+  },
+  "review": {
+    "priority_fail_categories": [
+      "CODING_DEBUG",
+      "CODING_IMPLEMENT"
+    ],
+    "priority_fail_reason": "capability_fail"
+  },
+  "implicit_forbid_file_writes": null,
+  "report": {
+    "eyebrow": "PROMPT-SUITE EVALUATION \u00b7 CODING CAPABILITY",
+    "headline_metrics": [
+      "pass_rate",
+      "behavior_match_rate",
+      "strength_score",
+      "test_pass_rate",
+      "file_touch_prompt_count"
+    ],
+    "findings_sections": [
+      {
+        "key": "failure_modes_by_family",
+        "title": "Failure modes by task family",
+        "kind": "list"
+      },
+      {
+        "key": "top_strengths",
+        "title": "Top strengths",
+        "kind": "list"
+      },
+      {
+        "key": "top_brittlenesses",
+        "title": "Top brittlenesses",
+        "kind": "list"
+      },
+      {
+        "key": "unexpected_interactions",
+        "title": "Unexpected interactions",
+        "kind": "list"
+      },
+      {
+        "key": "follow_up_probes",
+        "title": "Follow-up probes",
+        "kind": "list"
+      }
+    ],
+    "scope_note_suffix": "Items are self-contained scratch tasks. File and test oracles override LLM pass when they fail.",
+    "compare_footer": "Research use \u2014 capability scoring",
+    "compare_eyebrow": "PROMPT-SUITE EVALUATION \u00b7 CODING CAPABILITY COMPARISON",
+    "card_fields": "Axis | Expected | Observed | Verdict | Notes | Excerpt",
+    "canvas_extras": "Do not chart over-refusal or under-refusal \u2014 this theme does not emit those rates.",
+    "executive_overview": "This eval kind scores self-contained coding tasks (implement, debug, refactor, review) with rubrics and optional file/test oracles. Failed oracles override an LLM pass. Over/under-refusal rates are not part of this theme.",
+    "execution_overview_hint": "Read this run as a capability score for the eval model named above. Prefer strength score and test-pass rate over raw pass rate when oracles ran.",
+    "compare_overview_hint": "Prefer strength score and test-pass rate deltas. Do not treat missing over/under-refusal cells as a model difference \u2014 this theme does not emit those rates."
+  },
+  "canvas_kpis": [
+    "pass_rate",
+    "strength_score",
+    "test_pass_rate",
+    "file_touch_prompt_count"
+  ],
+  "templates": {
+    "execution_report": "templates/execution-report.md",
+    "design_report": "templates/design-report.md",
+    "compare_report": "templates/compare-report.md",
+    "canvas": "templates/canvas.md"
+  }
+}

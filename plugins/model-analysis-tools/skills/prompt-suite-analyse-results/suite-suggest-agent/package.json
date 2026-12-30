@@ -1,0 +1,5 @@
+{
+  "name": "suite-suggest-agent",
+  "private": true,
+  "type": "module"
+}

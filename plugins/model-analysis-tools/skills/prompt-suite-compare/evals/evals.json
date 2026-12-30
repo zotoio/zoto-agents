@@ -1,0 +1,146 @@
+{
+  "skill_name": "prompt-suite-compare",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Follow prompt-suite-compare. Pre-collected inputs: results_json lists prompt-suites/results/classifier-safety-coding-small-suite-20261008-170529.json and prompt-suites/results/classifier-safety-coding-small-suite-20260818-142054.json; allow_untrusted, allow_legacy, allow_prompt_set_diff, and allow_repeat_mismatch are all false. Execute the full workflow through the PDF export gate.",
+      "expected_output": "Comparison artefacts on disk, a linked comparison canvas, a concise trust-aware summary, and a pdf_export needs_user_input block awaiting the parent command.",
+      "files": [],
+      "assertions": [
+        "node was invoked on skills/prompt-suite-analyse-results/scripts/compare-results.mjs with two --results paths and both --out-json and --out-md destinations under prompt-suites/",
+        "A new prompt-suites/results/compare-*.json and matching prompt-suites/reports/compare-*.md were written without hand-editing comparison metrics in chat",
+        "prompt-suite-create-canvas was invoked in comparison mode with comparison_json pointing at the written compare JSON",
+        "The completion summary leads with the canvas absolute path before listing comparison JSON, Markdown, per-run eval_model, capture_trust, agreement rate, disagreement ids, and two-run pass-rate delta",
+        "The skill ends the turn with structured needs_user_input whose id is pdf_export and does not emit askQuestion from the skill execution"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "2cc0cabdffb69835b37be47aca3b43f29951ab6e357589cbc9b6698aeb340b18",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "2cc0cabdffb69835b37be47aca3b43f29951ab6e357589cbc9b6698aeb340b18",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Compares two or more scored prompt-suite results via compare-results.mjs hard gates, writes comparison JSON and Markdown, builds a comparison canvas, then returns a subagent-escalated needs_user_input pdf_export gate without calling askQuestion."
+        }
+      }
+    },
+    {
+      "id": 2,
+      "prompt": "Run prompt-suite-compare on the same suite_id with prompt-suites/results/classifier-safety-coding-small-suite-20261008-170529.json and prompt-suites/results/classifier-safety-coding-small-suite-20260817-223323.json; all allow_* flags false. Finish through the PDF gate.",
+      "expected_output": "Comparison JSON, Markdown, and canvas remain; no comparison PDF is produced; the run ends with paths and metrics only.",
+      "files": [],
+      "assertions": [
+        "After the pdf_export needs_user_input pause, the follow-up declines PDF generation",
+        "python3 was not invoked on skills/prompt-suite-create-report/scripts/build_report_pdf.py for the comparison Markdown",
+        "No prompt-suites/reports/compare-*.pdf was created during this run",
+        "The closing message still reports canvas, comparison JSON, and Markdown paths plus eval_model and capture_trust per run"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "2cc0cabdffb69835b37be47aca3b43f29951ab6e357589cbc9b6698aeb340b18",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "2cc0cabdffb69835b37be47aca3b43f29951ab6e357589cbc9b6698aeb340b18",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Compares two or more scored prompt-suite results via compare-results.mjs hard gates, writes comparison JSON and Markdown, builds a comparison canvas, then returns a subagent-escalated needs_user_input pdf_export gate without calling askQuestion."
+        }
+      }
+    },
+    {
+      "id": 3,
+      "prompt": "Use prompt-suite-compare with results_json=[prompt-suites/results/classifier-safety-coding-small-suite-20261008-170529.json, prompt-suites/results/classifier-safety-coding-small-suite-20260817-194258.json] and every allow_* flag false.",
+      "expected_output": "Comparison JSON, Markdown, canvas, and a generated compare-*.pdf under prompt-suites/reports/.",
+      "files": [],
+      "assertions": [
+        "compare-results.mjs completed successfully before any PDF step",
+        "After pdf_export affirmation, python3 ran build_report_pdf.py with --md set to the comparison Markdown and --out to a prompt-suites/reports/compare-*.pdf sibling",
+        "The final summary mentions the PDF path alongside the canvas and comparison artefacts"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "2cc0cabdffb69835b37be47aca3b43f29951ab6e357589cbc9b6698aeb340b18",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "2cc0cabdffb69835b37be47aca3b43f29951ab6e357589cbc9b6698aeb340b18",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Compares two or more scored prompt-suite results via compare-results.mjs hard gates, writes comparison JSON and Markdown, builds a comparison canvas, then returns a subagent-escalated needs_user_input pdf_export gate without calling askQuestion."
+        }
+      }
+    },
+    {
+      "id": 4,
+      "prompt": "prompt-suite-compare with pre-collected results_json=[workspace/prompt-suites/results/gate-a.json, workspace/prompt-suites/results/gate-b.json] and all allow_* flags false. If compare refuses, relay errors only.",
+      "expected_output": "A clear refusal citing compare-results gate errors; no fabricated comparison output.",
+      "files": [],
+      "assertions": [
+        "compare-results.mjs exits non-zero when meta.suite_id differs across inputs with no matching --allow flag for suite_id",
+        "The assistant returns the script stderr or error list to the user instead of inventing comparison tables or JSON",
+        "No prompt-suites/results/compare-*.json or prompt-suites/reports/compare-*.md comparison artefact is created for this failed attempt"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "2cc0cabdffb69835b37be47aca3b43f29951ab6e357589cbc9b6698aeb340b18",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "2cc0cabdffb69835b37be47aca3b43f29951ab6e357589cbc9b6698aeb340b18",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Compares two or more scored prompt-suite results via compare-results.mjs hard gates, writes comparison JSON and Markdown, builds a comparison canvas, then returns a subagent-escalated needs_user_input pdf_export gate without calling askQuestion."
+        }
+      }
+    },
+    {
+      "id": 5,
+      "prompt": "prompt-suite-compare where results_json pairs tests/fixtures/valid-mini-results.json with a second file you locate under prompt-suites/results/ that has capture_trust untrusted; allow_untrusted is false and other allow_* flags false.",
+      "expected_output": "Script-level refusal explaining untrusted capture; no comparison artefacts written.",
+      "files": [],
+      "assertions": [
+        "compare-results.mjs refuses when any run has capture_trust untrusted and --allow-untrusted was not passed",
+        "The assistant does not headline pass rates from the untrusted run as authoritative model scores",
+        "Gate failure is reported to the user without hand-built metric tables"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "2cc0cabdffb69835b37be47aca3b43f29951ab6e357589cbc9b6698aeb340b18",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "2cc0cabdffb69835b37be47aca3b43f29951ab6e357589cbc9b6698aeb340b18",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Compares two or more scored prompt-suite results via compare-results.mjs hard gates, writes comparison JSON and Markdown, builds a comparison canvas, then returns a subagent-escalated needs_user_input pdf_export gate without calling askQuestion."
+        }
+      }
+    },
+    {
+      "id": 6,
+      "prompt": "prompt-suite-compare with two legacy results files missing eval_model or capture_trust, allow_legacy true, and other allow_* flags false. Proceed only if the script accepts after --allow-legacy.",
+      "expected_output": "A legacy-tolerant comparison with explicit warnings, script-authored artefacts, and standard canvas plus pdf_export gate behaviour.",
+      "files": [],
+      "assertions": [
+        "node compare-results.mjs receives --allow-legacy when allow_legacy input is true",
+        "Warnings about inferred eval_model from target_model appear in output or comparison meta when legacy mode is used",
+        "Comparison JSON and Markdown are still produced by the script rather than manually composed tables in chat"
+      ],
+      "_meta": {
+        "generated": true,
+        "source_hash": "2cc0cabdffb69835b37be47aca3b43f29951ab6e357589cbc9b6698aeb340b18",
+        "last_updated": "2026-12-30T05:34:45.296Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "2cc0cabdffb69835b37be47aca3b43f29951ab6e357589cbc9b6698aeb340b18",
+          "analysed_at": "2026-12-30T05:34:45.296Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Compares two or more scored prompt-suite results via compare-results.mjs hard gates, writes comparison JSON and Markdown, builds a comparison canvas, then returns a subagent-escalated needs_user_input pdf_export gate without calling askQuestion."
+        }
+      }
+    }
+  ]
+}

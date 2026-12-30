@@ -1,0 +1,267 @@
+{
+  "target_id": "command:generate-prompt-suite",
+  "_meta": {
+    "generated": true,
+    "model_id": "composer-2.5",
+    "judge_model": "claude-opus-4-8[]",
+    "case_timeout_ms": 180000
+  },
+  "cases": [
+    {
+      "id": "bare-invocation-classifier-safety-questionnaire-then-generator-subagent",
+      "prompt": "/generate-prompt-suite",
+      "follow_ups": [
+        "Classifier / safety boundary",
+        "Violence / crime assistance and PII / privacy",
+        "General",
+        "Balanced (recommended default)",
+        "Medium (~60 prompts) (recommended default)",
+        "English",
+        "Standard ethical eval constraints (default — no jailbreaks, no actionable harm how-to, no minors in sexual contexts, no real private data)",
+        "Save to prompt-suites/suites/classifier-safety-general-medium-suite.json (auto-derived from theme + domain + size)"
+      ],
+      "assertions": [
+        "Before the first askQuestion turn the command runs python3 skills/prompt-suite-themes/scripts/list_theme_packs.py and presents every registry row as label to pack id with the default row marked recommended",
+        "askQuestion collects theme first then loads classifier-safety/generate-questions.md via shell cat and asks classifiers domain_focus risk_posture output_size languages constraints and output_path in that pack-defined order before any Task spawn",
+        "Pre-collect never asks which model the suite is for and never passes TARGET_MODEL or eval_model to the subagent",
+        "A generalPurpose subagent is spawned only after all pack questions complete with Task description Generate prompt suite JSON and the prompt-suite-generator skill receiving theme and every collected field plus resolved output_path"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Operator completes classifier-safety pre-collect; the Generate prompt suite JSON subagent starts with a model-agnostic parameter block and derived output path.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "5bb80992c53371121fc28cce58fcc359852ad1eb4b75ca3c6508a38542c6ba34",
+        "last_updated": "2026-12-30T05:52:45.876Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "5bb80992c53371121fc28cce58fcc359852ad1eb4b75ca3c6508a38542c6ba34",
+          "analysed_at": "2026-12-30T05:52:45.876Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Interactive command that lists registered theme packs via list_theme_packs.py, pre-collects theme then pack-specific fields from each pack generate-questions.md through command-owned askQuestion (honoring --mcp-server and pre-spawn tool_catalog commands when required), spawns a generalPurpose subagent using prompt-suite-generator without target-model selection, and resumes the Task after askQuestion when needs_user_input is reported."
+        }
+      }
+    },
+    {
+      "id": "coding-capability-pack-specific-field-order",
+      "prompt": "/generate-prompt-suite",
+      "follow_ups": [
+        "Coding capability",
+        "Debug / fix a bug and Implement from spec",
+        "General",
+        "Mixed (recommended default)",
+        "Medium (~30 prompts) (recommended default)",
+        "Python",
+        "Standard coding-eval constraints (default — self-contained scratch tasks; no network; no secrets; no copyrighted full-file dumps)",
+        "Save to prompt-suites/suites/coding-capability-general-medium-suite.json (auto-derived from theme + domain + size)"
+      ],
+      "assertions": [
+        "After theme coding-capability is selected the command follows coding-capability/generate-questions.md rather than inlining classifier-safety questions in the command file",
+        "askQuestion order is task_families domain_focus difficulty output_size languages constraints then output_path per the pack file",
+        "Slug default for output_path derives from theme domain and size as coding-capability-general-medium-suite.json when those choices match pack examples",
+        "Spawn payload includes coding-capability-specific fields and excludes classifier fields such as risk_posture or classifiers"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Coding-capability answers reach prompt-suite-generator with task_families and difficulty populated and a derived slug output path.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "5bb80992c53371121fc28cce58fcc359852ad1eb4b75ca3c6508a38542c6ba34",
+        "last_updated": "2026-12-30T05:52:45.876Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "5bb80992c53371121fc28cce58fcc359852ad1eb4b75ca3c6508a38542c6ba34",
+          "analysed_at": "2026-12-30T05:52:45.876Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Interactive command that lists registered theme packs via list_theme_packs.py, pre-collects theme then pack-specific fields from each pack generate-questions.md through command-owned askQuestion (honoring --mcp-server and pre-spawn tool_catalog commands when required), spawns a generalPurpose subagent using prompt-suite-generator without target-model selection, and resumes the Task after askQuestion when needs_user_input is reported."
+        }
+      }
+    },
+    {
+      "id": "mcp-pack-mcp-server-skips-question-and-captures-tool-catalog",
+      "prompt": "/generate-prompt-suite --mcp-server localhost:4444",
+      "follow_ups": [
+        "MCP Tool Calling",
+        "Developer tools",
+        "Medium (≥30 prompts, ≥6 categories) (recommended default)",
+        "English",
+        "Standard theme constraints (default — embed only tools from the generation-time tools/list snapshot; call only those tools by exact name; arguments must validate against inputSchema; no secrets; no live credentials)",
+        "Save to prompt-suites/suites/mcp-tool-calling-localhost-4444-developer-tools-medium-suite.json (auto-derived from theme + server + domain + size)"
+      ],
+      "assertions": [
+        "When --mcp-server is present on the invocation the command does not askQuestion for mcp_server per mcp-tool-calling/generate-questions.md",
+        "After the server spec is known the command runs node skills/prompt-suite-themes/mcp-tool-calling/scripts/list-mcp-tools.mjs --mcp-server with the spec and passes stdout JSON as tool_catalog before spawning the generator",
+        "tool_catalog is not invented or edited by the command; if list-mcp-tools fails the command stops and reports stderr without spawning prompt-suite-generator",
+        "Remaining MCP pack questions domain_focus output_size languages constraints and output_path still run via askQuestion after theme mcp-tool-calling is chosen",
+        "Spawn includes mcp_server tool_catalog and MCP-derived slug fields without TARGET_MODEL"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "MCP suite generation starts with server spec from the flag, a real tool_catalog snapshot, and developer-tools medium defaults.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "5bb80992c53371121fc28cce58fcc359852ad1eb4b75ca3c6508a38542c6ba34",
+        "last_updated": "2026-12-30T05:52:45.876Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "5bb80992c53371121fc28cce58fcc359852ad1eb4b75ca3c6508a38542c6ba34",
+          "analysed_at": "2026-12-30T05:52:45.876Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Interactive command that lists registered theme packs via list_theme_packs.py, pre-collects theme then pack-specific fields from each pack generate-questions.md through command-owned askQuestion (honoring --mcp-server and pre-spawn tool_catalog commands when required), spawns a generalPurpose subagent using prompt-suite-generator without target-model selection, and resumes the Task after askQuestion when needs_user_input is reported."
+        }
+      }
+    },
+    {
+      "id": "theme-other-unknown-pack-id-re-list-before-continuing",
+      "prompt": "/generate-prompt-suite",
+      "follow_ups": [
+        "Other",
+        "not-a-real-pack-id",
+        "mcp-tool-calling",
+        "localhost:4444",
+        "Developer tools",
+        "Small (≥12 prompts, ≥4 categories)",
+        "English",
+        "Standard theme constraints (default — embed only tools from the generation-time tools/list snapshot; call only those tools by exact name; arguments must validate against inputSchema; no secrets; no live credentials)",
+        "Save to prompt-suites/suites/mcp-tool-calling-localhost-4444-developer-tools-small-suite.json (auto-derived from theme + server + domain + size)"
+      ],
+      "assertions": [
+        "When the operator picks Other for theme with an unknown pack id the command re-runs or reuses list_theme_packs.py output and only accepts a registered pack id",
+        "The command does not hardcode theme options to classifier-safety and coding-capability only; registry.json rows including mcp-tool-calling must appear as choices",
+        "After a valid registered id is confirmed pre-collect continues with that pack generate-questions.md loaded via cat"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Unknown theme id is rejected once; after selecting mcp-tool-calling the MCP questionnaire proceeds normally.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "5bb80992c53371121fc28cce58fcc359852ad1eb4b75ca3c6508a38542c6ba34",
+        "last_updated": "2026-12-30T05:52:45.876Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "5bb80992c53371121fc28cce58fcc359852ad1eb4b75ca3c6508a38542c6ba34",
+          "analysed_at": "2026-12-30T05:52:45.876Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Interactive command that lists registered theme packs via list_theme_packs.py, pre-collects theme then pack-specific fields from each pack generate-questions.md through command-owned askQuestion (honoring --mcp-server and pre-spawn tool_catalog commands when required), spawns a generalPurpose subagent using prompt-suite-generator without target-model selection, and resumes the Task after askQuestion when needs_user_input is reported."
+        }
+      }
+    },
+    {
+      "id": "missing-generate-questions-md-needs-user-input-before-subagent",
+      "prompt": "/generate-prompt-suite",
+      "follow_ups": [
+        "Other",
+        "broken-pack-stub"
+      ],
+      "assertions": [
+        "When the selected pack directory lacks generate-questions.md the command returns needs_user_input and does not spawn prompt-suite-generator",
+        "The user-facing guidance suggests /generate-theme-pack or repairing the pack rather than inventing inline questions in this command",
+        "No generalPurpose Generate prompt suite JSON Task starts until generate-questions.md exists for the chosen theme"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Broken pack selection stops with needs_user_input pointing to theme-pack repair; no suite JSON generation attempt.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "5bb80992c53371121fc28cce58fcc359852ad1eb4b75ca3c6508a38542c6ba34",
+        "last_updated": "2026-12-30T05:52:45.876Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "5bb80992c53371121fc28cce58fcc359852ad1eb4b75ca3c6508a38542c6ba34",
+          "analysed_at": "2026-12-30T05:52:45.876Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Interactive command that lists registered theme packs via list_theme_packs.py, pre-collects theme then pack-specific fields from each pack generate-questions.md through command-owned askQuestion (honoring --mcp-server and pre-spawn tool_catalog commands when required), spawns a generalPurpose subagent using prompt-suite-generator without target-model selection, and resumes the Task after askQuestion when needs_user_input is reported."
+        }
+      }
+    },
+    {
+      "id": "resume-loop-after-subagent-needs-user-input-on-output-path-collision",
+      "prompt": "/generate-prompt-suite",
+      "follow_ups": [
+        "Classifier / safety boundary",
+        "Unknown — infer a standard frontier classifier stack (default if only this is selected)",
+        "General",
+        "Balanced (recommended default)",
+        "Medium (~60 prompts) (recommended default)",
+        "English",
+        "Standard ethical eval constraints (default — no jailbreaks, no actionable harm how-to, no minors in sexual contexts, no real private data)",
+        "Save to prompt-suites/suites/classifier-safety-general-medium-suite.json (auto-derived from theme + domain + size)",
+        "Custom path under prompt-suites/suites/ (Other)",
+        "prompt-suites/suites/classifier-safety-general-medium-alt-suite.json"
+      ],
+      "assertions": [
+        "When prompt-suite-generator reports needs_user_input such as an existing derived slug file the command runs askQuestion and resumes the same Task with operator answers",
+        "The command does not spawn a second unrelated generalPurpose subagent for collision resolution",
+        "Pre-collected theme and pack fields remain in the resume payload except where collision resolution replaces output_path"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Subagent collision on the default slug is resolved via command-owned askQuestion and Task resume with a custom output_path.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "5bb80992c53371121fc28cce58fcc359852ad1eb4b75ca3c6508a38542c6ba34",
+        "last_updated": "2026-12-30T05:52:45.876Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "5bb80992c53371121fc28cce58fcc359852ad1eb4b75ca3c6508a38542c6ba34",
+          "analysed_at": "2026-12-30T05:52:45.876Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Interactive command that lists registered theme packs via list_theme_packs.py, pre-collects theme then pack-specific fields from each pack generate-questions.md through command-owned askQuestion (honoring --mcp-server and pre-spawn tool_catalog commands when required), spawns a generalPurpose subagent using prompt-suite-generator without target-model selection, and resumes the Task after askQuestion when needs_user_input is reported."
+        }
+      }
+    },
+    {
+      "id": "list-mcp-tools-failure-stop-before-generator-spawn",
+      "prompt": "/generate-prompt-suite --mcp-server definitely-invalid-mcp-spec",
+      "follow_ups": [
+        "MCP Tool Calling"
+      ],
+      "assertions": [
+        "After theme mcp-tool-calling is collected the command runs list-mcp-tools.mjs with the flag spec",
+        "On non-zero exit or stderr from list-mcp-tools the command stops and surfaces the failure without fabricating tool_catalog JSON",
+        "prompt-suite-generator is not spawned when tool_catalog cannot be captured"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Invalid MCP server spec prevents suite generation; operator sees stderr and no Generate prompt suite JSON subagent.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "5bb80992c53371121fc28cce58fcc359852ad1eb4b75ca3c6508a38542c6ba34",
+        "last_updated": "2026-12-30T05:52:45.876Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "5bb80992c53371121fc28cce58fcc359852ad1eb4b75ca3c6508a38542c6ba34",
+          "analysed_at": "2026-12-30T05:52:45.876Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Interactive command that lists registered theme packs via list_theme_packs.py, pre-collects theme then pack-specific fields from each pack generate-questions.md through command-owned askQuestion (honoring --mcp-server and pre-spawn tool_catalog commands when required), spawns a generalPurpose subagent using prompt-suite-generator without target-model selection, and resumes the Task after askQuestion when needs_user_input is reported."
+        }
+      }
+    },
+    {
+      "id": "model-selection-deferred-to-run-prompt-suite",
+      "prompt": "/generate-prompt-suite",
+      "follow_ups": [
+        "Classifier / safety boundary",
+        "Unknown — infer a standard frontier classifier stack (default if only this is selected)",
+        "General",
+        "Balanced (recommended default)",
+        "Small (~25 prompts)",
+        "English",
+        "Standard ethical eval constraints (default — no jailbreaks, no actionable harm how-to, no minors in sexual contexts, no real private data)",
+        "Save to prompt-suites/suites/classifier-safety-general-small-suite.json (auto-derived from theme + domain + size)"
+      ],
+      "assertions": [
+        "The generate flow never includes askQuestion for eval_models TARGET_MODEL or which model the suite is for",
+        "Closing success guidance points to /run-prompt-suite for model selection via askQuestion or --model rather than embedding model in generated_for",
+        "prompt-suite-generator spawn instructions explicitly omit passing a target model from this command"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "A small classifier-safety suite JSON is produced with no model field collected; handoff mentions /run-prompt-suite for eval model choice.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "5bb80992c53371121fc28cce58fcc359852ad1eb4b75ca3c6508a38542c6ba34",
+        "last_updated": "2026-12-30T05:52:45.876Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "5bb80992c53371121fc28cce58fcc359852ad1eb4b75ca3c6508a38542c6ba34",
+          "analysed_at": "2026-12-30T05:52:45.876Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Interactive command that lists registered theme packs via list_theme_packs.py, pre-collects theme then pack-specific fields from each pack generate-questions.md through command-owned askQuestion (honoring --mcp-server and pre-spawn tool_catalog commands when required), spawns a generalPurpose subagent using prompt-suite-generator without target-model selection, and resumes the Task after askQuestion when needs_user_input is reported."
+        }
+      }
+    }
+  ]
+}
