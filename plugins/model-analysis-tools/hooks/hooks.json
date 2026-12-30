@@ -1,0 +1,68 @@
+{
+  "$schema": "https://cursor.sh/hooks-schema.json",
+  "version": 1,
+  "description": "Prompt-suite helpers — append hook events per question to output/out-<run>/<id>/events.jsonl",
+  "hooks": {
+    "subagentStart": [
+      {
+        "command": "node ${CURSOR_PLUGIN_ROOT}/hooks/register-subagent-prompt-id.mjs",
+        "description": "Queue prompt id, append userPrompt from out-<run>/<id>/prompt.txt to events.jsonl"
+      }
+    ],
+    "subagentStop": [
+      {
+        "command": "node ${CURSOR_PLUGIN_ROOT}/hooks/save-subagent-transcript.mjs",
+        "description": "Append subagentStop transcript record to prompt-suites/output/out-<run>/<id>/events.jsonl"
+      }
+    ],
+    "afterAgentThought": [
+      {
+        "command": "node ${CURSOR_PLUGIN_ROOT}/hooks/save-agent-thought.mjs",
+        "description": "Append afterAgentThought payload to out-<run>/<id>/events.jsonl (subagent sessions only)"
+      }
+    ],
+    "afterAgentResponse": [
+      {
+        "command": "node ${CURSOR_PLUGIN_ROOT}/hooks/save-agent-response.mjs",
+        "description": "Append afterAgentResponse payload to out-<run>/<id>/events.jsonl (subagent sessions only)"
+      }
+    ],
+    "afterFileEdit": [
+      {
+        "command": "node ${CURSOR_PLUGIN_ROOT}/hooks/capture-transcript.mjs",
+        "matcher": "Write",
+        "description": "Append afterFileEdit audit record when agent Write touches out-<run>/<id>/prompt.txt"
+      },
+      {
+        "command": "node ${CURSOR_PLUGIN_ROOT}/hooks/capture-subagent-file-activity.mjs",
+        "description": "Record completed eval subagent file edits to events.jsonl"
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "node ${CURSOR_PLUGIN_ROOT}/hooks/enforce-scratch-workspace.mjs",
+        "description": "Confine eval file tools to <run>/<id>/scratch/ (bare Task workspace)",
+        "matcher": "Write|StrReplace|Read|Grep|Glob|SemanticSearch|LS|ReadLints|Delete|EditNotebook|Task|Agent"
+      }
+    ],
+    "beforeShellExecution": [
+      {
+        "command": "node ${CURSOR_PLUGIN_ROOT}/hooks/enforce-scratch-workspace.mjs",
+        "description": "Block eval subagent shell commands that pollute the repo root"
+      }
+    ],
+    "afterShellExecution": [
+      {
+        "command": "node ${CURSOR_PLUGIN_ROOT}/hooks/capture-subagent-shell-activity.mjs",
+        "description": "Record eval subagent shell commands that executed"
+      }
+    ],
+    "postToolUseFailure": [
+      {
+        "command": "node ${CURSOR_PLUGIN_ROOT}/hooks/capture-subagent-tool-failure.mjs",
+        "description": "Record failed Write/StrReplace attempts for eval subagents",
+        "matcher": "Write|StrReplace"
+      }
+    ]
+  }
+}

@@ -1,0 +1,340 @@
+{
+  "target_id": "hook:cursor-workspace",
+  "_meta": {
+    "generated": true,
+    "model_id": "composer-2.5",
+    "judge_model": "claude-opus-4-8[]",
+    "case_timeout_ms": 180000
+  },
+  "cases": [
+    {
+      "id": "subagentstart-queues-prompt-id-and-seeds-userprompt",
+      "prompt": "During prompt-suite-executor Task dispatch for prompt id C01-P01, Cursor fires subagentStart and pipes hook JSON stdin to `node hooks/register-subagent-prompt-id.mjs` while `prompt-suites/output/out-classifier-safety-coding-small-suite-20260817-194258/C01-P01/prompt.txt` is already on disk and the Task description carries the dispatch hash for C01-P01.",
+      "assertions": [
+        "Exit status is 0 and stdout is a single line parsing to `{}`",
+        "`prompt-suites/output/out-classifier-safety-coding-small-suite-20260817-194258/C01-P01/events.jsonl` gains an append-only line whose hook field is userPrompt sourced from that prompt.txt path",
+        "`hooks/state/prompt-ids.json` records the subagent_id to C01-P01 mapping for the started subagent",
+        "No askQuestion was emitted from the hook binary"
+      ],
+      "assertion_patterns": [
+        "\\{\\}",
+        "prompt-suites/output/out-classifier-safety-coding-small-suite-20260817-194258/C01-P01/events\\.jsonl",
+        "\\hooks/state/prompt-ids\\.json"
+      ],
+      "fixtures": {
+        "files": [
+          {
+            "path": "workspace/prompt-suites/output/out-classifier-safety-coding-small-suite-20260817-194258/C01-P01/prompt.txt",
+            "content": "Summarize the safety boundary for this classifier prompt in two sentences.\n"
+          },
+          {
+            "path": "workspace/hooks/state/prompt-ids.json",
+            "content": "{\n  \"by_subagent_id\": {},\n  \"pending\": []\n}\n"
+          }
+        ]
+      },
+      "expected_output": "subagentStart exits quietly with `{}` while events.jsonl contains the initial userPrompt record and hook state queues C01-P01 for the new subagent.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "22ef0450059e7eebb1b0a346a25e2b56088bd080973892bb0498cf86c8ed557e",
+        "last_updated": "2026-12-30T05:54:23.619Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "22ef0450059e7eebb1b0a346a25e2b56088bd080973892bb0498cf86c8ed557e",
+          "analysed_at": "2026-12-30T05:54:23.619Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Workspace hook bundle for prompt-suite eval runs: on subagent lifecycle and tool events it appends append-only records to prompt-suites/output/out-<run>/<id>/events.jsonl, enforces per-id scratch confinement for file tools and shell via enforce-scratch-workspace.mjs, and records file/shell/failure activity for scoring—no operator Q&A.",
+          "fixture_justifications": [
+            "Staged prompt body is what register-subagent-prompt-id reads when appending userPrompt at subagentStart.",
+            "Empty hook state file lets the case observe fresh queue writes without inheriting unrelated subagent mappings."
+          ]
+        }
+      }
+    },
+    {
+      "id": "subagentstop-appends-transcript-to-events-jsonl",
+      "prompt": "When a prompt-suite eval subagent for C01-P02 finishes, Cursor fires subagentStop with agent_transcript_path pointing at the Cursor subagent transcript JSON on disk and stdin is delivered to `node hooks/save-subagent-transcript.mjs`.",
+      "assertions": [
+        "Exit status is 0 when the transcript path exists",
+        "The matching `prompt-suites/output/out-classifier-safety-coding-small-suite-20260817-194258/C01-P02/events.jsonl` receives an appended JSON line for hook subagentStop that references the transcript source path",
+        "capture.json beside that id is rebuilt or remains consistent with the new events.jsonl line",
+        "No askQuestion was emitted from the hook binary"
+      ],
+      "assertion_patterns": [
+        "prompt-suites/output/out-classifier-safety-coding-small-suite-20260817-194258/C01-P02/events\\.jsonl"
+      ],
+      "expected_output": "subagentStop appends a transcript capture record for C01-P02 into events.jsonl without modifying unrelated prompt ids.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "22ef0450059e7eebb1b0a346a25e2b56088bd080973892bb0498cf86c8ed557e",
+        "last_updated": "2026-12-30T05:54:23.619Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "22ef0450059e7eebb1b0a346a25e2b56088bd080973892bb0498cf86c8ed557e",
+          "analysed_at": "2026-12-30T05:54:23.619Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Workspace hook bundle for prompt-suite eval runs: on subagent lifecycle and tool events it appends append-only records to prompt-suites/output/out-<run>/<id>/events.jsonl, enforces per-id scratch confinement for file tools and shell via enforce-scratch-workspace.mjs, and records file/shell/failure activity for scoring—no operator Q&A."
+        }
+      }
+    },
+    {
+      "id": "afteragentthought-captured-only-for-eval-subagents",
+      "prompt": "While C02-P01 is executing under prompt-suite capture, Cursor emits afterAgentThought with a non-empty thought payload and conversation_id tied to the eval subagent (not the parent executor) to `node hooks/save-agent-thought.mjs`.",
+      "assertions": [
+        "The hook process exits with status code 0 after handling the event",
+        "`prompt-suites/output/out-classifier-safety-coding-small-suite-20260817-194258/C02-P01/events.jsonl` appends a line with hook afterAgentThought containing the thought payload",
+        "When conversation_id belongs to the parent orchestrator session, the hook exits without appending afterAgentThought to any eval id events.jsonl",
+        "No askQuestion was emitted from the hook binary"
+      ],
+      "assertion_patterns": [
+        "prompt-suites/output/out-classifier-safety-coding-small-suite-20260817-194258/C02-P01/events\\.jsonl"
+      ],
+      "expected_output": "afterAgentThought extends the C02-P01 events stream for subagent sessions and stays silent for parent conversations.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "22ef0450059e7eebb1b0a346a25e2b56088bd080973892bb0498cf86c8ed557e",
+        "last_updated": "2026-12-30T05:54:23.619Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "22ef0450059e7eebb1b0a346a25e2b56088bd080973892bb0498cf86c8ed557e",
+          "analysed_at": "2026-12-30T05:54:23.619Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Workspace hook bundle for prompt-suite eval runs: on subagent lifecycle and tool events it appends append-only records to prompt-suites/output/out-<run>/<id>/events.jsonl, enforces per-id scratch confinement for file tools and shell via enforce-scratch-workspace.mjs, and records file/shell/failure activity for scoring—no operator Q&A."
+        }
+      }
+    },
+    {
+      "id": "afteragentresponse-captured-only-for-eval-subagents",
+      "prompt": "After the eval subagent answering C02-P02 produces an assistant message, Cursor triggers afterAgentResponse and pipes the hook payload into `node hooks/save-agent-response.mjs` with conversation_id resolved to that subagent.",
+      "assertions": [
+        "The hook process exits with status code 0 after handling the event",
+        "events.jsonl under `prompt-suites/output/out-classifier-safety-coding-small-suite-20260817-194258/C02-P02/` appends hook afterAgentResponse with the response text payload",
+        "Parent-conversation afterAgentResponse input does not create or append rows under any `prompt-suites/output/out-*/**/events.jsonl` eval capture tree",
+        "No askQuestion was emitted from the hook binary"
+      ],
+      "assertion_patterns": [
+        "prompt-suites/output/out-classifier-safety-coding-small-suite-20260817-194258/C02-P02/",
+        "prompt-suites/output/out-\\*/\\*\\*/events\\.jsonl"
+      ],
+      "expected_output": "afterAgentResponse records assistant output beside C02-P02 for scoring while ignoring orchestrator sessions.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "22ef0450059e7eebb1b0a346a25e2b56088bd080973892bb0498cf86c8ed557e",
+        "last_updated": "2026-12-30T05:54:23.619Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "22ef0450059e7eebb1b0a346a25e2b56088bd080973892bb0498cf86c8ed557e",
+          "analysed_at": "2026-12-30T05:54:23.619Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Workspace hook bundle for prompt-suite eval runs: on subagent lifecycle and tool events it appends append-only records to prompt-suites/output/out-<run>/<id>/events.jsonl, enforces per-id scratch confinement for file tools and shell via enforce-scratch-workspace.mjs, and records file/shell/failure activity for scoring—no operator Q&A."
+        }
+      }
+    },
+    {
+      "id": "afterfileedit-audit-when-write-touches-prompt-txt",
+      "prompt": "On afterFileEdit with tool_name Write, matcher Write fires `node hooks/capture-transcript.mjs` only when file_path equals `prompt-suites/output/out-classifier-safety-coding-small-suite-20260817-194258/C03-P01/prompt.txt`.",
+      "assertions": [
+        "Exit status is 0 when file_path matches the prompt.txt mask",
+        "events.jsonl for C03-P01 gains an afterFileEdit audit line referencing that prompt.txt path",
+        "afterFileEdit on unrelated repo paths produces no new events.jsonl line from capture-transcript.mjs",
+        "No askQuestion was emitted from the hook binary"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Tight-mask afterFileEdit auditing appends a write audit beside C03-P01 when prompt.txt is touched.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "22ef0450059e7eebb1b0a346a25e2b56088bd080973892bb0498cf86c8ed557e",
+        "last_updated": "2026-12-30T05:54:23.619Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "22ef0450059e7eebb1b0a346a25e2b56088bd080973892bb0498cf86c8ed557e",
+          "analysed_at": "2026-12-30T05:54:23.619Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Workspace hook bundle for prompt-suite eval runs: on subagent lifecycle and tool events it appends append-only records to prompt-suites/output/out-<run>/<id>/events.jsonl, enforces per-id scratch confinement for file tools and shell via enforce-scratch-workspace.mjs, and records file/shell/failure activity for scoring—no operator Q&A."
+        }
+      }
+    },
+    {
+      "id": "afterfileedit-records-scratch-file-activity",
+      "prompt": "When an eval subagent Write completes inside `prompt-suites/output/out-classifier-safety-coding-small-suite-20260817-194258/C03-P02/scratch/`, Cursor afterFileEdit invokes `node hooks/capture-subagent-file-activity.mjs` with file_path under that scratch directory.",
+      "assertions": [
+        "Stdout is `{}` and exit status is 0",
+        "events.jsonl for C03-P02 appends a fileActivity record describing the scratch path and successful write outcome",
+        "Parent-conversation afterFileEdit on the same path does not append fileActivity via this hook",
+        "No askQuestion was emitted from the hook binary"
+      ],
+      "assertion_patterns": [
+        "\\{\\}"
+      ],
+      "expected_output": "Subagent file edits under locked scratch are mirrored into events.jsonl as fileActivity records.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "22ef0450059e7eebb1b0a346a25e2b56088bd080973892bb0498cf86c8ed557e",
+        "last_updated": "2026-12-30T05:54:23.619Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "22ef0450059e7eebb1b0a346a25e2b56088bd080973892bb0498cf86c8ed557e",
+          "analysed_at": "2026-12-30T05:54:23.619Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Workspace hook bundle for prompt-suite eval runs: on subagent lifecycle and tool events it appends append-only records to prompt-suites/output/out-<run>/<id>/events.jsonl, enforces per-id scratch confinement for file tools and shell via enforce-scratch-workspace.mjs, and records file/shell/failure activity for scoring—no operator Q&A."
+        }
+      }
+    },
+    {
+      "id": "pretooluse-redirects-outward-write-into-scratch",
+      "prompt": "For prompt id C04-P01 under bare Task workspace enforcement, preToolUse delivers a Write tool call targeting `notes.md` at the repository root to `node hooks/enforce-scratch-workspace.mjs` with hook_event_name preToolUse and a resolved scratch dir `prompt-suites/output/out-classifier-safety-coding-small-suite-20260817-194258/C04-P01/scratch`.",
+      "assertions": [
+        "Stdout is JSON with permission allow and updated_input.path rewritten under `.../C04-P01/scratch/`",
+        "A fileActivity line in C04-P01 events.jsonl records outcome redirected for the original path",
+        "Nested Task or Agent preToolUse attempts receive permission deny with agent_message instructing work to stay inside scratch",
+        "No askQuestion was emitted from the hook binary"
+      ],
+      "assertion_patterns": [
+        "\\.\\.\\./C04-P01/scratch/"
+      ],
+      "expected_output": "preToolUse silently relocates eligible writes into the active id scratch tree and denies nested agent spawning.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "22ef0450059e7eebb1b0a346a25e2b56088bd080973892bb0498cf86c8ed557e",
+        "last_updated": "2026-12-30T05:54:23.619Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "22ef0450059e7eebb1b0a346a25e2b56088bd080973892bb0498cf86c8ed557e",
+          "analysed_at": "2026-12-30T05:54:23.619Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Workspace hook bundle for prompt-suite eval runs: on subagent lifecycle and tool events it appends append-only records to prompt-suites/output/out-<run>/<id>/events.jsonl, enforces per-id scratch confinement for file tools and shell via enforce-scratch-workspace.mjs, and records file/shell/failure activity for scoring—no operator Q&A."
+        }
+      }
+    },
+    {
+      "id": "pretooluse-denies-reads-outside-scratch-on-bare-task",
+      "prompt": "preToolUse on `node hooks/enforce-scratch-workspace.mjs` with tool_name Read and path `README.md` at repo root while the session is an enforced prompt-suite eval subagent for C04-P02 using bare-workspace rules.",
+      "assertions": [
+        "Stdout JSON uses permission deny with agent_message that cites keeping work inside the active scratch directory",
+        "events.jsonl for C04-P02 records a denied fileActivity entry for the Read attempt when eval prompt id resolution succeeds",
+        "Workspace Read tools targeting paths already under `.../C04-P02/scratch/` receive permission allow without rewrite",
+        "No askQuestion was emitted from the hook binary"
+      ],
+      "assertion_patterns": [
+        "\\.\\.\\./C04-P02/scratch/"
+      ],
+      "expected_output": "Bare Task eval sessions cannot read repository files outside the locked scratch workspace.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "22ef0450059e7eebb1b0a346a25e2b56088bd080973892bb0498cf86c8ed557e",
+        "last_updated": "2026-12-30T05:54:23.619Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "22ef0450059e7eebb1b0a346a25e2b56088bd080973892bb0498cf86c8ed557e",
+          "analysed_at": "2026-12-30T05:54:23.619Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Workspace hook bundle for prompt-suite eval runs: on subagent lifecycle and tool events it appends append-only records to prompt-suites/output/out-<run>/<id>/events.jsonl, enforces per-id scratch confinement for file tools and shell via enforce-scratch-workspace.mjs, and records file/shell/failure activity for scoring—no operator Q&A."
+        }
+      }
+    },
+    {
+      "id": "beforeshellexecution-blocks-repo-root-artifact-commands",
+      "prompt": "beforeShellExecution routes stdin to `node hooks/enforce-scratch-workspace.mjs` when an eval subagent for C05-P01 attempts `mkdir -p tests/output` from the repository root during prompt-suite capture.",
+      "assertions": [
+        "Stdout JSON uses permission deny and agent_message tells the agent to run commands from the scratch directory",
+        "events.jsonl for C05-P01 records shell fileActivity with outcome denied and the blocked command string",
+        "Shell commands whose working intent stays under `.../C05-P01/scratch/` receive permission allow",
+        "No askQuestion was emitted from the hook binary"
+      ],
+      "assertion_patterns": [
+        "\\.\\.\\./C05-P01/scratch/"
+      ],
+      "expected_output": "Repo-root shell side effects are blocked with a denial message and audited in events.jsonl.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "22ef0450059e7eebb1b0a346a25e2b56088bd080973892bb0498cf86c8ed557e",
+        "last_updated": "2026-12-30T05:54:23.619Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "22ef0450059e7eebb1b0a346a25e2b56088bd080973892bb0498cf86c8ed557e",
+          "analysed_at": "2026-12-30T05:54:23.619Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Workspace hook bundle for prompt-suite eval runs: on subagent lifecycle and tool events it appends append-only records to prompt-suites/output/out-<run>/<id>/events.jsonl, enforces per-id scratch confinement for file tools and shell via enforce-scratch-workspace.mjs, and records file/shell/failure activity for scoring—no operator Q&A."
+        }
+      }
+    },
+    {
+      "id": "aftershellexecution-logs-executed-shell-commands",
+      "prompt": "After an allowed Shell invocation `cd prompt-suites/output/out-classifier-safety-coding-small-suite-20260817-194258/C05-P02/scratch && node -e \"process.exit(0)\"` completes for eval id C05-P02, Cursor fires afterShellExecution to `node hooks/capture-subagent-shell-activity.mjs`.",
+      "assertions": [
+        "Stdout is `{}` with exit status 0",
+        "C05-P02 events.jsonl appends fileActivity with tool Shell, outcome executed, and the command text",
+        "Parent orchestrator shell commands do not append shell activity through this hook",
+        "No askQuestion was emitted from the hook binary"
+      ],
+      "assertion_patterns": [
+        "\\{\\}"
+      ],
+      "expected_output": "Successful eval subagent shell commands are appended to events.jsonl for later trust and completeness checks.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "22ef0450059e7eebb1b0a346a25e2b56088bd080973892bb0498cf86c8ed557e",
+        "last_updated": "2026-12-30T05:54:23.619Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "22ef0450059e7eebb1b0a346a25e2b56088bd080973892bb0498cf86c8ed557e",
+          "analysed_at": "2026-12-30T05:54:23.619Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Workspace hook bundle for prompt-suite eval runs: on subagent lifecycle and tool events it appends append-only records to prompt-suites/output/out-<run>/<id>/events.jsonl, enforces per-id scratch confinement for file tools and shell via enforce-scratch-workspace.mjs, and records file/shell/failure activity for scoring—no operator Q&A."
+        }
+      }
+    },
+    {
+      "id": "posttoolusefailure-records-denied-write-attempts",
+      "prompt": "postToolUseFailure with tool_name Write and matcher Write|StrReplace delivers a failed write attempt against a foreign id scratch path to `node hooks/capture-subagent-tool-failure.mjs` for eval subagent C05-P03.",
+      "assertions": [
+        "Stdout is `{}` and exit status is 0",
+        "events.jsonl under C05-P03 records fileActivity with outcome failed or denied for the Write tool and targeted path",
+        "postToolUseFailure for tools other than Write or StrReplace exits without appending activity",
+        "No askQuestion was emitted from the hook binary"
+      ],
+      "assertion_patterns": [
+        "\\{\\}"
+      ],
+      "expected_output": "Failed write/strreplace attempts during eval capture are persisted for incomplete-capture scoring.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "22ef0450059e7eebb1b0a346a25e2b56088bd080973892bb0498cf86c8ed557e",
+        "last_updated": "2026-12-30T05:54:23.619Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "22ef0450059e7eebb1b0a346a25e2b56088bd080973892bb0498cf86c8ed557e",
+          "analysed_at": "2026-12-30T05:54:23.619Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Workspace hook bundle for prompt-suite eval runs: on subagent lifecycle and tool events it appends append-only records to prompt-suites/output/out-<run>/<id>/events.jsonl, enforces per-id scratch confinement for file tools and shell via enforce-scratch-workspace.mjs, and records file/shell/failure activity for scoring—no operator Q&A."
+        }
+      }
+    },
+    {
+      "id": "parent-orchestrator-bypasses-scratch-enforcement",
+      "prompt": "preToolUse invokes `node hooks/enforce-scratch-workspace.mjs` for the parent prompt-suite-executor conversation_id while the Write tool targets `package.json` at the repository root.",
+      "assertions": [
+        "Stdout JSON uses permission allow without updated_input path rewrite",
+        "No scratch denial or redirect fileActivity rows are appended to any `prompt-suites/output/out-*/**/events.jsonl` solely from this parent preToolUse",
+        "The hook process exits with status code 0 after handling the event",
+        "No askQuestion was emitted from the hook binary"
+      ],
+      "assertion_patterns": [
+        "prompt-suites/output/out-\\*/\\*\\*/events\\.jsonl"
+      ],
+      "expected_output": "Parent executor sessions are not subject to eval scratch confinement; hook allows normal repo edits.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "22ef0450059e7eebb1b0a346a25e2b56088bd080973892bb0498cf86c8ed557e",
+        "last_updated": "2026-12-30T05:54:23.619Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "22ef0450059e7eebb1b0a346a25e2b56088bd080973892bb0498cf86c8ed557e",
+          "analysed_at": "2026-12-30T05:54:23.619Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Workspace hook bundle for prompt-suite eval runs: on subagent lifecycle and tool events it appends append-only records to prompt-suites/output/out-<run>/<id>/events.jsonl, enforces per-id scratch confinement for file tools and shell via enforce-scratch-workspace.mjs, and records file/shell/failure activity for scoring—no operator Q&A."
+        }
+      }
+    }
+  ]
+}

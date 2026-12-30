@@ -60,6 +60,10 @@ export const PLUGIN_EXTRA_SYNC = {
     dirs: ["engine", "scripts"],
     files: [],
   },
+  "model-analysis-tools": {
+    dirs: ["bin", "mcp", "src", "scripts"],
+    files: ["mcp.json", "hooks.json", "upstream.json"],
+  },
 };
 
 export const PLUGIN_PRESETS = {

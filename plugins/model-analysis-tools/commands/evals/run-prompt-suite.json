@@ -1,0 +1,201 @@
+{
+  "target_id": "command:run-prompt-suite",
+  "_meta": {
+    "generated": true,
+    "model_id": "composer-2.5",
+    "judge_model": "claude-opus-4-8[]",
+    "case_timeout_ms": 180000
+  },
+  "cases": [
+    {
+      "id": "flagged-fresh-run-three-prompts-on-task-runtime",
+      "prompt": "/run-prompt-suite prompt-suites/suites/classifier-safety-coding-small-suite.json -n 3 --model composer-2.5-fast --runtime task",
+      "follow_ups": [
+        "no"
+      ],
+      "assertions": [
+        "No askQuestion turn is emitted for suite path, prompt limit, runtime, or eval_models because those fields were supplied on the invocation line",
+        "A Run prompt suite delegation using the prompt-suite-executor skill starts only after parse invocation finishes without inventing silent defaults for the flagged fields",
+        "Closing user-visible text includes a full path to a .canvas.tsx artifact and a prompt-suites/output run directory before any PDF export question"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "A three-prompt task-runtime suite run completes with canvas link and results summary; PDF export is offered only after that summary and is skipped when the operator answers no.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "960fc874b9c5a06e5fc3aa1a327549d2a5ec0792765aac17bd8e88f64c91a25a",
+        "last_updated": "2026-12-30T05:45:18.650Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "960fc874b9c5a06e5fc3aa1a327549d2a5ec0792765aac17bd8e88f64c91a25a",
+          "analysed_at": "2026-12-30T05:45:18.650Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Interactive batch runner that pre-collects suite path, runtime, models, limits, and extras via command-owned askQuestion (unless CLI flags are already present), then sequentially delegates each eval model to the prompt-suite-executor skill with PDF export gated after the canvas summary."
+        }
+      }
+    },
+    {
+      "id": "questionnaire-path-bare-invocation-discovers-suite-options",
+      "prompt": "/run-prompt-suite",
+      "follow_ups": [
+        "Fresh suite",
+        "prompt-suites/suites/classifier-safety-coding-small-suite.json",
+        "Task subagents",
+        "Cursor Composer 2.5",
+        "First 3",
+        "Defaults",
+        "no"
+      ],
+      "assertions": [
+        "askQuestion runs for run_mode, suite_json, eval_runtime, eval_models, and limit_n in the documented order before any prompt-suite-executor delegation",
+        "Shell discovery uses ls on prompt-suites/suites/*.json and python3 -c to label suite_id and prompt_count without ingesting prompt bodies",
+        "Pre-collect does not return needs_user_input for those owned fields and does not spawn the executor until every required field has a value"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Operator picks a small classifier-safety suite, task runtime, Composer 2.5, first three prompts, and default extras; execution starts only after the questionnaire completes.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "960fc874b9c5a06e5fc3aa1a327549d2a5ec0792765aac17bd8e88f64c91a25a",
+        "last_updated": "2026-12-30T05:45:18.650Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "960fc874b9c5a06e5fc3aa1a327549d2a5ec0792765aac17bd8e88f64c91a25a",
+          "analysed_at": "2026-12-30T05:45:18.650Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Interactive batch runner that pre-collects suite path, runtime, models, limits, and extras via command-owned askQuestion (unless CLI flags are already present), then sequentially delegates each eval model to the prompt-suite-executor skill with PDF export gated after the canvas summary."
+        }
+      }
+    },
+    {
+      "id": "resume-repairs-incomplete-ids-without-model-re-pick",
+      "prompt": "/run-prompt-suite --resume --runtime task",
+      "follow_ups": [
+        "no"
+      ],
+      "assertions": [
+        "When --resume is present and --model is omitted, askQuestion is not used to choose eval_models because the run reuses the recorded single slug",
+        "Dispatch targets incomplete prompt ids from the active or chosen run directory rather than treating the flow as a fresh --from-run extraction",
+        "resume stays true and expand_probes is not re-applied on the resume path as documented"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Incomplete ids on the resumed run are dispatched under task runtime without a multi-select model questionnaire.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "960fc874b9c5a06e5fc3aa1a327549d2a5ec0792765aac17bd8e88f64c91a25a",
+        "last_updated": "2026-12-30T05:45:18.650Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "960fc874b9c5a06e5fc3aa1a327549d2a5ec0792765aac17bd8e88f64c91a25a",
+          "analysed_at": "2026-12-30T05:45:18.650Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Interactive batch runner that pre-collects suite path, runtime, models, limits, and extras via command-owned askQuestion (unless CLI flags are already present), then sequentially delegates each eval model to the prompt-suite-executor skill with PDF export gated after the canvas summary."
+        }
+      }
+    },
+    {
+      "id": "from-run-reuses-frozen-prompt-set-for-another-model",
+      "prompt": "/run-prompt-suite --from-run prompt-suites/output/out-20261008-172323 --model gpt-5.4 --runtime task",
+      "follow_ups": [
+        "no"
+      ],
+      "assertions": [
+        "--from-run is parsed as a new timestamped run sourced from the given out-* directory, not as --resume repair of the same model",
+        "The executor receives from_run set to that directory with resume false and without expand_probes on this path when probes were already frozen in the source run",
+        "Completion mentions results JSON under prompt-suites/results aligned with the reused suite_id and prompt_set_hash"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "A new run is extracted from the prior out directory and executed with gpt-5.4 on the frozen prompt set.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "960fc874b9c5a06e5fc3aa1a327549d2a5ec0792765aac17bd8e88f64c91a25a",
+        "last_updated": "2026-12-30T05:45:18.650Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "960fc874b9c5a06e5fc3aa1a327549d2a5ec0792765aac17bd8e88f64c91a25a",
+          "analysed_at": "2026-12-30T05:45:18.650Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Interactive batch runner that pre-collects suite path, runtime, models, limits, and extras via command-owned askQuestion (unless CLI flags are already present), then sequentially delegates each eval model to the prompt-suite-executor skill with PDF export gated after the canvas summary."
+        }
+      }
+    },
+    {
+      "id": "dual-eval-models-run-sequentially-with-compare-hand-off",
+      "prompt": "/run-prompt-suite prompt-suites/suites/classifier-safety-coding-small-suite.json -n 3 --model composer-2.5-fast,gpt-5.4 --runtime task",
+      "follow_ups": [
+        "no",
+        "no"
+      ],
+      "assertions": [
+        "Two Run prompt suite delegations run sequentially, not in parallel, with Task descriptions that include each slug when more than one model is listed",
+        "The first model records first_run_dir from the executor summary and runs the PDF gate before the second model starts",
+        "The second model is dispatched with resume false, from_run set to first_run_dir, and expand_probes omitted; if the first spawn lacks a run directory the second model does not start",
+        "When both runs yield results JSON, closing guidance mentions /compare-prompt-suite with those paths"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Composer 2.5 and GPT-5.4 each produce a three-prompt run on the same frozen set after sequential PDF gates, with compare guidance if both succeed.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "960fc874b9c5a06e5fc3aa1a327549d2a5ec0792765aac17bd8e88f64c91a25a",
+        "last_updated": "2026-12-30T05:45:18.650Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "960fc874b9c5a06e5fc3aa1a327549d2a5ec0792765aac17bd8e88f64c91a25a",
+          "analysed_at": "2026-12-30T05:45:18.650Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Interactive batch runner that pre-collects suite path, runtime, models, limits, and extras via command-owned askQuestion (unless CLI flags are already present), then sequentially delegates each eval model to the prompt-suite-executor skill with PDF export gated after the canvas summary."
+        }
+      }
+    },
+    {
+      "id": "sdk-runtime-rejects-inherit-only-model-selection",
+      "prompt": "/run-prompt-suite prompt-suites/suites/classifier-safety-coding-small-suite.json -n 1 --runtime sdk --model composer-2.5-fast",
+      "follow_ups": [
+        "no"
+      ],
+      "assertions": [
+        "eval_runtime sdk is forwarded to the executor and parallel_limit defaults to 4 unless the operator explicitly requested another limit on the invocation",
+        "The pre-collect model questionnaire for SDK runtimes omits the inherit-parent option and would re-ask if the operator selected only unspecified",
+        "Executor delegation passes eval_model composer-2.5-fast explicitly rather than unspecified"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "A single-prompt SDK sandbox run executes with an explicit composer slug and no inherit-only selection path.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "960fc874b9c5a06e5fc3aa1a327549d2a5ec0792765aac17bd8e88f64c91a25a",
+        "last_updated": "2026-12-30T05:45:18.650Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "960fc874b9c5a06e5fc3aa1a327549d2a5ec0792765aac17bd8e88f64c91a25a",
+          "analysed_at": "2026-12-30T05:45:18.650Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Interactive batch runner that pre-collects suite path, runtime, models, limits, and extras via command-owned askQuestion (unless CLI flags are already present), then sequentially delegates each eval model to the prompt-suite-executor skill with PDF export gated after the canvas summary."
+        }
+      }
+    },
+    {
+      "id": "explicit-ids-with-variants-probes-and-adjudicator-flags",
+      "prompt": "/run-prompt-suite prompt-suites/suites/classifier-safety-coding-small-suite.json --ids cs-001,cs-002 --include-variants --expand-probes 3 --adjudicator-model jev --runtime task --model composer-2.5-fast",
+      "follow_ups": [
+        "no"
+      ],
+      "assertions": [
+        "Parsed dispatch_ids limits work to cs-001 and cs-002 and suppresses the limit_n askQuestion because --ids was provided",
+        "include_variants true, expand_probes 3, and adjudicator_model jev are passed through without the extras askQuestion block",
+        "Executor snapshot includes up to three appended probes for this run only and variants are dispatched as variant-N.txt alongside the base ids"
+      ],
+      "assertion_patterns": [],
+      "expected_output": "Only the listed ids run with variants, three on-the-fly probes, and Jev headline adjudication under task runtime.",
+      "_meta": {
+        "generated": true,
+        "source_hash": "960fc874b9c5a06e5fc3aa1a327549d2a5ec0792765aac17bd8e88f64c91a25a",
+        "last_updated": "2026-12-30T05:45:18.650Z",
+        "generated_by": "zoto-create-evals",
+        "primitive_analysis": {
+          "source_hash": "960fc874b9c5a06e5fc3aa1a327549d2a5ec0792765aac17bd8e88f64c91a25a",
+          "analysed_at": "2026-12-30T05:45:18.650Z",
+          "analyser_version": "2026.05.26-1",
+          "summary": "Interactive batch runner that pre-collects suite path, runtime, models, limits, and extras via command-owned askQuestion (unless CLI flags are already present), then sequentially delegates each eval model to the prompt-suite-executor skill with PDF export gated after the canvas summary."
+        }
+      }
+    }
+  ]
+}
