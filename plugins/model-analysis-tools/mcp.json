@@ -6,8 +6,7 @@
       "command": "node",
       "args": [
         "${CURSOR_PLUGIN_ROOT}/mcp/server.mjs"
-      ],
-      "cwd": "${CURSOR_PLUGIN_ROOT}"
+      ]
     }
   }
 }
