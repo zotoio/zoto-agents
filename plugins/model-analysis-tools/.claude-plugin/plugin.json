@@ -1,0 +1,19 @@
+{
+  "name": "model-analysis-tools",
+  "version": "0.3.0",
+  "description": "Compare model behaviour across the categories of a domain theme pack and suite. Generate topic-level scenarios, run the same frozen set on each model, and write detailed reports. Isolated workers answer frozen catalogs. Code applies deterministic checks. Jev, through @typesafe-ai/sdk, is the default headline judge.",
+  "author": {
+    "name": "zotoio",
+    "email": "plugins@zotoio.com"
+  },
+  "homepage": "https://analysis.botz.ai",
+  "repository": "https://github.com/zotoio/zoto-agents",
+  "license": "MIT",
+  "keywords": [
+    "agent-plugins",
+    "prompt-suites",
+    "model-eval",
+    "jev",
+    "typesafe"
+  ]
+}
