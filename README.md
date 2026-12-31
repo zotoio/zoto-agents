@@ -14,7 +14,7 @@ Monorepo for Cursor plugins by [zotoio](https://github.com/zotoio).
 | [botz-mcp-swarm](plugins/botz-mcp-swarm/) | Skills for the botz MCP Swarm CLI, local by default: introspect MCP servers, generate and run test suites (contract checks, evals, load), diagnose and optimise on this machine. Botz platform mode (central server, remote runs, workers) is opt-in. |
 | [crux-compress](plugins/crux-compress/) | CRUX-Compress as a plugin: compress rules, code, images, and web pages into CRUX notation, with CRUX memories and meditation. |
 | [zoto-botz-skills](plugins/zoto-botz-skills/) | Consume governed skills and subagents from the hosted botz.ai MCP server (`https://mcp.botz.ai/mcp`, OAuth) with zero-drift guid+version pinning and CRUX-compressed downloads. Local-first optimisation loop: capture defaults to local-only logs, ranks token-efficiency, and keeps quality as a floor. |
-| [open-game-studio](plugins/open-game-studio/) | Open Game Studio (D20): idea-to-ship game agent plugin with 19 skills over 44 security-reviewed open-source repositories. |
+| [D20-games](plugins/open-game-studio/) | D20-games (`open-game-studio` plugin id): idea-to-ship game agent plugin with 19 skills over 44 security-reviewed open-source repositories. |
 | [model-analysis-tools](plugins/model-analysis-tools/) | Prompt-suite model evaluations: theme packs, isolated workers, deterministic checks, Jev headline judging, CLI, and analysis MCP. Snapshot synced from `zotoio/model-analysis-tools`. |
 
 ## Install
@@ -27,9 +27,9 @@ Monorepo for Cursor plugins by [zotoio](https://github.com/zotoio).
 
 Each plugin carries a manifest per client: `.cursor-plugin/plugin.json`, `.claude-plugin/plugin.json`, and an [Agent Plugins](https://agent-plugins.org/) `plugin.json` with OpenAI metadata under `extensions["com.openai"]`. Skills work in every client. Cursor-format hooks and `.mdc` rules apply only in Cursor.
 
-### User-Level Install (Open Game Studio + CRUX + Spec System)
+### User-Level Install (D20-games + CRUX + Spec System)
 
-To install, verify, and update `open-game-studio` (D20), `crux-compress` (with CRUX memories), and `zoto-spec-system` together as user-level Cursor plugins (`~/.cursor/plugins/local/`) — working in any repository outside `zoto-agents`:
+To install, verify, and update **D20-games** (`open-game-studio` plugin id), `crux-compress` (with CRUX memories), and `zoto-spec-system` together as user-level Cursor plugins (`~/.cursor/plugins/local/`) — working in any repository outside `zoto-agents`:
 
 ```bash
 node scripts/user-plugins.mjs install

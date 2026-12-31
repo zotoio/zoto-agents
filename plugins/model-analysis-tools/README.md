@@ -1,6 +1,6 @@
 # Model Analysis Tools
 
-Marketplace snapshot of [zotoio/model-analysis-tools](https://github.com/zotoio/model-analysis-tools), packaged like Open Game Studio: this repository is the plugin source, and `zoto-agents` publishes the installable plugin.
+Marketplace snapshot of [zotoio/model-analysis-tools](https://github.com/zotoio/model-analysis-tools), packaged like D20-games: this repository is the plugin source, and `zoto-agents` publishes the installable plugin.
 
 Design, run, score, and compare structured prompt-suite evaluations. Theme packs define the eval kind. Isolated workers answer frozen catalogs. Code applies deterministic checks. Jev is the default headline judge.
 
