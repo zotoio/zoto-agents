@@ -1,6 +1,6 @@
 {
   "name": "@zoto-agents/model-analysis-tools",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Model Analysis Tools plugin packaged for the zoto-agents marketplace (synced from zotoio/model-analysis-tools).",

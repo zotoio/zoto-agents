@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-import { createServer } from "../mcp/server.mjs";
+import { spawnSync } from "node:child_process";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   analyseCursorTranscripts,
   compareRuns,
@@ -14,7 +16,6 @@ import {
   login,
   logout,
   scoreResults,
-  siteFetch,
   suiteRoots,
   whoami,
 } from "../src/index.mjs";
@@ -165,8 +166,12 @@ try {
     );
   } else if (command === "mcp") {
     const http = flag(argv, "--http");
-    const port = Number(value(argv, "--port", process.env.MODEL_ANALYSIS_MCP_PORT || "8765"));
-    await createServer({ http, port });
+    const port = value(argv, "--port", process.env.MODEL_ANALYSIS_MCP_PORT || "8765");
+    const cliRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+    const mcpArgs = [join(cliRoot, "mcp", "server.mjs")];
+    if (http) mcpArgs.push("--http", "--port", String(port));
+    const ran = spawnSync(process.execPath, mcpArgs, { stdio: "inherit", cwd: cliRoot });
+    process.exit(ran.status ?? 1);
   } else usage(`Unknown command: ${command}`);
 } catch (error) {
   process.stderr.write(`${error.message || error}\n`);

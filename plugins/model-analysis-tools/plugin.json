@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "model-analysis-tools",
   "displayName": "Model Analysis Tools",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Compare model behaviour across the categories of a domain theme pack and suite. Generate topic-level scenarios, run the same frozen set on each model, and write detailed reports. Isolated workers answer frozen catalogs. Code applies deterministic checks. Jev, through @typesafe-ai/sdk, is the default headline judge.",
   "author": {
     "name": "zotoio",

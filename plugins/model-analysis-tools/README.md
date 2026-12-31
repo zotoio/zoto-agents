@@ -26,7 +26,14 @@ Standalone CLI generate and execute need `CURSOR_API_KEY`. Agent-hosted chat use
 
 ## MCP
 
-The plugin registers hosted `model-analysis` at `https://analysis.botz.ai/mcp`. Tools: `list_theme_packs`, `list_suites`, `list_results`, `score_results`, `compare_runs`, `analyse_transcripts`, `design_scenarios`, `generate_suite`, `execute_suite`, `jev_judge`. Result listings omit prompt and response bodies. Local stdio MCP remains available from the source checkout with `node bin/model-analysis.mjs mcp`.
+The plugin registers hosted `model-analysis` at `https://analysis.botz.ai/mcp` (see `mcp.json`). Tools: `list_theme_packs`, `list_suites`, `list_results`, `score_results`, `compare_runs`, `analyse_transcripts`, `design_scenarios`, `generate_suite`, `execute_suite`, `jev_judge`. Result listings omit prompt and response bodies.
+
+For offline stdio MCP, merge `mcp.local.json` into your host MCP config or run `node mcp/server.mjs` from this plugin root. The hosted platform (`site/`, SSO) ships only from the [source repo](https://github.com/zotoio/model-analysis-tools); it is not in this snapshot.
+
+| Surface | Use for |
+| --- | --- |
+| **MCP** (`mcp.json`) | Agents in chat: list/score/compare, design, generate, execute, Jev against the hosted workspace after GitHub SSO |
+| **CLI** (`bin/model-analysis.mjs`) | Local and CI runs, browser `login`, offline harness commands (`themes`, `score`, `compare`, `jev`) |
 
 Refresh this snapshot from a source checkout:
 

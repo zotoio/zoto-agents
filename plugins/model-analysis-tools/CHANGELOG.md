@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Split surfaces: hosted MCP platform (`analysis.botz.ai`, `mcp.json`) vs plugin client snapshot (skills, CLI, `mcp.local.json` stdio option). Platform `site/` code is not packaged into the marketplace plugin.
+- Move shared MCP tool wiring to `src/mcp-server.mjs`; `bin/model-analysis.mjs` and `mcp/server.mjs` are separate entry points with no cross-imports.
+- Document CLI vs MCP responsibilities (local/CI vs in-chat agents), mirroring the botz hosted-MCP + separate CLI pattern.
+- Add `Dockerfile` and `site/HOSTING.md` for container deployment to zoto-sites.
+
 ## 0.2.0
 
 - Host analysis MCP, results studio, score, and compare on analysis.botz.ai.
