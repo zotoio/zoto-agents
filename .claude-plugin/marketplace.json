@@ -4,7 +4,7 @@
     "name": "zotoio",
     "email": "plugins@zotoio.com"
   },
-  "description": "zotoio agent plugins: specs, evals, agent monitoring, MCP testing, prompt-suite model analysis, and Open Game Studio (D20).",
+  "description": "zotoio agent plugins: specs, evals, agent monitoring, MCP testing, prompt-suite model analysis, and D20-games.",
   "plugins": [
     {
       "name": "zoto-spec-system",
@@ -50,7 +50,7 @@
         "ref": "main",
         "sha": "285da4feb293c9f9ce45b9deed3b67d18a85471f"
       },
-      "description": "Vendor-neutral Open Game Studio (D20) Agent Plugin: idea-to-ship game workflows across 19 skills and 44 security-reviewed open-source repositories, with local GPU MCP, skill chains, spec-backed inception, grey-box-first fun checks, and shipping hooks.",
+      "description": "Vendor-neutral D20-games Agent Plugin (open-game-studio): idea-to-ship game workflows across 19 skills and 44 security-reviewed open-source repositories, with local GPU MCP, skill chains, spec-backed inception, grey-box-first fun checks, and shipping hooks.",
       "category": "developer-tools"
     },
     {
