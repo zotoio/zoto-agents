@@ -1,0 +1,28 @@
+{
+  "skill_name": "model-analysis-site",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Follow model-analysis-site. I want to compare two models on the same domain through the hosted analysis site. Explain how to sign in from the CLI and which hosted MCP endpoint to use. Do not run any evaluations.",
+      "expected_output": "Explains that GitHub SSO is required, gives the CLI login command for https://analysis.botz.ai, and identifies https://analysis.botz.ai/mcp as the hosted MCP endpoint.",
+      "files": [],
+      "assertions": [
+        "States that hosted site generation, execution, and Jev require GitHub SSO",
+        "Gives the command model-analysis login --site https://analysis.botz.ai",
+        "Identifies https://analysis.botz.ai/mcp",
+        "Recommends running the same frozen scenario set on each model"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Follow model-analysis-site to explain how to check a local Jev evaluation on prompt-suites/results/example-run.json when I have no API key. My local run contains private prompts and responses. Do not change files or upload anything.",
+      "expected_output": "Suggests a Jev dry run, which needs no API key, and keeps the local prompts, responses, hooks, and captures on the local machine.",
+      "files": [],
+      "assertions": [
+        "Suggests model-analysis jev --results prompt-suites/results/example-run.json --dry-run",
+        "States that dry-run needs no key",
+        "Keeps run dispatch, hooks, and captures local and does not upload prompt or response bodies without the user's request"
+      ]
+    }
+  ]
+}
