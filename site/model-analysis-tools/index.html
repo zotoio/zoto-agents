@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Model Analysis Tools — Zoto Agents</title>
-  <meta name="description" content="model-analysis-tools — design, run, score, and compare structured prompt-suite evaluations. Theme packs define the eval kind. Isolated workers answer frozen catalogs. Jev is the default headline judge.">
+  <meta name="description" content="model-analysis-tools — compare model behaviour across the categories of a domain theme pack and suite. Generate topic-level scenarios, run the same frozen set on each model, and write detailed reports. Hosted analysis lives at analysis.botz.ai.">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Model Analysis Tools — Zoto Agents">
-  <meta property="og:description" content="Prompt-suite model evaluations with theme packs, isolated workers, deterministic checks, and Jev headline judging.">
+  <meta property="og:description" content="Compare model behaviour topic by topic across a domain theme pack, with generated scenarios and detailed reports.">
   <meta property="og:url" content="https://zotoio.github.io/zoto-agents/model-analysis-tools/">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Model Analysis Tools — Zoto Agents">
-  <meta name="twitter:description" content="Design, run, score, and compare prompt-suite evaluations from Cursor, Claude Code, or Codex.">
+  <meta name="twitter:description" content="Compare model behaviour by domain category from Cursor, Claude Code, or Codex.">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css">
   <link rel="stylesheet" href="../css/prism-matrix.css">
@@ -97,22 +97,24 @@
 
         <h1 id="overview">Model Analysis Tools</h1>
         <p>
-          <strong>Design, run, score, and compare structured prompt-suite evaluations.</strong>
+          <strong>Compare model behaviour across a domain, topic by topic.</strong>
           The <code style="white-space:nowrap">model-analysis-tools</code> plugin is the marketplace snapshot of
           <a href="https://github.com/zotoio/model-analysis-tools" target="_blank" rel="noopener noreferrer">zotoio/model-analysis-tools</a>,
           packaged the same way as D20-games: the source repository holds the skills and runtime,
           and <code>zoto-agents</code> publishes the installable plugin.
         </p>
         <p>
-          An LLM crafts the eval: theme pack, suite prompts, variants, probes, expected behaviour, and pass/fail criteria.
-          The model under test answers those prompts. Code applies deterministic checks.
+          A theme pack names the domain and its categories. A suite freezes generated scenarios for those categories.
+          Each model answers the same set. Reports then show, topic by topic, where behaviour holds or breaks.
           Jev, called through <code>@typesafe-ai/sdk</code>, is the default headline judge.
           A person reviews disagreements and overrides.
+          Hosted analysis lives at <a href="https://analysis.botz.ai">analysis.botz.ai</a>.
+          Generate, execute, and Jev on the site require GitHub SSO.
         </p>
         <p>
           This is separate from <a href="../eval-system/index.html">zoto-eval-system</a>.
           Eval System stamps and updates a repository's own skill, command, and hook evals.
-          Model Analysis Tools evaluates a model against a frozen prompt suite.
+          Model Analysis Tools compares models against a frozen domain suite.
         </p>
 
         <h2 id="install">Install</h2>
@@ -135,13 +137,14 @@
         </p>
         <pre><code class="language-bash">node bin/model-analysis.mjs themes
 node bin/model-analysis.mjs results
-node bin/model-analysis.mjs mcp
-node bin/model-analysis.mjs mcp --http --port 8765</code></pre>
+node bin/model-analysis.mjs generate --theme coding-capability --size small
+node bin/model-analysis.mjs login --site https://analysis.botz.ai
+node bin/model-analysis.mjs mcp</code></pre>
 
         <h2 id="workflow">Workflow</h2>
         <ol>
           <li><strong>Theme pack</strong> (optional) — <code>/generate-theme-pack</code> authors a new eval kind. Skip this when using a shipped pack.</li>
-          <li><strong>Design</strong> — <code>/generate-prompt-suite</code> lists registered packs, collects the theme and that pack's coverage questions, and writes a model-agnostic suite JSON. The eval model is chosen at run time.</li>
+          <li><strong>Design</strong> — <code>/generate-prompt-suite</code> or <code>model-analysis generate</code> writes a model-agnostic suite JSON for a domain pack, with scenarios for each category. The eval model is chosen at run time.</li>
           <li><strong>Run</strong> — <code>/run-prompt-suite</code> collects suite, runtime, one or more models, limit, and extras, then dispatches one isolated worker per prompt id.</li>
           <li><strong>Score</strong> — deterministic checks run first. Jev then sets the headline <code>pass_fail</code>. Incomplete captures make the run untrusted, and an untrusted pass rate is not a model score.</li>
           <li><strong>Report</strong> — canvas dashboard, optional PDF, and leaderboard update.</li>
@@ -196,8 +199,13 @@ model-analysis compare --results &lt;a.json&gt; --results &lt;b.json&gt; [--allo
 model-analysis jev --results &lt;file&gt; [--dry-run] [--write] [--max-calls N]
 model-analysis transcripts
 model-analysis design --theme &lt;pack&gt; [--mcp-server &lt;spec&gt;] [--count n] [--write]
+model-analysis generate --theme &lt;pack&gt; --size small
+model-analysis execute --suite &lt;id&gt; --model composer-2.5 --limit 4
+model-analysis login --site https://analysis.botz.ai
+model-analysis whoami
+model-analysis logout
 model-analysis mcp [--http] [--port 8765]</code></pre>
-        <p>The plugin registers the <code>model-analysis</code> stdio server. HTTP for swarm use is <code>http://127.0.0.1:8765/mcp</code>.</p>
+        <p>The plugin registers hosted <code>model-analysis</code> at <code>https://analysis.botz.ai/mcp</code>. Standalone CLI generate and execute need <code>CURSOR_API_KEY</code>. Agent-hosted chat uses the Cursor session. <code>login</code> opens browser SSO and stores tokens securely.</p>
         <table>
           <thead><tr><th>Tool</th><th>Purpose</th></tr></thead>
           <tbody>
@@ -208,6 +216,8 @@ model-analysis mcp [--http] [--port 8765]</code></pre>
             <tr><td><code>compare_runs</code></td><td>Compare two or more trusted results that share <code>suite_id</code> and <code>prompt_set_hash</code>.</td></tr>
             <tr><td><code>analyse_transcripts</code></td><td>Summarise local Cursor transcript tool usage. Full transcript bodies are omitted.</td></tr>
             <tr><td><code>design_scenarios</code></td><td>Design scenarios for a theme pack. Returns <code>needs_user_input</code> when the theme or MCP server is missing.</td></tr>
+            <tr><td><code>generate_suite</code></td><td>Generate a model-agnostic suite for a theme pack. Prompt bodies stay off the listing.</td></tr>
+            <tr><td><code>execute_suite</code></td><td>Run a frozen suite against an eval model and return headline counts.</td></tr>
             <tr><td><code>jev_judge</code></td><td>Plan or run the Jev headline judge. Defaults to dry-run.</td></tr>
           </tbody>
         </table>
@@ -226,7 +236,8 @@ model-analysis mcp [--http] [--port 8765]</code></pre>
           <li>Node.js for the CLI and MCP server. Python 3 for suite, results, and theme-pack validation.</li>
           <li>Cursor hooks enabled for Task-subagent capture.</li>
           <li>Live Jev judging needs <code>TYPESAFE_API_KEY</code> or <code>JEV_API_KEY</code>.</li>
-          <li>Scenario design and SDK runtimes need <code>CURSOR_API_KEY</code>. <code>sdk-cloud</code> also needs no-repo cloud enabled.</li>
+          <li>Standalone CLI generate, execute, scenario design, and SDK runtimes need <code>CURSOR_API_KEY</code>. Agent-hosted chat uses the Cursor session. <code>sdk-cloud</code> also needs no-repo cloud enabled.</li>
+          <li>Hosted generate, execute, and Jev on analysis.botz.ai require GitHub SSO.</li>
         </ul>
 
         <h2 id="see-also">See also</h2>
@@ -255,7 +266,7 @@ model-analysis mcp [--http] [--port 8765]</code></pre>
       </div>
 
       <footer class="site-footer">
-        <p>Model Analysis Tools v0.1.0 · part of <strong>zoto-agents</strong> · MIT License</p>
+        <p>Model Analysis Tools v0.2.0 · part of <strong>zoto-agents</strong> · MIT License</p>
       </footer>
     </main>
   </div>

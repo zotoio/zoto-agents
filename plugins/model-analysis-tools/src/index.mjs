@@ -14,7 +14,10 @@ export {
 } from "./paths.mjs";
 export { analyseCursorTranscripts } from "./transcripts.mjs";
 export { designScenarios, needsDesignInput, scenariosToSuitePrompts } from "./design-scenarios.mjs";
-export { loadWorkspaceEnv } from "./env.mjs";
+export { executeSuite, generateSuite, resolveSuitePath } from "./hosted-eval.mjs";
+export { agentHostedChat, cursorApiKey, loadWorkspaceEnv, resolveCursorInferenceKey } from "./env.mjs";
+export { currentAccessToken, defaultSite, login, logout, siteFetch, whoami } from "./oauth-client.mjs";
+export { credentialStoreStatus } from "./secure-store.mjs";
 
 function resolveResultsPath(input, workspace = workspaceRoot()) {
   if (!input) throw new Error("results path is required");

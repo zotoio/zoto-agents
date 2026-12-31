@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
-import { workspaceRoot } from "./paths.mjs";
+import { toolkitRoot, workspaceRoot } from "./paths.mjs";
 
 const require = createRequire(import.meta.url);
 
@@ -33,13 +33,41 @@ function loadEnvFile(path) {
 }
 
 export function loadWorkspaceEnv(workspace = workspaceRoot()) {
-  for (const name of [".env.local", ".env"]) {
-    const path = join(workspace, name);
-    if (existsSync(path)) loadEnvFile(path);
+  const roots = [workspace];
+  const toolkit = toolkitRoot();
+  if (toolkit && toolkit !== workspace) roots.push(toolkit);
+  for (const root of roots) {
+    for (const name of [".env.local", ".env"]) {
+      const path = join(root, name);
+      if (existsSync(path)) loadEnvFile(path);
+    }
   }
 }
 
 export function cursorApiKey(env = process.env) {
-  const key = String(env.CURSOR_API_KEY || "").trim();
+  const key = String(env.CURSOR_API_KEY || env.GROK_BUILD_API_KEY || "").trim();
   return key || null;
+}
+
+export function agentHostedChat(env = process.env) {
+  return Boolean(
+    String(env.CURSOR_AGENT || "").trim() ||
+      String(env.CURSOR_CONVERSATION_ID || "").trim() ||
+      String(env.CURSOR_PLUGIN_ROOT || "").trim(),
+  );
+}
+
+export function resolveCursorInferenceKey({
+  apiKey = null,
+  agentFactory = null,
+  env = process.env,
+  action = "run Cursor inference",
+} = {}) {
+  if (agentFactory) return apiKey || undefined;
+  const key = apiKey ?? cursorApiKey(env);
+  if (key) return key;
+  if (agentHostedChat(env)) return undefined;
+  throw new Error(
+    `CURSOR_API_KEY is required to ${action} when the CLI runs standalone. Agent-hosted chat uses the Cursor session.`,
+  );
 }

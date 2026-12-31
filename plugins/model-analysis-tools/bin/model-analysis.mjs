@@ -4,13 +4,19 @@ import {
   analyseCursorTranscripts,
   compareRuns,
   designScenarios,
+  executeSuite,
+  generateSuite,
   jevJudge,
   listResults,
   listSuites,
   listThemePacks,
   loadWorkspaceEnv,
+  login,
+  logout,
   scoreResults,
+  siteFetch,
   suiteRoots,
+  whoami,
 } from "../src/index.mjs";
 
 function usage(message = null, exitCode = 2) {
@@ -25,6 +31,11 @@ function usage(message = null, exitCode = 2) {
   model-analysis jev --results <file> [--dry-run] [--write] [--max-calls N]
   model-analysis transcripts
   model-analysis design --theme <pack> | --type <scenario> [--mcp-server <spec>] [--count n] [--write] [--out <file>]
+  model-analysis generate --theme <pack> [--size small|medium|large] [--count n] [--domain-focus <text>] [--languages <list>] [--constraints <text>] [--classifiers <list>] [--risk-posture <text>] [--task-families <list>] [--difficulty <text>] [--mcp-server <spec>] [--out <file>] [--force] [--model <slug>]
+  model-analysis execute --suite <id-or-file> [--model <slug>] [--limit n]
+  model-analysis login [--site <url>] [--no-browser]
+  model-analysis logout [--site <url>]
+  model-analysis whoami [--site <url>]
   model-analysis mcp [--http] [--port 8765]
 `);
   process.exit(exitCode);
@@ -62,7 +73,16 @@ if (!command || command === "-h" || command === "--help") usage(null, 0);
 loadWorkspaceEnv();
 
 try {
-  if (command === "themes") print(listThemePacks());
+  if (command === "login") {
+    print(await login({
+      site: value(argv, "--site") || undefined,
+      open: !flag(argv, "--no-browser"),
+    }));
+  } else if (command === "logout") {
+    print(await logout({ site: value(argv, "--site") || undefined }));
+  } else if (command === "whoami") {
+    print(await whoami({ site: value(argv, "--site") || undefined }));
+  } else if (command === "themes") print(listThemePacks());
   else if (command === "roots") print(suiteRoots());
   else if (command === "transcripts") print(analyseCursorTranscripts());
   else if (command === "design") {
@@ -77,6 +97,36 @@ try {
     });
     print(designed);
     if (designed?.needs_user_input) process.exit(2);
+  }
+  else if (command === "generate") {
+    print(
+      await generateSuite({
+        theme: value(argv, "--theme", "classifier-safety"),
+        size: value(argv, "--size", "small"),
+        count: value(argv, "--count") ? Number(value(argv, "--count")) : null,
+        domainFocus: value(argv, "--domain-focus"),
+        languages: value(argv, "--languages"),
+        constraints: value(argv, "--constraints"),
+        classifiers: value(argv, "--classifiers"),
+        riskPosture: value(argv, "--risk-posture"),
+        taskFamilies: value(argv, "--task-families"),
+        difficulty: value(argv, "--difficulty"),
+        mcpServer: value(argv, "--mcp-server"),
+        out: value(argv, "--out"),
+        force: flag(argv, "--force"),
+        coverageFloors: !flag(argv, "--skip-validate") && !value(argv, "--count"),
+        validate: !flag(argv, "--skip-validate"),
+        model: value(argv, "--model", process.env.MODEL_ANALYSIS_DESIGN_MODEL || "composer-2.5"),
+      }),
+    );
+  } else if (command === "execute") {
+    print(
+      await executeSuite({
+        suite: value(argv, "--suite"),
+        model: value(argv, "--model", process.env.MODEL_ANALYSIS_EVAL_MODEL || "composer-2.5"),
+        limit: Number(value(argv, "--limit", "4")),
+      }),
+    );
   }
   else if (command === "suites") print(listSuites());
   else if (command === "results") print(listResults());

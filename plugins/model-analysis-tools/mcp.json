@@ -2,15 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.1.0/mcp.schema.json",
   "mcpServers": {
     "model-analysis": {
-      "type": "stdio",
-      "command": "node",
-      "args": [
-        "${CURSOR_PLUGIN_ROOT}/mcp/server.mjs"
-      ],
-      "cwd": "${CURSOR_PLUGIN_ROOT}",
-      "env": {
-        "MODEL_ANALYSIS_ROOT": "${CURSOR_PLUGIN_ROOT}"
-      }
+      "url": "https://analysis.botz.ai/mcp"
     }
   }
 }
