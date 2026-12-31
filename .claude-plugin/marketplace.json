@@ -56,7 +56,7 @@
     {
       "name": "model-analysis-tools",
       "source": "./plugins/model-analysis-tools",
-      "description": "Design, run, score, and compare structured prompt-suite evaluations against AI models. Theme packs define the eval kind. Isolated workers answer frozen catalogs. Code applies deterministic checks. Jev is the default headline judge.",
+      "description": "Compare model behaviour across the categories of a domain theme pack and suite. Generate topic-level scenarios, run the same frozen set on each model, and write detailed reports. Jev is the default headline judge.",
       "category": "developer-tools"
     }
   ]
