@@ -6,9 +6,11 @@
 """Client-side paired evaluation of @live vs @canary skill versions.
 
 Quality is a floor: a token or speed win with a quality regression is a fail.
-Pass iff canary quality is not worse than live (within --quality-floor) AND
-(canary tokens drop by --min-token-reduction OR wall time drops by
---min-speed-improvement) AND fixture_count >= --min-samples.
+Failed or timed-out host runs count as quality 0 and do not contribute token or
+wall averages used for pass thresholds. Pass iff each variant has at least one
+successful run, canary quality is not worse than live (within --quality-floor),
+AND (canary tokens drop by --min-token-reduction OR wall time drops by
+--min-speed-improvement on successful runs only) AND fixture_count >= --min-samples.
 
 Jev DEFAULT_ASSERTIONS are defined in src/botz_mcp/genai/jev.py (do not treat
 this docstring as the source of truth). Client-side re-expression used when
@@ -79,11 +81,14 @@ TOKEN_SENTINEL_RE = re.compile(
 )
 HELP_EPILOG = """
 Quality is a floor, not a silent trade. verdict=pass only when:
-  canary.avg_quality >= live.avg_quality - quality_floor
+  live.worked >= 1 AND canary.worked >= 1
+  AND canary.avg_quality >= live.avg_quality - quality_floor
+      (avg_quality treats failed/timeout runs as 0)
   AND (canary.avg_tokens <= (1 - min_token_reduction) * live.avg_tokens
        OR canary.avg_wall_ms <= (1 - min_speed_improvement) * live.avg_wall_ms)
+      where avg_tokens and avg_wall_ms include successful runs only
   AND fixture_count >= min_samples
-A token or speed win with a quality regression is fail.
+A token or speed win with a quality regression or with no successful runs is fail.
 
 Host LLM contract: --host-llm is a command template (e.g. "cursor-agent --stdin").
 The harness writes the prompt (skill body + fixture input) to the command stdin
@@ -578,19 +583,26 @@ def grade(
 def aggregate_variant(runs: list[dict[str, Any]]) -> dict[str, Any]:
     tokens = [float(r["tokens_total"]) for r in runs]
     walls = [float(r["wall_ms"]) for r in runs]
-    qualities = [float(r["quality"]) for r in runs]
-    worked = sum(1 for r in runs if r["outcome"] == "ok")
-    failed = sum(1 for r in runs if r["outcome"] != "ok")
+    qualities = [
+        float(r["quality"]) if r.get("outcome") == "ok" else 0.0 for r in runs
+    ]
+    ok_runs = [r for r in runs if r.get("outcome") == "ok"]
+    ok_tokens = [float(r["tokens_total"]) for r in ok_runs]
+    ok_walls = [float(r["wall_ms"]) for r in ok_runs]
+    worked = len(ok_runs)
+    failed = len(runs) - worked
     sources = {r.get("tokens_source") for r in runs}
     tokens_source = (
         "host" if sources == {"host"} else ("estimate" if sources == {"estimate"} else "mixed")
     )
     n = max(1, len(runs))
+    ok_n = len(ok_runs)
     return {
-        "avg_tokens": sum(tokens) / n if runs else 0.0,
+        # Threshold comparisons use successful runs only so cheap failures cannot pass.
+        "avg_tokens": sum(ok_tokens) / ok_n if ok_n else 0.0,
         "p50_tokens": percentile(tokens, 0.50),
         "p95_tokens": percentile(tokens, 0.95),
-        "avg_wall_ms": sum(walls) / n if runs else 0.0,
+        "avg_wall_ms": sum(ok_walls) / ok_n if ok_n else 0.0,
         "p50_wall_ms": percentile(walls, 0.50),
         "p95_wall_ms": percentile(walls, 0.95),
         "avg_quality": sum(qualities) / n if runs else 0.0,
@@ -613,6 +625,13 @@ def decide_verdict(
     min_speed = float(thresholds["min_speed_improvement"])
     min_samples = int(thresholds["min_samples"])
 
+    live_success_ok = int(live["worked"]) >= 1
+    canary_success_ok = int(canary["worked"]) >= 1
+    if not live_success_ok:
+        reasons.append("live has no successful evaluation runs")
+    if not canary_success_ok:
+        reasons.append("canary has no successful evaluation runs")
+
     quality_ok = float(canary["avg_quality"]) >= float(live["avg_quality"]) - quality_floor
     if not quality_ok:
         reasons.append(
@@ -623,8 +642,12 @@ def decide_verdict(
 
     live_tokens = float(live["avg_tokens"])
     live_wall = float(live["avg_wall_ms"])
-    token_ok = float(canary["avg_tokens"]) <= (1.0 - min_token) * live_tokens
-    speed_ok = float(canary["avg_wall_ms"]) <= (1.0 - min_speed) * live_wall
+    token_ok = live_success_ok and canary_success_ok and float(canary["avg_tokens"]) <= (
+        1.0 - min_token
+    ) * live_tokens
+    speed_ok = live_success_ok and canary_success_ok and float(canary["avg_wall_ms"]) <= (
+        1.0 - min_speed
+    ) * live_wall
     if not (token_ok or speed_ok):
         reasons.append(
             "neither token nor speed threshold met: "
@@ -638,7 +661,13 @@ def decide_verdict(
     if not samples_ok:
         reasons.append(f"fixture_count {fixture_count} < min_samples {min_samples}")
 
-    if quality_ok and (token_ok or speed_ok) and samples_ok:
+    if (
+        live_success_ok
+        and canary_success_ok
+        and quality_ok
+        and (token_ok or speed_ok)
+        and samples_ok
+    ):
         reasons.append("quality floor held and token or speed threshold met")
         return "pass", reasons
     return "fail", reasons
