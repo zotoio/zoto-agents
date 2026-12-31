@@ -24,7 +24,7 @@ search ──► select ──► use (get_compressed + batch resources) ──�
   rate (agent result scoring via sampling/createMessage + skill_feedback)
          │
          ▼
-  promote (automatic canary A/B promotion, MCP skill_promote for admins, or Console review)
+  promote (MCP skill_promote for admins, skill_promotion_submit, or Console review)
 ```
 
 ---
@@ -108,10 +108,10 @@ When a retrieved skill is close but fails an edge case, lacks a required flag, o
      }
      ```
 4. **Promote (`@canary` -> `@live`)**
-   - **Canary A/B Testing & Automatic Promotion**:
+   - **Canary A/B Testing (no automatic promotion)**:
      - Draft versions created via `skill_evolve` run in **Canary A/B mode** (`@live` = `vN`, `@canary` = `vN+1`).
-     - As agents execute and score `@canary` vs `@live` via `sampling/createMessage` result scoring and `skill_feedback`, the server tracks per-version Wilson-score lower bounds (`qsc.reliability`, `qsc.quality`, and latency/token deltas).
-     - Once `@canary` achieves statistically superior or equivalent ratings over the minimum sample window with zero security regressions, `botz-mcp` **automatically promotes** `@canary` (`vN+1`) to be the new `@live` version and broadcasts `notifications/resources/list_changed` and `notifications/resources/updated`.
+     - As agents execute and score `@canary` vs `@live` via `sampling/createMessage` result scoring and `skill_feedback`, the server records per-version scores. Feedback never promotes.
+     - Promotion requires paired-eval pass, canary A/B evidence, and explicit user confirmation, then `skill_promote` (admin) or `skill_promotion_submit` (non-admin).
    - **Immediate Promotion by Admin Clients via MCP (`skill_promote`)**:
      - Clients authenticated with an **admin** or **catalog steward** role (`bzt_` admin key or OAuth org owner/admin session) can immediately promote a draft or canary skill via MCP:
        ```json
