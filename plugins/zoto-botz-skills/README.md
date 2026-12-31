@@ -1,5 +1,10 @@
 # Botz Skills
 
+Repeated skill and MCP use burns tokens and wall time. This plugin measures
+that cost from local traces and offers an eval-proven cheaper skill at equal
+or higher quality. Quality is a floor, not a silent trade: a candidate that
+is cheaper or faster still fails if quality drops.
+
 Consume governed [Agent Skills](https://agentskills.io) and subagent definitions
 from the hosted [botz.ai](https://botz.ai) MCP server, with the plumbing hidden
 from the user. Docs: <https://zotoio.github.io/zoto-agents/botz-skills/>

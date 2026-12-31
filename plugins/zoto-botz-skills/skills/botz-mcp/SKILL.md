@@ -2,7 +2,7 @@
 name: botz-mcp
 description: Consume, stage, evolve, test, and install governed Agent Skills and subagent definitions from a botz-mcp server with zero-drift version pinning, canary A/B evaluation, and SHA-256 verification. Use whenever you need a capability you do not already have - follow the chained workflow (search -> select -> use -> feedback -> evolve/fork/create -> select @canary -> test -> rate -> promote), fetch unified CRUX bundles (skill_get_compressed / agent_get_compressed) or batched resources (skill_resources_get, skill_install, agent_install, or skill:// MCP resource templates with ETag/TTL caching), score outcomes via sampling/feedback, and promote verified versions.
 id: e15acdf95d3e485a93845e01468bb679
-version: 10
+version: 11
 compatibility: "Cursor, Claude Code, Codex, OpenClaw, and any MCP client supporting streamable HTTP (/mcp)"
 changelog:
 - 'v2: document whole-bundle CRUX serving and optional related-skill sourcing'
@@ -14,6 +14,7 @@ changelog:
 - 'v9: org/catalogue-first URIs - canonical botz://<org>/<catalogue>/skill|agent/<id> resources and /<org>/<catalogue>/skills|agents/<id> web paths; preferred_skill_uris are canonical; skill://, agent://, botz://skill/<id> and /skills/<name> forms are DEPRECATED (resolve only when unique, 301 over HTTP, ambiguity error otherwise)'
 - 'v7: add canonical chained & batched workflow reference (references/chained-workflows.md) covering search -> select -> use -> feedback -> evolve/fork/create -> select (@canary) -> test -> rate (sampling/feedback) -> promote, canary A/B testing (@live vs @canary), admin MCP promotion vs Console governance, and 24-hour generation quota graceful read-only degradation'
 - 'v10: add session-trace telemetry (metrics_session_*), explicit @canary vs @live lifecycle, skill_feedback score, skill_promotion_submit, botz-optimize-skills workflow; drop CRUX decompress primer'
+- 'v11: skill_feedback records canary scores only; promotion requires skill_promote or skill_promotion_submit after confirmation'
 ---
 
 # Consuming, evolving & installing skills via botz-mcp
@@ -51,8 +52,8 @@ search -> select -> use (get_compressed + batch resources) -> feedback
    - **Composite or net-new capability (`skill_combine` / `skill_request` / `agent_request`)**: Creates a new governed skill or subagent when `covered=false`.
 5. **Select `@canary`, Test, Rate & Promote (`select -> test -> rate -> promote`)**:
    - **Select & Test**: Fetch the new `@canary` draft explicitly (`skill_get_compressed(name, canary=true)` or `version=vN+1`, or `skill://{slug}@canary/SKILL.crux.md`), stage its resources, and run its validation scripts on real inputs.
-   - **Rate & Canary A/B Testing (`@live` vs `@canary`)**: Evolved draft versions enter canary A/B evaluation against the existing `@live` version. Agent result scoring via MCP `sampling/createMessage` and `skill_feedback(name, outcome, tokens, seconds, score)` scores each run. When the `@canary` draft achieves strong ratings over the sampling window with zero safety regressions, it is **automatically promoted** to `@live`.
-   - **Promote (`skill_promote` vs `skill_promotion_submit` vs Console)**: Authenticated **admin** clients can immediately promote a draft/canary version via MCP `skill_promote(name, catalog)`. Standard non-admin clients call `skill_promotion_submit(payload)` with paired-eval evidence, or rely on automatic canary promotion / operator approval in the Botz Web Console (`/admin#corpus` and `/console`).
+   - **Rate & Canary A/B Testing (`@live` vs `@canary`)**: Evolved draft versions enter canary A/B evaluation against the existing `@live` version. Agent result scoring via MCP `sampling/createMessage` and `skill_feedback(name, outcome, tokens, seconds, score)` scores each run. Feedback records evidence only; it does **not** promote the canary.
+   - **Promote (`skill_promote` vs `skill_promotion_submit` vs Console)**: After paired-eval, canary A/B, and explicit user confirmation, authenticated **admin** clients promote via MCP `skill_promote(name, catalog)`. Standard non-admin clients call `skill_promotion_submit(payload)` with paired-eval evidence, or wait for operator approval in the Botz Web Console (`/admin#corpus` and `/console`).
 6. **24-Hour Generation Quotas & Graceful Read-Only Degradation**:
    - Authoring/mutation tools enforce a rolling 24h quota per user and per team (default `10/24h`). When exhausted (`reason_code="generation_quota_24h_exceeded"`), all read-only and feedback tools (`skill_search`, `skill_get_compressed`, `skill_resources_get`, `skill_install`, `skill_feedback`) remain 100% available—degrade gracefully to the closest `@live` skill without retrying mutations in a loop.
 
