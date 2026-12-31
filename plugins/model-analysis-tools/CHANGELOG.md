@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0
+
+- Host analysis MCP, results studio, score, and compare on analysis.botz.ai.
+- Add GitHub SSO, generate, execute, and Jev on the site UI and MCP.
+- Add standalone CLI suite generate/execute, with `CURSOR_API_KEY` required only outside agent-hosted chat.
+- Add CLI browser SSO as an OAuth client with PKCE and secure token storage.
+- Point the published plugin MCP at `https://analysis.botz.ai/mcp`.
+- Keep CLI and plugin Jev evals on a local `TYPESAFE_API_KEY` or `JEV_API_KEY`.
+- Refresh the zoto-agents marketplace snapshot and drop the previous plugin tree.
+
 ## 0.1.0
 
 - Package prompt-suite skills, commands, hooks, CLI, and analysis MCP as an agent plugin.

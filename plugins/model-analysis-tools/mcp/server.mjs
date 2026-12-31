@@ -8,6 +8,8 @@ import {
   analyseCursorTranscripts,
   compareRuns,
   designScenarios,
+  executeSuite,
+  generateSuite,
   jevJudge,
   listResults,
   listSuites,
@@ -34,7 +36,7 @@ function errorResult(error) {
 export function buildMcpServer() {
   const server = new McpServer({
     name: "model-analysis",
-    version: "0.1.0",
+    version: "0.2.0",
   });
 
   server.registerTool(
@@ -151,6 +153,62 @@ export function buildMcpServer() {
             count: count || 6,
             mcpServer: mcp_server || null,
             write: Boolean(write),
+          }),
+        );
+      } catch (error) {
+        return errorResult(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "generate_suite",
+    {
+      description:
+        "Use Cursor inference to generate a model-agnostic prompt suite for a theme pack. Returns suite identity and counts. Does not return prompt bodies.",
+      inputSchema: {
+        theme: z.string().optional().describe("Registered theme pack id"),
+        count: z.number().int().positive().max(12).optional(),
+        domain_focus: z.string().optional(),
+        write: z.boolean().optional(),
+      },
+    },
+    async ({ theme, count, domain_focus, write }) => {
+      try {
+        return textResult(
+          await generateSuite({
+            theme: theme || "classifier-safety",
+            count: count || 6,
+            domainFocus: domain_focus || null,
+            write: write !== false,
+            maxCount: 12,
+            coverageFloors: false,
+          }),
+        );
+      } catch (error) {
+        return errorResult(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "execute_suite",
+    {
+      description:
+        "Use Cursor inference to execute a frozen suite against an eval model. Writes a hosted results JSON and returns headline counts. Does not return prompt or response bodies.",
+      inputSchema: {
+        suite: z.string().describe("Suite id or filename"),
+        model: z.string().optional().describe("Eval model slug"),
+        limit: z.number().int().positive().max(12).optional(),
+      },
+    },
+    async ({ suite, model, limit }) => {
+      try {
+        return textResult(
+          await executeSuite({
+            suite,
+            model: model || "composer-2.5",
+            limit: limit || 4,
           }),
         );
       } catch (error) {

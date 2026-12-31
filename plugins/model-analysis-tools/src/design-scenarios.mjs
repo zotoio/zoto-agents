@@ -2,7 +2,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { listThemePacks } from "./catalog.mjs";
-import { cursorApiKey, loadWorkspaceEnv } from "./env.mjs";
+import { loadWorkspaceEnv, resolveCursorInferenceKey } from "./env.mjs";
 import { listMcpToolCatalog } from "./mcp-catalog.mjs";
 import { resolveThemePackDir, workspaceRoot } from "./paths.mjs";
 import { analyseCursorTranscripts } from "./transcripts.mjs";
@@ -101,12 +101,13 @@ export async function runDesignAgent({
       const Agent = await loadCursorAgent();
       return Agent.create(options);
     });
-    agent = await create({
-      apiKey,
+    const options = {
       model: { id: model },
       tools: [],
       local: { cwd: scratch, settingSources: [] },
-    });
+    };
+    if (apiKey) options.apiKey = apiKey;
+    agent = await create(options);
     const run = await agent.send(prompt);
     const result = typeof run?.wait === "function" ? await run.wait() : run;
     const text = result?.result ?? result?.text ?? "";
@@ -247,10 +248,11 @@ export async function designScenarios({
     ? analyseCursorTranscripts({ workspace })
     : { supported: false, reason: "transcript analysis disabled" };
 
-  const key = apiKey ?? cursorApiKey();
-  if (!key && !agentFactory) {
-    throw new Error("CURSOR_API_KEY is required to design scenarios with the LLM");
-  }
+  const key = resolveCursorInferenceKey({
+    apiKey,
+    agentFactory,
+    action: "design scenarios with the LLM",
+  });
 
   const prompt = buildPrompt({
     theme: resolved.theme,
