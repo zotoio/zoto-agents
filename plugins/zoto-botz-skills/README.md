@@ -9,7 +9,7 @@ from the user. Docs: <https://zotoio.github.io/zoto-agents/botz-skills/>
   [CRUX Compress](https://compress.md) bundles via `skill_get_compressed` / `agent_get_compressed` (incorporating `SKILL.md` + all `references/` and `scripts/` in one call; or plain Markdown via `skill_get` + `skill_resource_get` on demand; `agent_get` for installable client definitions).
 - **Chained & Batched Lifecycle (`references/chained-workflows.md`)**: Guides agents through the canonical loop:
   `search -> select -> use (get_compressed + batch resources) -> feedback -> evolve (for targeted refinements) / fork (for structural divergence) / create (for net-new capabilities) -> select (@canary / draft) -> test -> rate (agent result scoring via sampling/feedback) -> promote`.
-- **Canary A/B Testing & Promotion**: Draft versions created via `skill_evolve` enter canary A/B testing (`@live` vs `@canary`). High ratings from agent result scoring via MCP `sampling/createMessage` and `skill_feedback` automatically promote `@canary` to `@live`. Admin clients can promote immediately via MCP `skill_promote`; standard clients manage promotion in the Web Console.
+- **Canary A/B Testing & Promotion**: Draft versions created via `skill_evolve` enter canary A/B testing (`@live` vs `@canary`). After paired-eval and an explicit user opt-in, plugin hooks split real-session skill loads 50/50 for `BOTZ_OPT_CANARY_SAMPLES` (default 20) and tag local traces with `cohort`. `preToolUse` rewrites `skill_get` / `skill_get_compressed` / `skill_resources_get`; dual Cursor events count as one load. Promotion still requires confirmation: admin clients call MCP `skill_promote`; standard clients submit for Console review.
 - **24-Hour Generation Quotas**: Enforces rolling 24h per-user and per-team authoring quotas (default `10/24h`), degrading gracefully to read-only (`skill_search`, `skill_get_compressed`, `skill_resources_get`, `skill_feedback`) when exhausted.
 - **Zero drift**: every consumed artifact is pinned by permanent guid +
   version in `.botz/skills.lock.json`. Server-side forks, combinations, or
@@ -63,7 +63,34 @@ curl -sS https://mcp.botz.ai/mcp \
 | `skills/botz-mcp/` | The client skill (`SKILL.md` v7, canonical copy in [zotoio/botz-mcp](https://github.com/zotoio/botz-mcp)) |
 | `skills/botz-mcp/references/chained-workflows.md` | Canonical chained & batched workflow guide (`search -> select -> use -> feedback -> evolve/fork/create -> select -> test -> rate -> promote`, canary A/B testing, and 24h quotas) |
 | `commands/z-botz-mcp.md` | `/z-botz-mcp` shortcut for the skill |
+| `commands/z-botz-optimize.md` | `/z-botz-optimize` shortcut for `botz-optimize-skills` (analyse token/speed cost; generate only after confirm) |
+| `commands/z-botz-optimize-skills.md` | Convention wrapper `/z-botz-optimize-skills` for the same skill |
 | `mcp.json` / `.mcp.json` | `botz` MCP server entry (Cursor / Claude Code) |
+| `hooks/` | Local trace capture, opt-in canary A/B steer, and advisory session nudges (`hooks/README.md`) |
+| `skills/botz-optimize-skills/` | Analyse local traces and rank optimisation candidates |
+| `agents/skill-optimizer-agent.md` | Analysis-first optimizer agent; mutates only after confirmation |
+
+## Skill optimisation loop
+
+Repeated skill and MCP use burns tokens and wall time. This loop measures that
+cost and offers an eval-proven cheaper skill at equal or higher quality.
+Quality is a floor, not a silent trade.
+
+Use `skills/botz-optimize-skills`, delegate to `skill-optimizer-agent`, or run
+`/z-botz-optimize`. Analysis ranks from local traces and waits for a pick.
+Generate, canary A/B, and promote still require explicit confirmation.
+
+Hook lifecycle in Cursor: `beforeMCPExecution` (canary steer),
+`afterMCPExecution` (capture), `sessionEnd` (flush + session nudge),
+`sessionStart` (weekly nudge). Cursor-format hooks apply in Cursor. Claude
+Code and Codex do not fire `afterMCPExecution` or `beforeMCPExecution` unless
+a real mapping exists. See `hooks/README.md`.
+
+Default capture is local only: project `.botz/traces/` and user-dir logs
+(`BOTZ_USER_LOG_DIR`, else `$XDG_STATE_HOME/botz/logs`, else `~/.botz/logs`).
+Remote ingest and hosted OTEL export need an explicit opt-in **and** signed
+credentials. Disable with `BOTZ_PLUGIN_TRACE_DISABLED=true`,
+`BOTZ_OPT_NUDGE_DISABLED=true`, or `.botz/policy.json`.
 
 ## Keeping the skill in sync
 

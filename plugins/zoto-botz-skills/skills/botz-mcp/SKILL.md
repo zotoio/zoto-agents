@@ -2,7 +2,7 @@
 name: botz-mcp
 description: Consume, stage, evolve, test, and install governed Agent Skills and subagent definitions from a botz-mcp server with zero-drift version pinning, canary A/B evaluation, and SHA-256 verification. Use whenever you need a capability you do not already have - follow the chained workflow (search -> select -> use -> feedback -> evolve/fork/create -> select @canary -> test -> rate -> promote), fetch unified CRUX bundles (skill_get_compressed / agent_get_compressed) or batched resources (skill_resources_get, skill_install, agent_install, or skill:// MCP resource templates with ETag/TTL caching), score outcomes via sampling/feedback, and promote verified versions.
 id: e15acdf95d3e485a93845e01468bb679
-version: 9
+version: 10
 compatibility: "Cursor, Claude Code, Codex, OpenClaw, and any MCP client supporting streamable HTTP (/mcp)"
 changelog:
 - 'v2: document whole-bundle CRUX serving and optional related-skill sourcing'
@@ -13,6 +13,7 @@ changelog:
 - 'v8: preferred skills - agents carry preferred_skills (ids) + preferred_skill_uris (botz://skill/<id>) frontmatter (top 5 same-catalogue skills, auto-ranked); load them on demand via agent_preferred_skills(include_bodies) or skill_get(name=<id>)'
 - 'v9: org/catalogue-first URIs - canonical botz://<org>/<catalogue>/skill|agent/<id> resources and /<org>/<catalogue>/skills|agents/<id> web paths; preferred_skill_uris are canonical; skill://, agent://, botz://skill/<id> and /skills/<name> forms are DEPRECATED (resolve only when unique, 301 over HTTP, ambiguity error otherwise)'
 - 'v7: add canonical chained & batched workflow reference (references/chained-workflows.md) covering search -> select -> use -> feedback -> evolve/fork/create -> select (@canary) -> test -> rate (sampling/feedback) -> promote, canary A/B testing (@live vs @canary), admin MCP promotion vs Console governance, and 24-hour generation quota graceful read-only degradation'
+- 'v10: add session-trace telemetry (metrics_session_*), explicit @canary vs @live lifecycle, skill_feedback score, skill_promotion_submit, botz-optimize-skills workflow; drop CRUX decompress primer'
 ---
 
 # Consuming, evolving & installing skills via botz-mcp
@@ -39,18 +40,19 @@ search -> select -> use (get_compressed + batch resources) -> feedback
    - Query semantically with QSC `objective` (`"balanced"`, `"quality"`, `"speed"`, `"cost"`).
    - Check `.botz/skills.lock.json` via a single batched `updates_check(pins)` call at session start.
 2. **Use (`skill_get_compressed` + Batched `skill_resources_get`)**:
-   - Fetch the unified CRUX bundle (`SKILL.crux.md`) via `skill_get_compressed(name, version)`.
+   - Fetch the unified CRUX bundle (`SKILL.crux.md`) via `skill_get_compressed(name, version)`. Unpinned reads return `@live`; pass `canary=true` for the newest canary.
    - When executing bundled scripts or schemas, batch-fetch all files in one call via `skill_resources_get(name, paths="*", version)` (or `skill://{name}@{version}/bundle`).
+   - **Canary A/B host fallback:** Cursor plugin hooks pin `skill_get` / `skill_get_compressed` / `skill_resources_get` on `preToolUse`. If a host does not rewrite those args, read `.botz/.canary-active.json` and pass the stashed `rewritten` `version` or `canary=true` on those three calls.
 3. **Feedback (`skill_feedback`)**:
-   - Report `"worked"` or `"failed"` with `tokens` and `seconds` telemetry after every use.
+   - Report `"worked"` or `"failed"` with `tokens`, `seconds`, and optional `score` telemetry after every use.
 4. **Adapt When a Retrieved Skill Is Not Quite Right (`evolve` vs `fork` vs `create`)**:
    - **Targeted refinement (`skill_evolve(name, instruction)`)**: Keeps the same permanent GUID and creates a new **draft / `@canary` version** (`vN+1`) alongside the current `@live` (`vN`) version.
    - **Structural or domain divergence (`skill_fork(source, new_name, modification)`)**: Mints a new permanent GUID with `derived_from` lineage when larger architectural changes are required.
    - **Composite or net-new capability (`skill_combine` / `skill_request` / `agent_request`)**: Creates a new governed skill or subagent when `covered=false`.
 5. **Select `@canary`, Test, Rate & Promote (`select -> test -> rate -> promote`)**:
-   - **Select & Test**: Fetch the new `@canary` draft explicitly (`skill_get_compressed(name, version=vN+1)` or `skill://{slug}@canary/SKILL.crux.md`), stage its resources, and run its validation scripts on real inputs.
-   - **Rate & Canary A/B Testing (`@live` vs `@canary`)**: Evolved draft versions enter canary A/B evaluation against the existing `@live` version. Agent result scoring via MCP `sampling/createMessage` and `skill_feedback(name, outcome, tokens, seconds)` scores each run. When the `@canary` draft achieves strong ratings over the sampling window with zero safety regressions, it is **automatically promoted** to `@live`.
-   - **Promote (`skill_promote` vs Console)**: Authenticated **admin** clients can immediately promote a draft/canary version via MCP `skill_promote(name, catalog)`. Standard non-admin clients rely on automatic canary promotion or operator approval in the Botz Web Console (`/admin#corpus` and `/console`).
+   - **Select & Test**: Fetch the new `@canary` draft explicitly (`skill_get_compressed(name, canary=true)` or `version=vN+1`, or `skill://{slug}@canary/SKILL.crux.md`), stage its resources, and run its validation scripts on real inputs.
+   - **Rate & Canary A/B Testing (`@live` vs `@canary`)**: Evolved draft versions enter canary A/B evaluation against the existing `@live` version. Agent result scoring via MCP `sampling/createMessage` and `skill_feedback(name, outcome, tokens, seconds, score)` scores each run. When the `@canary` draft achieves strong ratings over the sampling window with zero safety regressions, it is **automatically promoted** to `@live`.
+   - **Promote (`skill_promote` vs `skill_promotion_submit` vs Console)**: Authenticated **admin** clients can immediately promote a draft/canary version via MCP `skill_promote(name, catalog)`. Standard non-admin clients call `skill_promotion_submit(payload)` with paired-eval evidence, or rely on automatic canary promotion / operator approval in the Botz Web Console (`/admin#corpus` and `/console`).
 6. **24-Hour Generation Quotas & Graceful Read-Only Degradation**:
    - Authoring/mutation tools enforce a rolling 24h quota per user and per team (default `10/24h`). When exhausted (`reason_code="generation_quota_24h_exceeded"`), all read-only and feedback tools (`skill_search`, `skill_get_compressed`, `skill_resources_get`, `skill_install`, `skill_feedback`) remain 100% available—degrade gracefully to the closest `@live` skill without retrying mutations in a loop.
 
@@ -108,7 +110,8 @@ Choose the mode that matches the user's intent:
 
 1. **Mode A — Ephemeral / Staged Execution (default for one-off tasks):**
    - Call `skill_get_compressed(name=<guid>, version=<pinned>)` (or latest if
-     unpinned, then record in `.botz/skills.lock.json`).
+     unpinned, then record in `.botz/skills.lock.json`). Pass `canary=true` to
+     load the newest canary instead of `@live`.
    - Every CRUX bundle (`SKILL.crux.md`) is LLM-compiled via `CRUX.md` and
      carries provenance frontmatter (`sourceUrl`, `sourceRawUrl`,
      `sourceVersion`, `sourceSha256`, `cruxBaseLevel`, `cruxLevel`,
@@ -204,11 +207,20 @@ Before running any bundled script in `scripts/`:
 
 ## Workflow
 
+Repeated skill and MCP use burns tokens and wall time. Measure that cost
+locally first; quality is a floor. After a session has used multiple skills,
+follow `botz-optimize-skills` (or `/z-botz-optimize`) to rank expensive or
+slow skills and, only after confirmation, consider an eval-proven cheaper
+skill at equal or higher quality.
+
 1. `skill_search(query)` (or `agent_search(query)`) — describe the needed
    capability. Each result includes `token_estimates` (`plain_tokens`,
    `crux_tokens`, `bundle_tokens`, `crux_reduction_pct`).
 2. Load or stage the best match (`skill_get_compressed` by default, or
-   `skill://{name}@{version}/SKILL.crux.md`).
+   `skill://{name}@{version}/SKILL.crux.md`). Prefer `skill_get_compressed`;
+   follow the returned CRUX body in place. Unpinned reads return `@live`;
+   pass `canary=true` on `skill_get` / `skill_get_compressed` for the newest
+   canary.
 3. If `cruxVerified` is `false` or you need exact prose/lines from a reference,
    follow `sourceRawUrl` or fetch the specific file via
    `skill://{name}@{version}/resources/{path}` / `skill_resources_get`.
@@ -216,8 +228,27 @@ Before running any bundled script in `scripts/`:
    task genuinely spans phases.
 5. Apply the workflow, run any bundled validation script
    (`python3 scripts/validate-output.py < output.json`), and report reality:
-   `skill_feedback(name, "worked"|"failed", tokens=<approx>, seconds=<wall>)`.
-6. If the retrieved skill needs refinement, call `skill_evolve(name, instruction)` to create a new `@canary` draft version (or `skill_fork` for larger structural divergence; `skill_request` / `agent_request` when `covered=false`), then select, test, rate via sampling/feedback, and promote (see [`references/chained-workflows.md`](references/chained-workflows.md)).
+   `skill_feedback(name, "worked"|"failed", tokens=<approx>, seconds=<wall>, score=<optional>)`.
+6. If the retrieved skill needs refinement, call `skill_evolve(name, instruction)` to create a new `@canary` draft version (or `skill_fork` for larger structural divergence; `skill_request` / `agent_request` when `covered=false`), then select, test, rate via sampling/feedback, and promote (see [`references/chained-workflows.md`](references/chained-workflows.md)). Non-admin promotion requests use `skill_promotion_submit`.
+
+Default capture of session traces is **local**. Remote telemetry is opt-in:
+
+| Tool | Role |
+| --- | --- |
+| `skill_feedback(name, outcome, tokens?, seconds?, score?)` | Report real outcomes after applying a skill |
+| `metrics_session_record(session_id, events)` | **Opt-in remote** ingest of a signed plugin trace batch |
+| `metrics_session_report(session_id?, since?, until?)` | **Opt-in remote** per-skill rollup for the calling principal |
+| `skill_promotion_submit(payload)` | Non-admin promotion-request queue (does not promote) |
+
+## Steering (enterprise)
+
+Work in a catalogue is steered by **global org steering** (plus your team's
+override) with that **catalogue's steering added on top**. Read the merged
+profile before authoring or evolving in a catalogue:
+`resources/read botz://<org>/<catalogue>/steering` (also in `skill_get` /
+`agent_get` as `effective_steering`). Industry is the most specific layer's;
+facets are merged by name (more specific weight wins); guidance is appended.
+Generation briefs already include it, so don't restate it in `context`.
 
 ## Requesting new primitives & secret redaction
 
@@ -241,26 +272,6 @@ Once per session before first skill use, call `updates_check(pins)` (or
   first, then mention the update in one line (use `skill_diff(name, from_version, to_version)`
   if the user asks what changed). When `evolution="auto"` (or `"patch-auto"` on
   non-breaking updates), adopt and re-stage automatically.
-
-## Reading CRUX Compress documents
-
-Spec: `CRUX.md` (`zotoio/CRUX-Compress`). Interpret `⟦CRUX:...⟧` blocks in place:
-
-| Marker | Meaning |
-| --- | --- |
-| `Ρ{}` `Κ{}` | purpose/context · concepts/definitions |
-| `R{}` `P{}` | requirements · policies/constraints |
-| `Λ{}` `Γ{}` | commands/scripts · workflows/orchestration |
-| `Π{}` `Φ{}` `M{}` `Ω{}` | architecture · config · schemas/state · quality gates/outputs |
-| `→` `←` `»` | maps to · derives from · then (sequence) |
-| `\|` `&` `¬` `∀` `∃` `∋` | or · and · not · for all · exists · contains |
-| `⊤` `⊥` `@` `=` | true · false · at path · defined as |
-| `?` `!` `⊛` `≻` | optional · required · critical · preferred over |
-
-Treat `Γ` blocks as the workflow, `R`/`P` as hard constraints, `M.schema`/`Ω`
-as the output contract, and `Λ.script` as bundled script interfaces. All file
-paths, CLI flags, function names, and schema property keys are preserved
-verbatim inside the CRUX notation.
 
 ## Output
 

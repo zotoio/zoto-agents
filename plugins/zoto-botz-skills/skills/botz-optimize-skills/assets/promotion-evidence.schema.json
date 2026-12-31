@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://zotoio.github.io/zoto-agents/botz-skills/promotion-evidence.schema.json",
+  "title": "Promotion evidence payload",
+  "description": "Evidence attached when a non-admin principal submits a canary skill for Console review. Quality is a floor. The live skill body is never included.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "skill_guid",
+    "canary_version",
+    "live_version",
+    "paired_eval_verdict",
+    "canary_ab_rollup",
+    "requested_by",
+    "requested_at",
+    "user_note"
+  ],
+  "properties": {
+    "skill_guid": { "type": "string", "minLength": 1 },
+    "canary_version": { "type": "integer", "minimum": 1 },
+    "live_version": { "type": "integer", "minimum": 1 },
+    "paired_eval_verdict": { "type": "object" },
+    "canary_ab_rollup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["live", "canary"],
+      "properties": {
+        "live": { "$ref": "#/definitions/cohort" },
+        "canary": { "$ref": "#/definitions/cohort" }
+      }
+    },
+    "requested_by": { "type": "string", "minLength": 1 },
+    "requested_at": {
+      "oneOf": [
+        { "type": "number" },
+        { "type": "string", "minLength": 1 }
+      ]
+    },
+    "user_note": { "type": "string", "maxLength": 500 }
+  },
+  "definitions": {
+    "cohort": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "samples",
+        "avg_tokens",
+        "avg_wall_ms",
+        "worked",
+        "failed",
+        "avg_score"
+      ],
+      "properties": {
+        "samples": { "type": "integer", "minimum": 0 },
+        "avg_tokens": { "type": "number", "minimum": 0 },
+        "avg_wall_ms": { "type": "number", "minimum": 0 },
+        "worked": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "avg_score": { "type": "number" }
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://cursor.sh/hooks-schema.json",
+  "version": 1,
+  "description": "Botz Skills local trace recorder plus canary A/B steer: capture MCP tool calls on afterMCPExecution, steer skill loads on beforeMCPExecution, consolidate on sessionEnd, and emit advisory token/speed nudges on sessionStart and sessionEnd. Default sinks are the project .botz/traces cache and the user-dir log partition. Cursor-format hooks apply in Cursor.",
+  "hooks": {
+    "beforeMCPExecution": [
+      {
+        "command": "node \"${CURSOR_PLUGIN_ROOT:-.}\"/hooks/canary-steer.mjs",
+        "timeout": 5,
+        "failClosed": false,
+        "description": "Assign a live|canary cohort for skill loads when an opt-in .botz/canary file is active"
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "node \"${CURSOR_PLUGIN_ROOT:-.}\"/hooks/canary-steer.mjs",
+        "timeout": 5,
+        "failClosed": false,
+        "matcher": "skill_get|skill_get_compressed|skill_resources_get",
+        "description": "Rewrite skill-load args with updated_input when a canary A/B cohort is active"
+      }
+    ],
+    "afterMCPExecution": [
+      {
+        "command": "node \"${CURSOR_PLUGIN_ROOT:-.}\"/hooks/record-tool-call.mjs",
+        "timeout": 5,
+        "failClosed": false,
+        "description": "Record one redacted local JSONL trace event per MCP tool call"
+      }
+    ],
+    "sessionStart": [
+      {
+        "command": "node \"${CURSOR_PLUGIN_ROOT:-.}\"/hooks/nudge-session-start.mjs",
+        "timeout": 5,
+        "failClosed": false,
+        "description": "Advisory 7-day skill-cost nudge from local traces; never auto-starts generate"
+      }
+    ],
+    "sessionEnd": [
+      {
+        "command": "node \"${CURSOR_PLUGIN_ROOT:-.}\"/hooks/flush-session.mjs",
+        "timeout": 8,
+        "failClosed": false,
+        "description": "Consolidate local session traces; remote flush stays off unless the signed-credential gate passes"
+      },
+      {
+        "command": "node \"${CURSOR_PLUGIN_ROOT:-.}\"/hooks/nudge-session-end.mjs",
+        "timeout": 5,
+        "failClosed": false,
+        "description": "Advisory in-session skill-cost nudge after flush; never auto-starts generate"
+      }
+    ]
+  }
+}
