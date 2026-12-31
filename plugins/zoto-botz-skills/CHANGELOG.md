@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.8.1 (2026-12-31)
+
+- Plugin README opens with the token/speed rationale and quality floor.
+- Canonical `botz-mcp` skill v11: `skill_feedback` records canary scores only. Promotion still needs paired-eval, A/B evidence, confirmation, then `skill_promote` or `skill_promotion_submit`.
 - Advisory optimisation nudges: Cursor `sessionStart` / `sessionEnd` hooks suggest `/z-botz-optimize` after local usage thresholds, mention token and wall-time cost, and never auto-start generate. Opt out with `BOTZ_OPT_NUDGE_DISABLED=true` or `.botz/policy.json` `optimise_nudges: false`.
 - Canary A/B steer: `preToolUse` matcher covers `skill_get`, `skill_get_compressed`, and `skill_resources_get`; paired `beforeMCPExecution` + `preToolUse` fires count as one sample-window event.
 
