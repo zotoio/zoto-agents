@@ -2,7 +2,7 @@
 
 Install, verify, and update the three peer plugins as user-level Cursor plugins (`~/.cursor/plugins/local/`) so they work in any repository outside `zoto-agents` (for example `zotoio/D20-games`):
 
-1. **`open-game-studio`** (D20) — 19 skills, Cursor hooks, and the `d20-open-game-studio` stdio MCP server.
+1. **D20-games** (`open-game-studio` plugin id) — 19 skills, Cursor hooks, and the `d20-open-game-studio` stdio MCP server.
 2. **`crux-compress`** (CRUX Compress + memories) — 8 agents, 14 skills, rules, Python hooks, and CRUX memory tooling.
 3. **`zoto-spec-system`** (Spec System) — 3 agents, 4 skills, rules, and standalone zero-dependency hooks (`zoto-session-start.mjs`, `zoto-onstop-check.mjs`).
 

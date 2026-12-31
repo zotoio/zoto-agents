@@ -1,6 +1,6 @@
-# Open Game Studio
+# D20-games
 
-Marketplace packaging of the [D20 Open Game Studio](https://d20.zoto.io) Agent Plugin for Cursor, Claude Code, and Codex.
+Marketplace packaging of the [D20-games](https://d20.zoto.io) Agent Plugin for Cursor, Claude Code, and Codex.
 
 | | |
 |---|---|
@@ -11,7 +11,7 @@ Marketplace packaging of the [D20 Open Game Studio](https://d20.zoto.io) Agent P
 
 ## Marketplace install
 
-Add the `zotoio/zoto-agents` marketplace in your client, then install **Open Game Studio** (`open-game-studio`).
+Add the `zotoio/zoto-agents` marketplace in your client, then install **D20-games** (`open-game-studio` plugin id).
 
 ## Sync from upstream
 
@@ -32,7 +32,7 @@ The sync copies distributable skills, hooks, scripts, assets, and notices; marke
 
 ---
 
-# Open Game Studio — Vendor-Neutral Agent Plugin
+# D20-games — Vendor-Neutral Agent Plugin
 
 A single, security-hardened **[Agent Plugin (v1.1.0)](https://agent-plugins.org/specification)** that unifies 44 reviewed open-source game-making tools, engines, and workflows — **not tied to Claude** and ready for **Cursor, Codex, GitHub Copilot, VS Code, Google Antigravity, Kiro, Claude Code, Grok Build, Gemini CLI, OpenHands**, and any other Agent Plugins or Agent Skills client.
 
@@ -42,7 +42,7 @@ Read **[`SECURITY-REVIEW.md`](./SECURITY-REVIEW.md)** for the full commit-pinned
 
 ## Standing Studio Rules
 
-Every game built with Open Game Studio follows standing studio rules — **sequenced along the refinement ladder so quality bars never block the user's first playable quick win:**
+Every game built with D20-games follows standing studio rules — **sequenced along the refinement ladder so quality bars never block the user's first playable quick win:**
 
 1. **Never propose or default to a canned example game concept.**
    Start by eliciting the user's own idea. If they do not have one yet, help them discover one from their own interests, feelings, references, or constraints using **multiple-choice questions with multi-select allowed** (plus optional free-text `other`), generating **every option from what the user already said** — never from a fixed genre or starter-idea list. Existing example games stay clearly labelled as reference case studies only, never offered as the starting idea.
@@ -137,7 +137,7 @@ The full catalog, with licences for code and model weights, hardware needs and s
 | `game-ai-yuka` | `yuka` (0.7.8), `Claude-Code-Game-Studios` | Autonomous enemy steering, `Vision` sightlines, `MemorySystem`, `NavMesh` pathfinding, FSMs, TypeScript declaration shim |
 | `audio-and-music` | `Tone.js` (15+), `ACE-Step-1.5`, `ACE-Step` (v1), `jsfxr` (1.4+), `kokoro` (82M), `godogen` | **4-pillar adaptive audio stack:** real-time Tone.js adaptive layering & FFT reactivity, local ACE-Step AI music & equal-power loops, zero-dep public-domain `jsfxr` arcade SFX, local Apache-2.0 Kokoro-82M voice acting & lip-sync handoff, intro-video mastering |
 | `ai-asset-pipeline` | `godogen`, `threejs-game-skills`, `mcp-for-blender`, `img2threejs`, `TRELLIS`, `TRELLIS.2`, `material-maker` | Local GPU 3D GLB/O-Voxel PBR generation (TRELLIS & TRELLIS.2), deterministic ComfyUI/TRELLIS.2 batches with `.safetensors`-only single/stacked LoRA workflows & curated style presets (`lora_workflow.py`, optional `ai-toolkit`/`sd-scripts` art-bible training), procedural PBR textures (Material Maker), headless Blender `bpy`, live Blender MCP, img2threejs, paid APIs with cost confirmation, safe `grid_slice.py` & `find_loop_frame.py` |
-| `d20-orchestrator` | Open Game Studio handoff + D20 MCP | Production handoff contract, skill composition, and local stdio MCP for deterministic UHD GPU batches after design approval |
+| `d20-orchestrator` | D20-games handoff + D20 MCP | Production handoff contract, skill composition, and local stdio MCP for deterministic UHD GPU batches after design approval |
 | `skill-chain-orchestrator` | TypeSafe Jev + design graph | Deterministic evolving skill chains; Jev (Noul/Choice/Score/**Box**+images) bulk decisions; LLM feed only; seeded **1024-node** gameplay×aesthetics×features fractal graph with human steering; high-end models reserved for qualitative review |
 | `multiplayer-colyseus` | `colyseus` (0.18+), `Claude-Code-Game-Studios` | Authoritative rooms, `@colyseus/schema` v5, `@colyseus/sdk`, Zod input validation, fail-closed `JWT_SECRET` & monitor hardening |
 | `package-and-ship` | `tauri` (2.13+), `capacitor` (9.2+), `butler`, `genex-desktop`, `threejs-game-skills` | Playwright canvas QA inspector, four-round playtest script, `zoto` GPU intro video production & README embed, Genex Desktop companion, Tauri 2 (strict CSP), Capacitor 9 (`CVE-2026-103922`-safe), itch.io `butler` dry-run release gate |

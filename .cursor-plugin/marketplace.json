@@ -5,7 +5,7 @@
     "email": "plugins@zotoio.com"
   },
   "metadata": {
-    "description": "Peer Cursor plugins for structured engineering: plan and verify your specs, generate and update your evals, monitor every agent on your machine, test MCP servers, score prompt-suite model evals, and ship games with Open Game Studio (D20).",
+    "description": "Peer Cursor plugins for structured engineering: plan and verify your specs, generate and update your evals, monitor every agent on your machine, test MCP servers, score prompt-suite model evals, and ship games with D20-games.",
     "version": "0.9.1",
     "pluginRoot": "plugins"
   },
@@ -43,7 +43,7 @@
     {
       "name": "open-game-studio",
       "source": "plugins/open-game-studio",
-      "description": "Vendor-neutral Open Game Studio (D20) Agent Plugin: idea-to-ship game workflows across 19 skills and 44 security-reviewed open-source repositories, with local GPU MCP, skill chains, spec-backed inception, grey-box-first fun checks, and shipping hooks."
+      "description": "Vendor-neutral D20-games Agent Plugin (open-game-studio): idea-to-ship game workflows across 19 skills and 44 security-reviewed open-source repositories, with local GPU MCP, skill chains, spec-backed inception, grey-box-first fun checks, and shipping hooks."
     },
     {
       "name": "model-analysis-tools",

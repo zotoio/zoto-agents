@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><title>Open Game Studio</title><link rel=stylesheet href=../css/style.css></head><body class=container><p><a href=../index.html>Home</a></p><h1>Open Game Studio</h1><p>D20 @ 285da4feb293c9f9ce45b9deed3b67d18a85471f</p><p># Open Game Studio — Vendor-Neutral Agent Plugin</p>
+<!DOCTYPE html><html><head><title>D20-games</title><link rel=stylesheet href=../css/style.css></head><body class=container><p><a href=../index.html>Home</a></p><h1>D20-games</h1><p>D20 @ 285da4feb293c9f9ce45b9deed3b67d18a85471f</p><p># D20-games — Vendor-Neutral Agent Plugin</p>
 
 <p>A single, security-hardened **[Agent Plugin (v1.1.0)](https://agent-plugins.org/specification)** that unifies 44 reviewed open-source game-making tools, engines, and workflows — **not tied to Claude** and ready for **Cursor, Codex, GitHub Copilot, VS Code, Google Antigravity, Kiro, Claude Code, Grok Build, Gemini CLI, OpenHands**, and any other Agent Plugins or Agent Skills client.</p>
 
@@ -8,7 +8,7 @@
 
 <p>## Standing Studio Rules</p>
 
-<p>Every game built with Open Game Studio follows standing studio rules — **sequenced along the refinement ladder so quality bars never block the user's first playable quick win:**</p>
+<p>Every game built with D20-games follows standing studio rules — **sequenced along the refinement ladder so quality bars never block the user's first playable quick win:**</p>
 
 <p>1. **Never propose or default to a canned example game concept.**</p>
 <p>   Start by eliciting the user's own idea. If they do not have one yet, help them discover one from their own interests, feelings, references, or constraints using **multiple-choice questions with multi-select allowed** (plus optional free-text `other`), generating **every option from what the user already said** — never from a fixed genre or starter-idea list. Existing example games stay clearly labelled as reference case studies only, never offered as the starting idea.</p>
@@ -105,7 +105,7 @@
 <p>| `game-ai-yuka` | `yuka` (0.7.8), `Claude-Code-Game-Studios` | Autonomous enemy steering, `Vision` sightlines, `MemorySystem`, `NavMesh` pathfinding, FSMs, TypeScript declaration shim |</p>
 <p>| `audio-and-music` | `Tone.js` (15+), `ACE-Step-1.5`, `ACE-Step` (v1), `jsfxr` (1.4+), `kokoro` (82M), `godogen` | **4-pillar adaptive audio stack:** real-time Tone.js adaptive layering &amp; FFT reactivity, local ACE-Step AI music &amp; equal-power loops, zero-dep public-domain `jsfxr` arcade SFX, local Apache-2.0 Kokoro-82M voice acting &amp; lip-sync handoff, intro-video mastering |</p>
 <p>| `ai-asset-pipeline` | `godogen`, `threejs-game-skills`, `mcp-for-blender`, `img2threejs`, `TRELLIS`, `TRELLIS.2`, `material-maker` | Local GPU 3D GLB/O-Voxel PBR generation (TRELLIS &amp; TRELLIS.2), deterministic ComfyUI/TRELLIS.2 batches with `.safetensors`-only single/stacked LoRA workflows &amp; curated style presets (`lora_workflow.py`, optional `ai-toolkit`/`sd-scripts` art-bible training), procedural PBR textures (Material Maker), headless Blender `bpy`, live Blender MCP, img2threejs, paid APIs with cost confirmation, safe `grid_slice.py` &amp; `find_loop_frame.py` |</p>
-<p>| `d20-orchestrator` | Open Game Studio handoff + D20 MCP | Production handoff contract, skill composition, and local stdio MCP for deterministic UHD GPU batches after design approval |</p>
+<p>| `d20-orchestrator` | D20-games handoff + D20 MCP | Production handoff contract, skill composition, and local stdio MCP for deterministic UHD GPU batches after design approval |</p>
 <p>| `skill-chain-orchestrator` | TypeSafe Jev + design graph | Deterministic evolving skill chains; Jev (Noul/Choice/Score/**Box**+images) bulk decisions; LLM feed only; seeded **1024-node** gameplay×aesthetics×features fractal graph with human steering; high-end models reserved for qualitative review |</p>
 <p>| `multiplayer-colyseus` | `colyseus` (0.18+), `Claude-Code-Game-Studios` | Authoritative rooms, `@colyseus/schema` v5, `@colyseus/sdk`, Zod input validation, fail-closed `JWT_SECRET` &amp; monitor hardening |</p>
 <p>| `package-and-ship` | `tauri` (2.13+), `capacitor` (9.2+), `butler`, `genex-desktop`, `threejs-game-skills` | Playwright canvas QA inspector, four-round playtest script, `zoto` GPU intro video production &amp; README embed, Genex Desktop companion, Tauri 2 (strict CSP), Capacitor 9 (`CVE-2026-103922`-safe), itch.io `butler` dry-run release gate |</p>
