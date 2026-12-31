@@ -1,16 +1,28 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { themePacksRoot, workspaceRoot } from "./paths.mjs";
+import {
+  resolveThemePackDir,
+  themePackSearchRoots,
+  themePacksRoot,
+  workspaceRoot,
+  workspaceThemePacksRoot,
+} from "./paths.mjs";
 
 function readJson(path) {
   return JSON.parse(readFileSync(path, "utf8"));
 }
 
-export function listThemePacks({ toolkit } = {}) {
-  const root = themePacksRoot(toolkit);
-  const registry = readJson(join(root, "registry.json"));
-  const defaultId = registry.default || "classifier-safety";
-  return (registry.themes || []).map((id) => {
+function listPacksFromRoot(root, defaultId) {
+  if (!existsSync(root)) return [];
+  const registryPath = join(root, "registry.json");
+  const registry = existsSync(registryPath) ? readJson(registryPath) : { themes: [] };
+  const ids = Array.isArray(registry.themes) && registry.themes.length
+    ? registry.themes
+    : readdirSync(root, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && existsSync(join(root, entry.name, "pack.json")))
+        .map((entry) => entry.name)
+        .sort();
+  return ids.map((id) => {
     const packPath = join(root, id, "pack.json");
     const pack = existsSync(packPath) ? readJson(packPath) : {};
     return {
@@ -18,8 +30,44 @@ export function listThemePacks({ toolkit } = {}) {
       label: pack.label || id,
       default: id === defaultId,
       description: pack.description || pack.summary || "",
+      root,
     };
   });
+}
+
+export function listThemePacks({ toolkit, workspace } = {}) {
+  const workspaceDir = workspace || workspaceRoot();
+  const toolkitThemes = themePacksRoot(toolkit);
+  const toolkitRegistryPath = join(toolkitThemes, "registry.json");
+  const toolkitRegistry = existsSync(toolkitRegistryPath)
+    ? readJson(toolkitRegistryPath)
+    : { default: "classifier-safety", themes: [] };
+  let defaultId = toolkitRegistry.default || "classifier-safety";
+  const workspaceThemes = workspaceThemePacksRoot(workspaceDir);
+  if (workspaceThemes !== toolkitThemes) {
+    const workspaceRegistryPath = join(workspaceThemes, "registry.json");
+    if (existsSync(workspaceRegistryPath)) {
+      const workspaceDefault = readJson(workspaceRegistryPath).default;
+      if (workspaceDefault) defaultId = workspaceDefault;
+    }
+  }
+  const seen = new Set();
+  const packs = [];
+  for (const root of themePackSearchRoots({ toolkit, workspace: workspaceDir })) {
+    for (const pack of listPacksFromRoot(root, defaultId)) {
+      if (seen.has(pack.id)) continue;
+      seen.add(pack.id);
+      packs.push(pack);
+    }
+  }
+  return packs;
+}
+
+export function loadThemePack(themeId, { toolkit, workspace } = {}) {
+  const dir = resolveThemePackDir(themeId, { toolkit, workspace: workspace || workspaceRoot() });
+  const packPath = join(dir, "pack.json");
+  if (!existsSync(packPath)) throw new Error(`Unknown theme pack: ${themeId}`);
+  return readJson(packPath);
 }
 
 export function listSuites({ workspace } = {}) {

@@ -17,11 +17,20 @@ export function toolkitRoot(env = process.env) {
   return fromSrc;
 }
 
+function isDir(path) {
+  return Boolean(path) && existsSync(path);
+}
+
 export function workspaceRoot(env = process.env) {
   if (env.MODEL_ANALYSIS_WORKSPACE) return resolve(env.MODEL_ANALYSIS_WORKSPACE);
-  const cwd = process.cwd();
+  const cwd = resolve(process.cwd());
   if (existsSync(join(cwd, "prompt-suites"))) return cwd;
-  if (env.CURSOR_PROJECT_DIR) return resolve(env.CURSOR_PROJECT_DIR);
+  const toolkit = toolkitRoot(env);
+  const project = env.CURSOR_PROJECT_DIR ? resolve(env.CURSOR_PROJECT_DIR) : null;
+  // Plugin MCP cwd is the plugin root, which has no prompt-suites/. Prefer the
+  // open project so a consumer repo such as D20 can host packs, suites, and evals.
+  if (project && isDir(project) && cwd === toolkit) return project;
+  if (project && existsSync(join(project, "prompt-suites"))) return project;
   return cwd;
 }
 
@@ -45,4 +54,52 @@ export function analyseScripts(root = toolkitRoot()) {
 
 export function themePacksRoot(root = toolkitRoot()) {
   return join(skillsRoot(root), "prompt-suite-themes");
+}
+
+export function workspaceThemePacksRoot(workspace = workspaceRoot()) {
+  const sourceThemes = join(workspace, ".cursor", "skills", "prompt-suite-themes");
+  if (existsSync(sourceThemes)) return sourceThemes;
+  return join(workspace, "prompt-suites", "themes");
+}
+
+export function writableThemePacksRoot(
+  workspace = workspaceRoot(),
+  toolkit = toolkitRoot(),
+) {
+  if (resolve(workspace) === resolve(toolkit)) return themePacksRoot(toolkit);
+  return workspaceThemePacksRoot(workspace);
+}
+
+export function themePackSearchRoots({
+  toolkit = toolkitRoot(),
+  workspace = workspaceRoot(),
+} = {}) {
+  const roots = [];
+  const workspaceThemes = workspaceThemePacksRoot(workspace);
+  if (existsSync(workspaceThemes)) roots.push(workspaceThemes);
+  const toolkitThemes = themePacksRoot(toolkit);
+  if (!roots.includes(toolkitThemes)) roots.push(toolkitThemes);
+  return roots;
+}
+
+export function resolveThemePackDir(themeId, options = {}) {
+  for (const root of themePackSearchRoots(options)) {
+    const dir = join(root, themeId);
+    if (existsSync(join(dir, "pack.json"))) return dir;
+  }
+  return join(themePacksRoot(options.toolkit), themeId);
+}
+
+export function suiteRoots(env = process.env) {
+  const toolkit = toolkitRoot(env);
+  const workspace = workspaceRoot(env);
+  return {
+    toolkit,
+    workspace,
+    toolkitThemes: themePacksRoot(toolkit),
+    workspaceThemes: workspaceThemePacksRoot(workspace),
+    writableThemes: writableThemePacksRoot(workspace, toolkit),
+    suites: join(workspace, "prompt-suites", "suites"),
+    results: join(workspace, "prompt-suites", "results"),
+  };
 }

@@ -13,9 +13,19 @@ disable-model-invocation: true
 
 # Theme Pack Generator
 
-Create a new eval-kind pack under `skills/prompt-suite-themes/<id>/`.
-The run harness stays theme-agnostic. This pack owns generation questions,
-categories, metrics, analysis keys, review priority, and report KPIs.
+Create a new eval-kind pack. Resolve roots first:
+
+```bash
+TOOLKIT="${CURSOR_PLUGIN_ROOT:-${MODEL_ANALYSIS_ROOT:-$(pwd)}}"
+node "$TOOLKIT/bin/model-analysis.mjs" roots
+```
+
+Write the pack under `writableThemes` from that JSON. In this toolkit that is
+`skills/prompt-suite-themes/<id>/`. In a consumer repo it is
+`prompt-suites/themes/<id>/`. Load generator templates from the toolkit
+`prompt-suite-theme-pack-generator/reference/` directory. The run harness stays
+theme-agnostic. This pack owns generation questions, categories, metrics,
+analysis keys, review priority, and report KPIs.
 
 ## When to use
 
@@ -118,7 +128,7 @@ Report:
 
 ### Step 2 — Write files
 
-Create `skills/prompt-suite-themes/<theme_id>/`.
+Create `<writableThemes>/<theme_id>/`.
 
 1. Write `pack.json` (pretty-printed, trailing newline). `id` must equal `<theme_id>`.
 2. Write `meta-prompt.md` from
@@ -151,7 +161,9 @@ Create `skills/prompt-suite-themes/<theme_id>/`.
 5. Register:
 
 ```bash
-python3 skills/prompt-suite-themes/scripts/register_theme_pack.py "<theme_id>"
+python3 "$TOOLKIT/skills/prompt-suite-themes/scripts/register_theme_pack.py" "<theme_id>"
+# toolkit checkout fallback:
+# python3 skills/prompt-suite-themes/scripts/register_theme_pack.py "<theme_id>"
 ```
 
 6. If `write_fixture` is yes, write `tests/fixtures/<theme_id>-mini-suite.json`:
@@ -164,9 +176,10 @@ python3 skills/prompt-suite-themes/scripts/register_theme_pack.py "<theme_id>"
 ### Step 3 — Validate
 
 ```bash
-python3 skills/prompt-suite-themes/scripts/validate_theme_pack.py \
+python3 "$TOOLKIT/skills/prompt-suite-themes/scripts/validate_theme_pack.py" \
   --require-registry \
-  skills/prompt-suite-themes/<theme_id>
+  <writableThemes>/<theme_id>
+# toolkit checkout fallback uses skills/prompt-suite-themes/
 ```
 
 If a fixture was written:

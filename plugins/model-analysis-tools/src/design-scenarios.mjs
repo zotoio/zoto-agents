@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { listThemePacks } from "./catalog.mjs";
 import { cursorApiKey, loadWorkspaceEnv } from "./env.mjs";
 import { listMcpToolCatalog } from "./mcp-catalog.mjs";
-import { themePacksRoot, workspaceRoot } from "./paths.mjs";
+import { resolveThemePackDir, workspaceRoot } from "./paths.mjs";
 import { analyseCursorTranscripts } from "./transcripts.mjs";
 import { readFileSync, existsSync } from "node:fs";
 
@@ -69,7 +69,7 @@ export function resolveThemeOrType({ theme = null, type = null } = {}) {
 
 function loadPack(theme, toolkit) {
   if (!theme) return null;
-  const packPath = join(themePacksRoot(toolkit), theme, "pack.json");
+  const packPath = join(resolveThemePackDir(theme, { toolkit }), "pack.json");
   if (!existsSync(packPath)) throw new Error(`Unknown theme pack: ${theme}`);
   return JSON.parse(readFileSync(packPath, "utf8"));
 }

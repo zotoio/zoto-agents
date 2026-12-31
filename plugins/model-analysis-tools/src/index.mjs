@@ -5,7 +5,13 @@ import { listResults, listSuites, listThemePacks, resultSummary, resultSummaryFr
 import { runNode } from "./run-script.mjs";
 
 export { listResults, listSuites, listThemePacks, resultSummary };
-export { toolkitRoot, workspaceRoot };
+export {
+  toolkitRoot,
+  workspaceRoot,
+  suiteRoots,
+  resolveThemePackDir,
+  writableThemePacksRoot,
+} from "./paths.mjs";
 export { analyseCursorTranscripts } from "./transcripts.mjs";
 export { designScenarios, needsDesignInput, scenariosToSuitePrompts } from "./design-scenarios.mjs";
 export { loadWorkspaceEnv } from "./env.mjs";

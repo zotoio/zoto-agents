@@ -10,12 +10,14 @@ import {
   listThemePacks,
   loadWorkspaceEnv,
   scoreResults,
+  suiteRoots,
 } from "../src/index.mjs";
 
 function usage(message = null, exitCode = 2) {
   if (message) process.stderr.write(`${message}\n`);
   process.stderr.write(`Usage:
   model-analysis themes
+  model-analysis roots
   model-analysis suites
   model-analysis results
   model-analysis score --results <file> [--run-dir <dir>] [--write] [--adjudicator-mode jev|self]
@@ -61,6 +63,7 @@ loadWorkspaceEnv();
 
 try {
   if (command === "themes") print(listThemePacks());
+  else if (command === "roots") print(suiteRoots());
   else if (command === "transcripts") print(analyseCursorTranscripts());
   else if (command === "design") {
     const designed = await designScenarios({

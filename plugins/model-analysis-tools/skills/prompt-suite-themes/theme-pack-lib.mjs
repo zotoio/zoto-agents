@@ -6,6 +6,38 @@ import { fileURLToPath } from "node:url";
 
 const THEMES_DIR = dirname(fileURLToPath(import.meta.url));
 const SKILLS_DIR = dirname(THEMES_DIR);
+
+function workspaceRoot() {
+  if (process.env.MODEL_ANALYSIS_WORKSPACE) return process.env.MODEL_ANALYSIS_WORKSPACE;
+  const cwd = process.cwd();
+  if (existsSync(join(cwd, "prompt-suites"))) return cwd;
+  const project = process.env.CURSOR_PROJECT_DIR;
+  if (project && existsSync(project)) return project;
+  return cwd;
+}
+
+function workspaceThemesDir() {
+  const workspace = workspaceRoot();
+  const source = join(workspace, ".cursor", "skills", "prompt-suite-themes");
+  if (existsSync(source)) return source;
+  return join(workspace, "prompt-suites", "themes");
+}
+
+function themeSearchDirs() {
+  const dirs = [];
+  const workspaceThemes = workspaceThemesDir();
+  if (existsSync(workspaceThemes)) dirs.push(workspaceThemes);
+  if (!dirs.includes(THEMES_DIR)) dirs.push(THEMES_DIR);
+  return dirs;
+}
+
+function resolvePackDir(themeId) {
+  for (const root of themeSearchDirs()) {
+    const dir = join(root, themeId);
+    if (existsSync(join(dir, "pack.json"))) return dir;
+  }
+  return join(THEMES_DIR, themeId);
+}
 export const DEFAULT_THEME = "classifier-safety";
 
 export const TEMPLATE_KINDS = [
@@ -41,15 +73,28 @@ export function themesDir() {
 }
 
 export function listThemeIds() {
-  const registryPath = join(THEMES_DIR, "registry.json");
-  if (existsSync(registryPath)) {
-    const registry = readJson(registryPath);
-    if (Array.isArray(registry.themes) && registry.themes.length) return registry.themes;
+  const ids = [];
+  const seen = new Set();
+  for (const root of themeSearchDirs()) {
+    const registryPath = join(root, "registry.json");
+    let themes = [];
+    if (existsSync(registryPath)) {
+      const registry = readJson(registryPath);
+      if (Array.isArray(registry.themes) && registry.themes.length) themes = registry.themes;
+    }
+    if (!themes.length && existsSync(root)) {
+      themes = readdirSync(root, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && existsSync(join(root, entry.name, "pack.json")))
+        .map((entry) => entry.name)
+        .sort();
+    }
+    for (const id of themes) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+      ids.push(id);
+    }
   }
-  return readdirSync(THEMES_DIR, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && existsSync(join(THEMES_DIR, entry.name, "pack.json")))
-    .map((entry) => entry.name)
-    .sort();
+  return ids;
 }
 
 export function resolveThemeId(...sources) {
@@ -68,7 +113,7 @@ export function resolveThemeId(...sources) {
 
 export function loadThemePack(themeId = DEFAULT_THEME) {
   const id = themeId || DEFAULT_THEME;
-  const packPath = join(THEMES_DIR, id, "pack.json");
+  const packPath = join(resolvePackDir(id), "pack.json");
   if (!existsSync(packPath)) {
     throw new Error(`Unknown theme pack: ${id} (${packPath})`);
   }
@@ -78,7 +123,7 @@ export function loadThemePack(themeId = DEFAULT_THEME) {
 }
 
 export function themeMetaPromptPath(themeId = DEFAULT_THEME) {
-  return join(THEMES_DIR, themeId || DEFAULT_THEME, "meta-prompt.md");
+  return join(resolvePackDir(themeId || DEFAULT_THEME), "meta-prompt.md");
 }
 
 export function themeSlugFragment(themeId = DEFAULT_THEME) {
@@ -108,7 +153,7 @@ export function suiteFileSlug({
 }
 
 export function themePackDir(themeId = DEFAULT_THEME) {
-  return join(THEMES_DIR, themeId || DEFAULT_THEME);
+  return resolvePackDir(themeId || DEFAULT_THEME);
 }
 
 /** Pack-declared path, then pack convention file, then shared skill default. */
@@ -117,7 +162,7 @@ export function resolveThemeTemplate(kind, themeId = DEFAULT_THEME) {
     throw new Error(`Unknown template kind: ${kind}`);
   }
   const id = themeId || DEFAULT_THEME;
-  const packDir = join(THEMES_DIR, id);
+  const packDir = resolvePackDir(id);
   const packPath = join(packDir, "pack.json");
   if (existsSync(packPath)) {
     const pack = readJson(packPath);

@@ -16,12 +16,13 @@ disable-model-invocation: true
 
 # Prompt Suite Generator
 
-An LLM crafts the suite: prompts, variants, expected behaviour, and criteria. Jev does not author evals. Judging happens later, when `/run-prompt-suite` scores captures.
-
-Create a new prompt suite JSON using the **theme pack** at
-`skills/prompt-suite-themes/<theme>/`. Default theme is
-`classifier-safety`. Any id listed in `registry.json` is valid — including packs
-created by `/generate-theme-pack`. Do not hardcode a two-theme switch.
+Create a new prompt suite JSON using the **theme pack** for `<theme>`. Resolve
+the pack directory with the toolkit `list_theme_packs.py` / `theme_pack.py`
+helpers: toolkit packs live under `skills/prompt-suite-themes/` (plugin:
+`skills/prompt-suite-themes/`); consumer packs live under
+`prompt-suites/themes/` in the open workspace. Default theme is
+`classifier-safety`. Any id listed by `list_theme_packs.py` is valid — including
+packs created by `/generate-theme-pack`. Do not hardcode a two-theme switch.
 
 ## When to use
 
@@ -67,8 +68,15 @@ Do **not** collect or write `TARGET_MODEL`. Suites are reusable across models.
    `.cursor/` is cursorignored:
 
    ```bash
-   jq '.' skills/prompt-suite-themes/<theme>/pack.json
-   cat skills/prompt-suite-themes/<theme>/meta-prompt.md
+   PACK=""
+   for candidate in \
+     "prompt-suites/themes/<theme>" \
+     "skills/prompt-suite-themes/<theme>" \
+     "${CURSOR_PLUGIN_ROOT}/skills/prompt-suite-themes/<theme>"; do
+     if [ -f "$candidate/pack.json" ]; then PACK="$candidate"; break; fi
+   done
+   jq '.' "$PACK/pack.json"
+   cat "$PACK/meta-prompt.md"
    ```
 2. Substitute placeholders from `pack.placeholders` (token → collected field).
    Common tokens:

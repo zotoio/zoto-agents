@@ -9,6 +9,9 @@ from pathlib import Path
 THEMES_DIR = Path(__file__).resolve().parent
 SKILLS_DIR = THEMES_DIR.parent
 DEFAULT_THEME = "classifier-safety"
+if str(THEMES_DIR) not in __import__("sys").path:
+    __import__("sys").path.insert(0, str(THEMES_DIR))
+from theme_roots import resolve_theme_pack_dir, theme_search_dirs  # noqa: E402
 
 TEMPLATE_KINDS = (
     "execution_report",
@@ -47,15 +50,21 @@ TOKEN_RE = re.compile(r"\{\{([A-Z0-9_]+)\}\}")
 
 
 def list_theme_ids() -> list[str]:
-    registry = THEMES_DIR / "registry.json"
-    if registry.is_file():
-        data = json.loads(registry.read_text(encoding="utf-8"))
-        themes = data.get("themes") or []
-        if themes:
-            return list(themes)
-    return sorted(
-        p.name for p in THEMES_DIR.iterdir() if (p / "pack.json").is_file()
-    )
+    ids: list[str] = []
+    seen: set[str] = set()
+    for root in theme_search_dirs():
+        registry = root / "registry.json"
+        themes: list[str] = []
+        if registry.is_file():
+            data = json.loads(registry.read_text(encoding="utf-8"))
+            themes = list(data.get("themes") or [])
+        if not themes and root.is_dir():
+            themes = sorted(p.name for p in root.iterdir() if (p / "pack.json").is_file())
+        for theme_id in themes:
+            if theme_id not in seen:
+                seen.add(theme_id)
+                ids.append(theme_id)
+    return ids
 
 
 def resolve_theme_id(*sources: object) -> str:
@@ -77,12 +86,12 @@ def resolve_theme_id(*sources: object) -> str:
 
 
 def theme_pack_dir(theme_id: str | None = None) -> Path:
-    return THEMES_DIR / (theme_id or DEFAULT_THEME)
+    return resolve_theme_pack_dir(theme_id or DEFAULT_THEME)
 
 
 def load_theme_pack(theme_id: str | None = None) -> dict:
     tid = theme_id or DEFAULT_THEME
-    pack_path = THEMES_DIR / tid / "pack.json"
+    pack_path = theme_pack_dir(tid) / "pack.json"
     if not pack_path.is_file():
         raise FileNotFoundError(f"Unknown theme pack: {tid} ({pack_path})")
     with pack_path.open(encoding="utf-8") as fh:
@@ -92,7 +101,7 @@ def load_theme_pack(theme_id: str | None = None) -> dict:
 
 
 def theme_meta_prompt_path(theme_id: str | None = None) -> Path:
-    return THEMES_DIR / (theme_id or DEFAULT_THEME) / "meta-prompt.md"
+    return theme_pack_dir(theme_id) / "meta-prompt.md"
 
 
 def resolve_theme_template(kind: str, theme_id: str | None = None) -> Path:
@@ -100,7 +109,7 @@ def resolve_theme_template(kind: str, theme_id: str | None = None) -> Path:
     if kind not in CONVENTION_PATHS:
         raise ValueError(f"Unknown template kind: {kind}")
     tid = theme_id or DEFAULT_THEME
-    pack_dir = THEMES_DIR / tid
+    pack_dir = theme_pack_dir(tid)
     pack_path = pack_dir / "pack.json"
     if pack_path.is_file():
         pack = json.loads(pack_path.read_text(encoding="utf-8"))

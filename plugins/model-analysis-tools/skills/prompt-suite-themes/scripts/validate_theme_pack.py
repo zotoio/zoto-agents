@@ -141,7 +141,10 @@ def pack_errors(pack_dir: Path, require_registry: bool) -> list[str]:
                 errors.append(f"{kind} template missing {token}")
 
     if require_registry:
-        registry = load_json(THEMES_DIR / "registry.json")
+        registry_path = pack_dir.parent / "registry.json"
+        if not registry_path.is_file():
+            registry_path = THEMES_DIR / "registry.json"
+        registry = load_json(registry_path)
         if pack.get("id") not in (registry.get("themes") or []):
             errors.append(f"{pack.get('id')} is not listed in registry.json")
 
@@ -167,8 +170,26 @@ def main() -> int:
         dirs = [args.pack_dir]
         require_registry = args.require_registry
     else:
-        registry = load_json(THEMES_DIR / "registry.json")
-        dirs = [THEMES_DIR / theme_id for theme_id in registry.get("themes") or []]
+        dirs = []
+        seen: set[str] = set()
+        search_roots = [THEMES_DIR]
+        try:
+            sys.path.insert(0, str(THEMES_DIR))
+            from theme_roots import theme_search_dirs
+
+            search_roots = theme_search_dirs()
+        except ImportError:
+            pass
+        for root in search_roots:
+            registry_path = root / "registry.json"
+            if not registry_path.is_file():
+                continue
+            registry = load_json(registry_path)
+            for theme_id in registry.get("themes") or []:
+                if theme_id in seen:
+                    continue
+                seen.add(theme_id)
+                dirs.append(root / theme_id)
         require_registry = True
 
     failed = False

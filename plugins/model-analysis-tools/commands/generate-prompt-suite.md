@@ -16,9 +16,11 @@ generation and validation.
 Do **not** ask which model the suite is for. Model selection is collected
 by `/run-prompt-suite` via `askQuestion` (one or more models, or `--model`).
 
-Theme packs live under `skills/prompt-suite-themes/`. List them from
-`registry.json` — do not hardcode pack ids. New packs from `/generate-theme-pack`
-must appear here without editing this command.
+Theme packs live under the toolkit `prompt-suite-themes/` directory and under
+the open workspace `prompt-suites/themes/` when that consumer registry exists.
+List them with the toolkit `list_theme_packs.py` — do not hardcode pack ids.
+New packs from `/generate-theme-pack` must appear here without editing this
+command.
 
 ## Usage
 
@@ -42,7 +44,12 @@ Run `askQuestion` for each field **in this order**. Use enum-backed options; the
    List registered packs first:
 
    ```bash
-   python3 skills/prompt-suite-themes/scripts/list_theme_packs.py
+   TOOLKIT="${CURSOR_PLUGIN_ROOT:-${MODEL_ANALYSIS_ROOT:-}}"
+   if [ -n "$TOOLKIT" ] && [ -f "$TOOLKIT/skills/prompt-suite-themes/scripts/list_theme_packs.py" ]; then
+     python3 "$TOOLKIT/skills/prompt-suite-themes/scripts/list_theme_packs.py"
+   else
+     python3 skills/prompt-suite-themes/scripts/list_theme_packs.py
+   fi
    ```
 
    Present every row as an option (`label` → pack `id`). Mark the row flagged

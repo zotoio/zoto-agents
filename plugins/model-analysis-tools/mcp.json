@@ -6,7 +6,11 @@
       "command": "node",
       "args": [
         "${CURSOR_PLUGIN_ROOT}/mcp/server.mjs"
-      ]
+      ],
+      "cwd": "${CURSOR_PLUGIN_ROOT}",
+      "env": {
+        "MODEL_ANALYSIS_ROOT": "${CURSOR_PLUGIN_ROOT}"
+      }
     }
   }
 }

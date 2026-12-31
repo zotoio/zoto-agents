@@ -12,7 +12,7 @@ description: >-
 # Generate Theme Pack
 
 Guide the user through creating a new **eval kind** under
-`skills/prompt-suite-themes/<id>/`. This command collects parameters;
+the writable theme-pack root (`prompt-suites/themes/<id>/` in a consumer repo, `skills/prompt-suite-themes/<id>/` in this toolkit). This command collects parameters;
 the `prompt-suite-theme-pack-generator` skill writes pack files, report/canvas
 templates, and validates the pack.
 
@@ -34,7 +34,12 @@ Run `askQuestion` for each field **in this order**. Use enum-backed options; the
 List existing packs first (do not overwrite them without an explicit custom id collision choice):
 
 ```bash
-python3 skills/prompt-suite-themes/scripts/list_theme_packs.py
+TOOLKIT="${CURSOR_PLUGIN_ROOT:-${MODEL_ANALYSIS_ROOT:-}}"
+if [ -n "$TOOLKIT" ] && [ -f "$TOOLKIT/skills/prompt-suite-themes/scripts/list_theme_packs.py" ]; then
+  python3 "$TOOLKIT/skills/prompt-suite-themes/scripts/list_theme_packs.py"
+else
+  python3 skills/prompt-suite-themes/scripts/list_theme_packs.py
+fi
 ```
 
 1. **purpose** — What should suites of this kind measure? (Other — user describes the eval kind in a few sentences)
@@ -116,5 +121,6 @@ If the report contains `needs_user_input`, run `askQuestion`, then **resume** th
 ## Related
 
 - `prompt-suite-theme-pack-generator` skill — writes pack files, registry, validation.
-- `skills/prompt-suite-themes/` — registered eval kinds.
+- Toolkit packs: `skills/prompt-suite-themes/` (plugin: `skills/prompt-suite-themes/`).
+- Consumer packs: `prompt-suites/themes/` in the open workspace.
 - `/generate-prompt-suite` — after the pack exists, design a suite of that kind.
