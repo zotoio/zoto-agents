@@ -1,0 +1,10 @@
+# Local plugin cache: lockfile, staged skills, session traces, and canary A/B state
+.botz/
+.botz/traces/
+.botz/canary/
+.botz/nudges.json
+.botz/nudges-rollup.json
+.botz/nudges-pending.json
+.botz/.session-id
+.botz/.canary-active.json
+.botz/optimize-steering.json

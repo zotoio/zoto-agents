@@ -1,0 +1,86 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://zotoio.github.io/zoto-agents/botz-skills/paired-eval-verdict.schema.json",
+  "title": "Paired-eval verdict",
+  "description": "Client-side paired evaluation of @live vs @canary. Quality is a floor: pass requires no quality regression AND a token or speed win AND enough samples. The live skill body is never included.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "skill_guid",
+    "live_version",
+    "canary_version",
+    "fixture_count",
+    "live",
+    "canary",
+    "verdict",
+    "reasons",
+    "thresholds"
+  ],
+  "properties": {
+    "skill_guid": { "type": "string", "minLength": 1 },
+    "live_version": { "type": "integer", "minimum": 1 },
+    "canary_version": { "type": "integer", "minimum": 1 },
+    "fixture_count": { "type": "integer", "minimum": 0 },
+    "live": { "$ref": "#/definitions/variant" },
+    "canary": { "$ref": "#/definitions/variant" },
+    "verdict": { "type": "string", "enum": ["pass", "fail"] },
+    "reasons": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "thresholds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min_token_reduction",
+        "min_speed_improvement",
+        "quality_floor",
+        "min_samples"
+      ],
+      "properties": {
+        "min_token_reduction": { "type": "number" },
+        "min_speed_improvement": { "type": "number" },
+        "quality_floor": { "type": "number" },
+        "min_samples": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "tokens_source": {
+      "type": "string",
+      "enum": ["host", "estimate", "mixed"]
+    },
+    "judge": {
+      "type": "string",
+      "enum": ["jev", "deterministic", "none"]
+    }
+  },
+  "definitions": {
+    "variant": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "avg_tokens",
+        "p95_tokens",
+        "avg_wall_ms",
+        "p95_wall_ms",
+        "avg_quality",
+        "worked",
+        "failed"
+      ],
+      "properties": {
+        "avg_tokens": { "type": "number", "minimum": 0 },
+        "p50_tokens": { "type": "number", "minimum": 0 },
+        "p95_tokens": { "type": "number", "minimum": 0 },
+        "avg_wall_ms": { "type": "number", "minimum": 0 },
+        "p50_wall_ms": { "type": "number", "minimum": 0 },
+        "p95_wall_ms": { "type": "number", "minimum": 0 },
+        "avg_quality": { "type": "number", "minimum": 0, "maximum": 1 },
+        "worked": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "tokens_source": {
+          "type": "string",
+          "enum": ["host", "estimate", "mixed"]
+        }
+      }
+    }
+  }
+}

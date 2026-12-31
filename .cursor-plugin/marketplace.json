@@ -38,7 +38,7 @@
     {
       "name": "zoto-botz-skills",
       "source": "plugins/zoto-botz-skills",
-      "description": "Consume governed Agent Skills and subagents from the hosted botz.ai MCP server (https://mcp.botz.ai/mcp, OAuth sign-in) with zero-drift guid+version pinning and CRUX-compressed downloads."
+      "description": "Consume governed Agent Skills and subagents from the hosted botz.ai MCP server (https://mcp.botz.ai/mcp, OAuth sign-in) with zero-drift guid+version pinning and CRUX-compressed downloads. Includes a local-first optimisation loop that measures token cost, keeps a quality floor, and never auto-mutates skills."
     },
     {
       "name": "open-game-studio",

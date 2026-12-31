@@ -1,0 +1,25 @@
+{
+  "target_id": "command:z-botz-optimize",
+  "cases": [
+    {
+      "id": 1,
+      "prompt": "/z-botz-optimize",
+      "assertions": [
+        "The assistant follows the `botz-optimize-skills` skill's instructions for the request",
+        "The assistant analyses local traces rather than inventing token counts",
+        "The assistant does not call `skill_evolve`, `skill_fork`, or `skill_request` without confirmation"
+      ],
+      "expected_output": "The command hands the request to the `botz-optimize-skills` skill, which ranks from local traces and waits for a pick."
+    },
+    {
+      "id": 2,
+      "prompt": "/z-botz-optimize botz-mcp --since 7d",
+      "assertions": [
+        "The assistant passes the text after `/z-botz-optimize` to the skill as the user's request",
+        "The assistant analyses the named skill over the trailing 7-day local window",
+        "The assistant treats quality as a floor and does not auto-mutate"
+      ],
+      "expected_output": "The arguments reach the skill unchanged and the skill's analysis-first, confirm-before-mutate rules apply."
+    }
+  ]
+}

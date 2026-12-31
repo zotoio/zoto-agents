@@ -1,0 +1,9 @@
+{
+  "name": "botz-optimize-skills",
+  "kind": "skill",
+  "style": "purpose-based",
+  "source": "ai",
+  "model": "gpt-image-2",
+  "prompt": "Purpose-based technical illustration for software capability 'Botz Optimize Skills' (phase: general). Visual metaphor: an isometric technical visual metaphor of workflow on structured artifacts within software systems: glowing geometric schematics, data conduits, and precision verification instruments. Capability purpose: Use after a session has used multiple skills to analyse MCP tool and skill-file token usage, quality, and speed, and recommend optimised versions. Trigger phrases: analyse my skill usage; optimise my slow skill; which skill is using the most tokens; rank skills by token cost; skill optimisation token analysis; find expensive MCP skills; recommend a cheaper s Clean isometric 3D/vector hybrid aesthetic on a deep dark slate background (#0b0e14) with luminous cyan and emerald accents. Strictly purpose-based object, diagram, and system imagery ONLY: NO robots, NO bot personas, NO androids, NO humanoid characters, NO faces, NO eyes, NO mascots, NO people, NO hands, and NO text, words, letters, or numbers.",
+  "generated_at": "2026-12-31T00:28:09Z"
+}
