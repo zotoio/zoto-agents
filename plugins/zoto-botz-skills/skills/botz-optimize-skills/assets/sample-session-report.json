@@ -1,0 +1,46 @@
+{
+  "source": "local",
+  "window": {"session_id": "sess-example-01", "span_projects": false},
+  "by_skill": [
+    {
+      "skill_name": "alpha",
+      "skill_guid": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "tokens_total": 12000,
+      "p95_wall_ms": 180,
+      "worked": 8,
+      "failed": 2,
+      "loads": 10
+    },
+    {
+      "skill_name": "beta",
+      "skill_guid": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "tokens_total": 3000,
+      "p95_wall_ms": 900,
+      "worked": 6,
+      "failed": 0,
+      "loads": 6
+    }
+  ],
+  "metrics_session_report": {
+    "note": "Use only after authenticated remote ingest was explicitly enabled.",
+    "summary": {
+      "total_events": 16,
+      "total_tokens": 15000,
+      "total_wall_ms": 4200.0,
+      "by_skill": [
+        {
+          "skill_name": "alpha",
+          "skill_guid": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "count": 10,
+          "avg_tokens": 1200.0,
+          "p95_wall_ms": 180.0,
+          "worked": 8,
+          "failed": 2
+        }
+      ],
+      "by_cohort": {"none": 16}
+    },
+    "events": [],
+    "next_cursor": null
+  }
+}

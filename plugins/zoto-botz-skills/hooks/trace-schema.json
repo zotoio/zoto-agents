@@ -1,0 +1,119 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://zotoio.github.io/zoto-agents/botz-skills/trace-schema.json",
+  "title": "Botz plugin local trace event",
+  "description": "One JSONL line written by hooks/record-tool-call.mjs after an MCP tool call. Default capture is local-only (.botz/traces/<session-id>.jsonl). Raw args/result bodies are never persisted; only sizes plus a redacted summary.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "ts",
+    "session_id",
+    "tool",
+    "skill_name",
+    "skill_version",
+    "skill_guid",
+    "cohort",
+    "wall_ms",
+    "tokens_in",
+    "tokens_out",
+    "tokens_total",
+    "tokens_source",
+    "args_bytes",
+    "result_bytes",
+    "outcome",
+    "summary"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "description": "ULID (Crockford base32, 26 chars) uniquely identifying this event.",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "ts": {
+      "type": "number",
+      "description": "Event time as Unix epoch seconds with up to 6 decimal places.",
+      "minimum": 0
+    },
+    "session_id": {
+      "type": "string",
+      "description": "Host session identifier, conversation_id, or a minted UUID cached in .botz/.session-id.",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "tool": {
+      "type": "string",
+      "description": "MCP tool name, e.g. skill_get_compressed, skill_feedback, agent_get.",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "skill_name": {
+      "description": "Skill or agent name extracted from args/result when present.",
+      "type": ["string", "null"],
+      "maxLength": 128
+    },
+    "skill_version": {
+      "description": "Pinned or resolved skill/agent version when present.",
+      "type": ["integer", "string", "null"]
+    },
+    "skill_guid": {
+      "description": "Permanent guid of the skill or agent when present.",
+      "type": ["string", "null"],
+      "maxLength": 128
+    },
+    "cohort": {
+      "description": "Canary A/B cohort. Null until subtask 07 fills live|canary.",
+      "type": ["string", "null"],
+      "enum": ["live", "canary", null]
+    },
+    "wall_ms": {
+      "type": "number",
+      "description": "MCP tool wall time in milliseconds (from hook duration when provided).",
+      "minimum": 0
+    },
+    "tokens_in": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tokens_out": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tokens_total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tokens_source": {
+      "type": "string",
+      "description": "host when the payload carried exact counts; estimate when derived from len/4.",
+      "enum": ["host", "estimate"]
+    },
+    "args_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "result_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "outcome": {
+      "type": "string",
+      "enum": ["ok", "warn", "error"]
+    },
+    "reason_code": {
+      "description": "Optional machine-readable reason from the tool result.",
+      "type": ["string", "null"],
+      "maxLength": 128
+    },
+    "summary": {
+      "type": "string",
+      "description": "Redacted args/result summary, at most 160 characters. Secrets are masked before write.",
+      "maxLength": 160
+    },
+    "mcp_server_name": {
+      "description": "mcp.json server key when the host provided it.",
+      "type": ["string", "null"],
+      "maxLength": 128
+    }
+  }
+}
