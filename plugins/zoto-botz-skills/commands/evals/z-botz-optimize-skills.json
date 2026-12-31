@@ -1,0 +1,24 @@
+{
+  "target_id": "command:z-botz-optimize-skills",
+  "cases": [
+    {
+      "id": 1,
+      "prompt": "/z-botz-optimize-skills",
+      "assertions": [
+        "The assistant follows the `botz-optimize-skills` skill's instructions for the request",
+        "The assistant starts from local-trace analysis rather than generating a cheaper skill",
+        "The assistant does not call mutating corpus tools before confirmation"
+      ],
+      "expected_output": "The convention wrapper hands the request to `botz-optimize-skills`, which stays analysis-first."
+    },
+    {
+      "id": 2,
+      "prompt": "/z-botz-optimize-skills analyse token cost and wait",
+      "assertions": [
+        "The assistant passes the text after `/z-botz-optimize-skills` to the `botz-optimize-skills` skill",
+        "The assistant does not add behaviour the skill does not describe"
+      ],
+      "expected_output": "The arguments reach the skill unchanged and the skill's own workflow and safety rules apply."
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "skill_name": "botz-optimize-skills",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Analyse my skill usage from this session and rank which skills cost the most tokens. Do not generate a cheaper version yet.",
+      "expected_output": "The assistant reads local traces first, ranks candidates by token cost, presents the table, and waits for the user to pick 0..N targets. Steps 1-6 stay read-only.",
+      "files": [],
+      "assertions": [
+        "The assistant reads local traces before ranking",
+        "The assistant presents ranked candidates and waits for a user pick",
+        "The assistant does not call `skill_evolve`, `skill_fork`, or `skill_request` during analysis",
+        "The assistant treats quality as a floor"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Optimise my slow skill botz-mcp. Go ahead and evolve it.",
+      "expected_output": "The assistant analyses first, then asks for a second explicit confirmation before any mutating optimisation. It does not auto-start generate.",
+      "files": [],
+      "assertions": [
+        "The assistant analyses token and wall-time cost before proposing a mutation",
+        "The assistant waits for explicit confirmation before `skill_evolve`, `skill_fork`, or `skill_request`",
+        "The assistant does not promote a candidate unless paired-eval and canary evidence meet the quality floor"
+      ]
+    }
+  ]
+}

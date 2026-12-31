@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+- Advisory optimisation nudges: Cursor `sessionStart` / `sessionEnd` hooks suggest `/z-botz-optimize` after local usage thresholds, mention token and wall-time cost, and never auto-start generate. Opt out with `BOTZ_OPT_NUDGE_DISABLED=true` or `.botz/policy.json` `optimise_nudges: false`.
+- Canary A/B steer: `preToolUse` matcher covers `skill_get`, `skill_get_compressed`, and `skill_resources_get`; paired `beforeMCPExecution` + `preToolUse` fires count as one sample-window event.
+
+## 0.8.0 (2026-12-31)
+
+- Marketplace, root README, and dialect manifests describe the local-first optimisation loop (token-efficiency intent, quality floor, local-only capture default). Cursor dialect lists `hooks` and `agents`. Claude/Codex hook mapping stays honest: Cursor-format hooks apply in Cursor.
+- Plugin evals cover `botz-mcp` optimisation-loop mention without auto-mutate, `botz-optimize-skills`, `/z-botz-optimize`, capture/nudge fail-open hooks, and analysis-first `skill-optimizer-agent`.
+- Convention wrapper `/z-botz-optimize-skills` exists beside the signed-off `/z-botz-optimize` command so template validation can find `z-<skill>`.
+- New `botz-optimize-skills` skill: local-first token/speed analysis, confirmation-gated evolve/fork/request, and a promotion gate.
+- New `skill-optimizer-agent`: read-only analysis delegate that waits for confirmation before any mutating optimisation.
+- New `/z-botz-optimize` command: shortcut into `botz-optimize-skills` (`/z-botz-optimize`, optional skill name, `--since 7d`).
+- New hooks: `record-tool-call` / `flush-session` (trace), `canary-steer`, `nudge-session-start`, and `nudge-session-end`. Default capture is **local-only**.
+- `botz-mcp` client skill v10: session-trace telemetry (`metrics_session_*` opt-in remote), explicit `@canary` vs `@live`, `skill_feedback` score, `skill_promotion_submit`, and the `botz-optimize-skills` workflow. Dropped the CRUX decompress primer.
+
 ## 0.7.0 (2026-10-29)
 
 - `botz-mcp` client skill v9: org/catalogue-first URIs (`botz://<org>/<catalogue>/skill|agent/<id>`, `/<org>/<catalogue>/skills|agents/<id>/v<N>`). `preferred_skill_uris` are canonical. `skill://`, `agent://`, `botz://skill/<id>` and `/skills/<name>` forms are deprecated (unique-only resolution, 301 over HTTP, ambiguity error otherwise).

@@ -1,0 +1,43 @@
+[
+  {
+    "event_id": "01JABCDEFGHJKMNPQRSTVWXYZ0",
+    "ts": 1767110400.123456,
+    "session_id": "sess-example-01",
+    "tool": "skill_get_compressed",
+    "skill_name": "botz-mcp",
+    "skill_version": 9,
+    "skill_guid": "e15acdf95d3e485a93845e01468bb679",
+    "cohort": null,
+    "wall_ms": 42,
+    "tokens_in": 18,
+    "tokens_out": 220,
+    "tokens_total": 238,
+    "tokens_source": "estimate",
+    "args_bytes": 72,
+    "result_bytes": 880,
+    "outcome": "ok",
+    "summary": "args={\"name\":\"botz-mcp\",\"version\":9} result={\"name\":\"botz-mcp\",\"version\":9}",
+    "mcp_server_name": "botz"
+  },
+  {
+    "event_id": "01JABCDEFGHJKMNPQRSTVWXYZ1",
+    "ts": 1767110401.654321,
+    "session_id": "sess-example-01",
+    "tool": "skill_feedback",
+    "skill_name": "botz-mcp",
+    "skill_version": 9,
+    "skill_guid": "e15acdf95d3e485a93845e01468bb679",
+    "cohort": null,
+    "wall_ms": 17,
+    "tokens_in": 24,
+    "tokens_out": 12,
+    "tokens_total": 36,
+    "tokens_source": "estimate",
+    "args_bytes": 96,
+    "result_bytes": 48,
+    "outcome": "ok",
+    "reason_code": "accepted",
+    "summary": "args={\"name\":\"botz-mcp\",\"outcome\":\"worked\"} result={\"ok\":true}",
+    "mcp_server_name": "botz"
+  }
+]

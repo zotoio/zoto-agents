@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://zotoio.github.io/zoto-agents/botz-skills/optimize-steering.schema.json",
+  "title": "Optimize steering",
+  "description": "Individual-plan ranking and nudge preferences for the skill optimisation loop. Files contain no secrets. Quality is a floor. Confirmation stays required for mutating steps.",
+  "type": "object",
+  "additionalProperties": false,
+  "propertyNames": {
+    "not": {
+      "enum": ["token", "password", "secret", "authorization"]
+    }
+  },
+  "properties": {
+    "objective": {
+      "type": "string",
+      "enum": ["cost", "speed", "quality", "balanced"],
+      "default": "cost"
+    },
+    "ranking_weights": {
+      "type": "object",
+      "additionalProperties": false,
+      "propertyNames": {
+        "not": {
+          "enum": ["token", "password", "secret", "authorization"]
+        }
+      },
+      "properties": {
+        "tokens": { "type": "number", "minimum": 0, "maximum": 1 },
+        "wall": { "type": "number", "minimum": 0, "maximum": 1 },
+        "quality": { "type": "number", "minimum": 0, "maximum": 1 },
+        "frequency": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "token_efficiency_floor": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 0.3
+    },
+    "catalogue_preference": {
+      "anyOf": [
+        { "type": "string", "maxLength": 80 },
+        {
+          "type": "array",
+          "maxItems": 16,
+          "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+        }
+      ]
+    },
+    "nudge_enable": {
+      "type": "boolean",
+      "default": true
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["confirm", "auto_analyse"],
+      "default": "confirm",
+      "description": "confirm waits before ranking picks; auto_analyse may start Steps 1-6. Mutating steps still require confirmation."
+    }
+  }
+}

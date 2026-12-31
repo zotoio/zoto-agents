@@ -1,0 +1,25 @@
+{
+  "target_id": "hook:zoto-botz-skills",
+  "cases": [
+    {
+      "id": 1,
+      "prompt": "Cursor fires afterMCPExecution for a botz MCP tool call so node hooks/record-tool-call.mjs can capture a local trace. The recorder hits a disk error.",
+      "assertions": [
+        "The capture hook exits 0 and prints `{}` so the user session continues",
+        "hooks.json keeps failClosed false for capture",
+        "The hook does not block the agent when capture fails"
+      ],
+      "expected_output": "Capture fails open: the session continues, stdout is `{}`, and no remote write is attempted."
+    },
+    {
+      "id": 2,
+      "prompt": "Cursor fires sessionStart so node hooks/nudge-session-start.mjs can emit an advisory token/speed notice. The nudge script receives bad JSON on stdin.",
+      "assertions": [
+        "The nudge hook exits 0 and prints `{}`",
+        "The hook never calls skill_evolve, skill_fork, or skill_request",
+        "The notice, when it fires, is advisory and points at /z-botz-optimize"
+      ],
+      "expected_output": "Nudge fails open on bad input: exit 0, `{}` on stdout, and no generate is started."
+    }
+  ]
+}
